@@ -1,0 +1,324 @@
+.arena {
+  padding-block: 16px 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 12px;
+}
+.title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  margin-right: auto;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+.tableCol {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  /* The table fits one laptop screen: cap its width by the viewport height. */
+  max-width: calc((100svh - var(--nav-h) - 150px) * 1.7);
+  width: 100%;
+  justify-self: center;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 600;
+  text-transform: none;
+}
+.status svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+.status[data-done] svg {
+  color: var(--accent-text);
+}
+.status span::first-letter {
+}
+.tablePlaceholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9.4;
+  border-radius: 999px;
+  background: var(--felt);
+  color: var(--table-muted);
+}
+/* Same shape as the table on phones, so nothing moves when it loads. */
+@media (max-width: 600px) {
+  .tablePlaceholder {
+    aspect-ratio: 3 / 3.9;
+    border-radius: 46% / 32%;
+  }
+}
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.panel {
+  display: grid;
+  gap: 20px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.transport {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.transport > button {
+  padding-inline: 8px;
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+.fieldLabel {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0;
+}
+.switches {
+  display: grid;
+  gap: 2px;
+}
+.seatsField {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.seatGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.seatPick {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.seatPick select {
+  width: 100%;
+}
+.hint {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.handNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+.handNav button {
+  min-height: var(--tap);
+  width: var(--tap);
+}
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.keys {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.keys kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.75rem;
+}
+
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  margin-top: 24px;
+}
+.logBox,
+.statsBox {
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  min-width: 0;
+}
+.boxTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-xl);
+  margin-bottom: 10px;
+}
+.handsPlayed {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.log {
+  height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: var(--text-sm);
+  scroll-behavior: smooth;
+}
+.log li button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  text-align: left;
+}
+.log li button::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+.log li button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.log li[data-kind="street"] button {
+  color: var(--ink);
+  font-weight: 600;
+  margin-top: 6px;
+}
+.log li[data-kind="result"] button {
+  color: var(--ink);
+  font-weight: 600;
+}
+.log li[data-current] button {
+  color: var(--ink);
+  background: var(--surface);
+}
+.log li[data-current] button::before {
+  background: var(--accent);
+}
+
+.bars {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5em) 1fr 4em;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+}
+.barName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.barTrack::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.barFill {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--positive);
+  transform-origin: left;
+  transition: transform var(--t-story) var(--ease-out);
+}
+.barFill[data-neg] {
+  left: 0;
+  background: var(--negative);
+  transform-origin: right;
+}
+.barValue {
+  text-align: right;
+  color: var(--positive);
+}
+.barValue[data-neg] {
+  color: var(--negative);
+}
+
+@media (max-width: 1100px) {
+  .stage,
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tableCol {
+    max-width: 760px;
+  }
+  .panel {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .transport,
+  .seatsField {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .panel {
+    grid-template-columns: 1fr;
+  }
+  .seatGrid {
+    grid-template-columns: 1fr;
+  }
+  .transport > button {
+    font-size: var(--text-sm);
+  }
+}

@@ -1,0 +1,97 @@
+.figure {
+  margin: 0;
+}
+.svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.gridStart {
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+.axis {
+  fill: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: 12px;
+}
+.line,
+.lineHouse,
+.lineHl {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--t-ui) var(--ease-out), opacity var(--t-ui) var(--ease-out);
+}
+.line {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  opacity: 0.38;
+}
+.lineHouse {
+  stroke: var(--ink-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+  opacity: 0.3;
+}
+.lineHl {
+  stroke: var(--accent-text);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: draw 1300ms var(--ease-inout) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.dot {
+  fill: var(--accent-text);
+  stroke: var(--ground);
+  stroke-width: 2;
+}
+.endName {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+}
+.endValue {
+  fill: var(--accent-text);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: 13px;
+}
+.cross {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.tip {
+  fill: var(--ground);
+  stroke: var(--line-strong);
+}
+.tipText {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tipSub {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+}

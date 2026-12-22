@@ -1,0 +1,117 @@
+/*
+ * Card size comes from --cw (set by the table or the caller).
+ * Everything inside scales with it.
+ */
+.card {
+  --cw-in: var(--cw, var(--card-w));
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--cw-in);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--cw-in) * 0.12);
+  box-shadow: var(--shadow-card);
+  vertical-align: middle;
+}
+
+.face {
+  background: var(--card-face);
+  box-shadow:
+    inset 0 0 0 1px var(--card-edge),
+    var(--shadow-card);
+  color: var(--suit);
+  overflow: hidden;
+}
+
+.index {
+  position: absolute;
+  top: 6%;
+  left: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 34%;
+  line-height: 1;
+}
+.rank {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--cw-in) * 0.42);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  /* Thicken the hairlines so a 4 never reads as a 1. */
+  -webkit-text-stroke: 0.045em currentColor;
+}
+.rank[data-wide] {
+  letter-spacing: -0.07em;
+  font-size: calc(var(--cw-in) * 0.36);
+}
+.pipSmall {
+  width: 78%;
+  margin-top: 6%;
+  fill: var(--suit);
+}
+.pipBig {
+  position: absolute;
+  right: 7%;
+  bottom: 6%;
+  width: 54%;
+  fill: var(--suit);
+}
+
+.back {
+  background-color: var(--card-back);
+  background-image:
+    repeating-linear-gradient(45deg, var(--card-back-line) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, var(--card-back-line) 0 1px, transparent 1px 7px);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.25),
+    var(--shadow-card);
+}
+.backFrame {
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgb(251 246 234 / 0.55);
+  border-radius: calc(var(--cw-in) * 0.06);
+}
+.backFrame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(251 246 234 / 0.7);
+  background: var(--card-back);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Flip */
+.flip {
+  --cw-in: var(--cw, var(--card-w));
+  position: relative;
+  display: inline-block;
+  width: var(--cw-in);
+  aspect-ratio: 5 / 7;
+  perspective: 600px;
+  flex: none;
+}
+.flipInner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--ease-out);
+}
+.flip[data-up] .flipInner {
+  transform: rotateY(180deg);
+}
+.flipBack,
+.flipFront {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  backface-visibility: hidden;
+}
+.flipFront {
+  transform: rotateY(180deg);
+}

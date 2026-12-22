@@ -1,0 +1,180 @@
+/*
+ * Ace of Algo design tokens. One file for both themes:
+ * night (dark) is burgundy lacquer and brass, day (light) is cream and crimson.
+ * light-dark() picks the value from the active color-scheme.
+ */
+
+/*
+ * Theme colours. Declared again on .night because the CSS compiler resolves
+ * light-dark() where the variable is declared, not where it is used: sections
+ * that stay dark in the light theme need their own copy.
+ */
+:root,
+.night {
+  /* Room */
+  --ground: light-dark(#fbf3e4, #16060a);
+  --surface: light-dark(#f4e7cf, #260b12);
+  --surface-2: light-dark(#ead8b8, #38121b);
+  --ink: light-dark(#2b0a10, #fff3dc);
+  --ink-muted: light-dark(#6d4740, #d3b3a6);
+  --line: light-dark(rgb(94 20 32 / 0.18), rgb(229 181 75 / 0.2));
+  --line-strong: light-dark(rgb(94 20 32 / 0.42), rgb(229 181 75 / 0.48));
+  --accent: light-dark(#a5122b, #e5b54b);
+  --accent-press: light-dark(#860c20, #f3cd74);
+  --on-accent: light-dark(#fff3dc, #240b11);
+  --accent-text: light-dark(#a01028, #f0c565);
+  --positive: light-dark(#0b6643, #6fd3a2);
+  --negative: light-dark(#a01028, #ff9c93);
+  --focus: light-dark(#0b6643, #fff3dc);
+  --selection: light-dark(rgb(165 18 43 / 0.2), rgb(229 181 75 / 0.34));
+  --scrim: light-dark(rgb(43 10 16 / 0.5), rgb(10 2 4 / 0.72));
+}
+.night {
+  color-scheme: dark;
+  color: var(--ink);
+}
+
+:root {
+  color-scheme: dark light;
+
+  /* Lacquer bands on the landing page, same in both themes */
+  --lacquer: #7d0f22;
+  --brass: #e5b54b;
+
+  /* Table (the felt stays felt in both themes) */
+  --felt: #0b5f42;
+  --felt-deep: #07452f;
+  --felt-light: #0f7350;
+  --rail: #3a0b14;
+  --rail-edge: rgb(229 181 75 / 0.55);
+  --table-ink: #fff3dc;
+  --table-muted: #dcebdc;
+
+  /* Cards */
+  --card-face: #fbf4e4;
+  --card-edge: #dcbf86;
+  --suit-s: #1a1013;
+  --suit-c: #1a1013;
+  --suit-h: #b3152d;
+  --suit-d: #b3152d;
+  --card-back: #8f1226;
+  --card-back-line: rgb(229 181 75 / 0.42);
+  --card-w: 46px;
+  --card-w-lg: 58px;
+
+  /* Chips (points, never money) */
+  --chip-1: #f3e6c8;
+  --chip-5: #b3152d;
+  --chip-25: #0b5c3f;
+  --chip-100: #17131a;
+  --chip-insert: #fbf4e4;
+
+  /* Type */
+  --font-display: var(--ff-display), "Display Fallback", "Arial Narrow", sans-serif;
+  --font-body: var(--ff-body), system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.75rem;
+  --text-hero: clamp(3.1rem, 6.9vw, 6.6rem);
+  --leading-tight: 1;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 144px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --content: 1240px;
+  --measure: 68ch;
+  --nav-h: 64px;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+  --tap: 44px;
+
+  /* Depth: physical objects only */
+  --shadow-card: 0 1px 1px rgb(0 0 0 / 0.25), 0 3px 8px rgb(0 0 0 / 0.28);
+  --shadow-lift: 0 2px 3px rgb(0 0 0 / 0.22), 0 10px 24px rgb(0 0 0 / 0.3);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 28px rgb(0 0 0 / 0.16);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 150ms;
+  --t-ui: 220ms;
+  --t-story: 600ms;
+  --t-deal: 520ms;
+
+  /* Layers */
+  --z-table: 1;
+  --z-float: 10;
+  --z-nav: 50;
+  --z-menu: 60;
+  --z-toast: 70;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Table styles, chosen in Settings */
+:root[data-table="blue"] {
+  --felt: #1c3a5a;
+  --felt-deep: #132a43;
+  --felt-light: #24486d;
+  --rail: #0a0f17;
+  --table-muted: #b8c6d6;
+}
+:root[data-table="oxblood"] {
+  --felt: #5a1f24;
+  --felt-deep: #431518;
+  --felt-light: #6b2a30;
+  --rail: #140a0a;
+  --table-muted: #dcc3bd;
+}
+:root[data-table="slate"] {
+  --felt: #33393d;
+  --felt-deep: #262b2e;
+  --felt-light: #3f464b;
+  --rail: #0e1011;
+  --table-muted: #c3c9c9;
+}
+
+/* Four-colour deck: every suit its own colour (shapes stay) */
+:root[data-deck="four"] {
+  --suit-d: #1d55a8;
+  --suit-c: #1a6b37;
+}
+
+:root[data-cards="large"] {
+  --card-w: 58px;
+  --card-w-lg: 70px;
+}
+
+/* Reduced motion, from the device or from Settings */
+:root.reduce-motion {
+  --t-ui: 1ms;
+  --t-story: 1ms;
+  --t-deal: 1ms;
+}

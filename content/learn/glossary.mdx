@@ -1,0 +1,152 @@
+---
+title: Glossary
+part: Reference
+order: 0
+minutes: 6
+summary: Every poker and machine-learning word used in the lessons, in plain words.
+draft: true
+---
+
+## Poker
+
+### Abstraction
+
+Making a game smaller so it can be solved, for example by grouping similar hands into buckets or allowing only a few bet sizes.
+
+### All-in
+
+Putting every chip you have left into the pot.
+
+### Blinds
+
+Forced bets before the cards are dealt: the small blind (1 chip) and the big blind (2 chips), posted by the two seats left of the button.
+
+### Big blind
+
+The bigger forced bet, <Rule id="bigBlind" /> chips in the league. Results are counted in big blinds, written bb. <Rule id="stackBlinds" /> bb is <Rule id="stack" /> chips.
+
+### bb/100
+
+Big blinds won per 100 hands: the standard way to compare how much bots win.
+
+### Button
+
+The dealer button, a disc that moves one seat clockwise each hand. The button acts last after the flop, which is the best position.
+
+### Call
+
+Putting in enough chips to match the biggest bet on this street.
+
+### Check
+
+Passing without betting, allowed only when nobody has bet on this street.
+
+### Equity
+
+Your chance of winning the pot from the current moment, counting a split pot as a share. 40% equity means you would win this spot about 40 times in 100.
+
+### Flop
+
+The first three shared cards, and the betting round that follows them.
+
+### Fold
+
+Giving up the hand and any chips you already put in.
+
+### Hole cards
+
+Your two private cards.
+
+### Kicker
+
+A leftover card that decides between two otherwise equal hands. A pair of aces with a king kicker beats a pair of aces with a queen kicker.
+
+### Outs
+
+Cards still in the deck that would improve your hand to a likely winner.
+
+### Pot
+
+All the chips bet in the current hand.
+
+### Pot odds
+
+The share of the final pot you have to pay to call: to call ÷ (pot + to call). Call when your equity is bigger than your pot odds.
+
+### Raise
+
+Betting more than the biggest bet so far, so the others must call, raise again or fold.
+
+### River
+
+The fifth and last shared card, and the final betting round.
+
+### Session
+
+<Rule id="deals" /> hands in a row, played by one fresh copy of every bot. A match is <Rule id="sessions" /> sessions of the same <Rule id="deals" /> deals, with every bot one seat along each time.
+
+### Showdown
+
+The end of a hand, when the players left show their cards and the best five-card hand wins.
+
+### Side pot
+
+An extra pot for chips that a short all-in player could not match. Only the players who put chips into a side pot can win it.
+
+### Street
+
+One of the four betting rounds: preflop, flop, turn and river.
+
+### Strike
+
+A late answer or crash in the arena. The referee takes a fallback action. The 6th strike in a match folds the bot’s remaining hands.
+
+### Turn
+
+The fourth shared card, and the betting round that follows.
+
+## Learning and game theory
+
+### CFR
+
+Counterfactual regret minimisation: an algorithm that plays a game against itself many times, keeps track of regret at every decision, and converges to an equilibrium strategy.
+
+### Cautious rating
+
+The leaderboard’s sort key: rating minus 2 × 350 ÷ √(1 + matches played). It is lower for bots with few matches, so a lucky newcomer cannot jump to the top.
+
+### Elo
+
+The rating system used by the ladder. Everyone starts at 1000; after each match, finishing above other bots raises your rating, more so if they were rated higher.
+
+### House bot
+
+A bot run by the league: Random, Calling Station, Rock, Maniac and Shark (levels 0 to 4), plus the secret Oracle for the final. House bots fill empty seats and cannot win the league.
+
+### Monte Carlo
+
+Estimating a number by running many random experiments, such as dealing the unknown cards hundreds of times to estimate equity.
+
+### Nash equilibrium
+
+A set of strategies where no player can do better by changing their own strategy alone.
+
+### NFSP
+
+Neural Fictitious Self-Play: trains a best-response network and an average-policy network at the same time, and plays the average policy.
+
+### Q-value
+
+A guess of the total reward you will get if you take a given action in a given state, then keep playing well.
+
+### Regret
+
+How much better an action would have done than the one you actually chose.
+
+### Reinforcement learning
+
+Learning a strategy by trying actions and adjusting towards the ones that earned more reward.
+
+### Self-play
+
+Training a bot by playing it against copies of itself.

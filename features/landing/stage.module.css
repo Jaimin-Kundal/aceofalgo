@@ -1,0 +1,83 @@
+/* The room is always lit for night, in both themes: it is a place, not a surface. */
+.zone {
+  position: relative;
+  background: radial-gradient(120% 90% at 65% 40%, #3b0b16 0%, #1d070c 55%, #14050a 100%) fixed, #14050a;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+.stage[data-ready] {
+  opacity: 1;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.over {
+  position: relative;
+  z-index: 1;
+}
+.labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  padding: 5px 12px 6px;
+  border-radius: 8px;
+  background: #1d070c;
+  box-shadow: inset 0 0 0 1px rgb(229 181 75 / 0.4), 0 6px 16px rgb(0 0 0 / 0.45);
+  color: #fff3dc;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out), background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+  will-change: transform;
+}
+.label[data-on="true"] {
+  opacity: 1;
+}
+.label[data-on="true"][data-out] {
+  opacity: 0.55;
+}
+.label[data-turn] {
+  box-shadow: inset 0 0 0 2px #e5b54b, 0 6px 16px rgb(0 0 0 / 0.45);
+}
+.label[data-win] {
+  background: #e5b54b;
+  color: #240b11;
+}
+.action {
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #f0c565;
+}
+.label[data-win] .action {
+  color: #240b11;
+}
+@media (max-width: 700px) {
+  .label {
+    padding: 3px 8px 4px;
+    font-size: 0.75rem;
+  }
+  .action {
+    font-size: 0.6875rem;
+  }
+}

@@ -1,0 +1,104 @@
+---
+title: Reading opponents
+part: Thinking in odds
+order: 2
+minutes: 10
+summary: Track who bluffs and who only bets strong hands with on_hand_end, and adjust your play within a session.
+draft: true
+---
+
+Bots have no tells: no shaking hands, no nervous glances. But they have habits. A bot that raises every hand is telling you something, and so is a bot that has not raised in fifty hands.
+
+## What you can observe
+
+After every hand, the engine calls `on_hand_end(result)`. It tells you who won, how many chips moved, and the cards anyone showed at the showdown. During a hand, `obs.history` lists every action so far.
+
+From these you can count, for every seat:
+
+- How often it puts chips in voluntarily before the flop.
+- How often it raises, compared with how often it calls.
+- What it actually held when it showed down after betting big.
+
+## Counting with on_hand_end
+
+Keep a few counters per seat. Start them in `reset`, since the session starts fresh:
+
+```python
+class Bot:
+    def reset(self, seat, config, seed):
+        self.hands = [0] * 6       # hands each seat played
+        self.voluntary = [0] * 6   # hands it put chips in before the flop
+        self.raises = [0] * 6
+        self.calls = [0] * 6
+
+    def on_hand_end(self, result):
+        put_in = set()
+        for a in result.history:
+            if a.kind == "post":
+                continue                         # blinds are forced
+            if a.street == "preflop" and a.kind in ("call", "raise", "allin"):
+                put_in.add(a.seat)
+            if a.kind in ("raise", "allin"):
+                self.raises[a.seat] += 1
+            elif a.kind == "call":
+                self.calls[a.seat] += 1
+        for seat in range(6):
+            self.hands[seat] += 1
+            if seat in put_in:
+                self.voluntary[seat] += 1
+```
+
+The exact shape of `result` comes from the league library; check the starter kit for its field names before you rely on this code.
+
+## Two numbers that describe a player
+
+**How loose is it?** The share of hands it plays voluntarily:
+
+<Example title="Looseness">
+Over 40 hands, Seat 2 put chips in before the flop 30 times. 30 ÷ 40 = 75%. That is a very loose player: most good bots play 15–30% of hands.
+</Example>
+
+**How aggressive is it?** Raises compared with calls:
+
+<Example title="Aggression">
+Seat 5 raised 18 times and called 6 times. 18 ÷ (18 + 6) = 75% of its non-fold actions are raises. When Seat 5 bets, it often means nothing; when it only calls, take note.
+</Example>
+
+```python
+def looseness(self, seat):
+    return self.voluntary[seat] / max(1, self.hands[seat])
+
+def aggression(self, seat):
+    return self.raises[seat] / max(1, self.raises[seat] + self.calls[seat])
+```
+
+The `max(1, …)` stops a division by zero early in the session.
+
+## Adjusting your play
+
+Numbers are only useful if they change what you do. Some simple adjustments:
+
+| If an opponent is… | Then… |
+| --- | --- |
+| Very loose and passive (calls a lot) | Bluff less, bet your good hands bigger: it will pay you |
+| Very loose and aggressive (raises a lot) | Call down lighter with decent hands; let it bluff into you |
+| Very tight (plays few hands) | When it raises, believe it and fold medium hands |
+| Unknown (few hands seen) | Play your normal strategy |
+
+You can also use these numbers in your Monte Carlo equity. Instead of dealing a tight raiser any two cards, deal it only from its top 15% of hands.
+
+## Small samples lie
+
+Ten hands are not enough to judge anyone. A tight bot can raise three hands in a row just by being dealt good cards. Blend your guess with a sensible default until you have seen enough:
+
+```python
+def blended_aggression(self, seat, prior=0.4, weight=20):
+    seen = self.raises[seat] + self.calls[seat]
+    return (self.raises[seat] + prior * weight) / (seen + weight)
+```
+
+With no data this returns the prior, 0.4. After 200 actions it is almost entirely the bot’s own numbers.
+
+## Memory resets every session
+
+Your bot keeps its counters for one session of 100 hands, then starts again with a fresh process. Bots are also re-seated randomly every match. So an opponent model must learn quickly: a bot that needs 500 hands to make up its mind will never use what it learned.

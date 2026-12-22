@@ -1,0 +1,495 @@
+/*
+ * The table, seen from above. Geometry is in % of the table box and the
+ * motion uses container units (cqw/cqh), so it scales with any container.
+ * Seats run clockwise from the bottom centre.
+ */
+.wrap {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.table {
+  /* Seat centres */
+  --sx0: 50%; --sy0: 89%;
+  --sx1: 10.5%; --sy1: 70%;
+  --sx2: 10.5%; --sy2: 27%;
+  --sx3: 50%; --sy3: 9%;
+  --sx4: 89.5%; --sy4: 27%;
+  --sx5: 89.5%; --sy5: 70%;
+  /* Bets */
+  --bx0: 50; --by0: 68;
+  --bx1: 27; --by1: 63;
+  --bx2: 27; --by2: 37;
+  --bx3: 50; --by3: 30;
+  --bx4: 73; --by4: 37;
+  --bx5: 73; --by5: 63;
+  /* Dealer button */
+  --dx0: 41; --dy0: 71;
+  --dx1: 22; --dy1: 54;
+  --dx2: 21; --dy2: 39;
+  --dx3: 60; --dy3: 28;
+  --dx4: 79; --dy4: 39;
+  --dx5: 78; --dy5: 54;
+  /* Seat centres as plain numbers for motion */
+  --mx0: 50; --my0: 89;
+  --mx1: 10.5; --my1: 70;
+  --mx2: 10.5; --my2: 27;
+  --mx3: 50; --my3: 9;
+  --mx4: 89.5; --my4: 27;
+  --mx5: 89.5; --my5: 70;
+
+  --card-scale: 1;
+  --cw: calc(clamp(24px, 4.6cqw, 58px) * var(--card-scale));
+  --cw-board: calc(clamp(30px, 5.6cqw, 68px) * var(--card-scale));
+  --plate-w: clamp(92px, 16cqw, 168px);
+
+  container-type: size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.4;
+  font-size: clamp(11px, 1.45cqw, 15px);
+  color: var(--table-ink);
+  isolation: isolate;
+  user-select: none;
+}
+
+:global(:root[data-cards="large"]) .table {
+  --card-scale: 1.16;
+}
+
+@container (max-width: 560px) {
+  .table {
+    --sx0: 50%; --sy0: 91%;
+    --sx1: 15%; --sy1: 71%;
+    --sx2: 15%; --sy2: 31%;
+    --sx3: 50%; --sy3: 8.5%;
+    --sx4: 85%; --sy4: 31%;
+    --sx5: 85%; --sy5: 71%;
+    --mx0: 50; --my0: 91;
+    --mx1: 15; --my1: 71;
+    --mx2: 15; --my2: 31;
+    --mx3: 50; --my3: 8.5;
+    --mx4: 85; --my4: 31;
+    --mx5: 85; --my5: 71;
+    --bx0: 50; --by0: 76;
+    --bx1: 31; --by1: 64;
+    --bx2: 31; --by2: 37;
+    --bx3: 50; --by3: 24;
+    --bx4: 69; --by4: 37;
+    --bx5: 69; --by5: 64;
+    --dx0: 36; --dy0: 78;
+    --dx1: 24; --dy1: 57;
+    --dx2: 24; --dy2: 44;
+    --dx3: 64; --dy3: 22;
+    --dx4: 76; --dy4: 44;
+    --dx5: 76; --dy5: 57;
+    --cw: calc(clamp(24px, 8.4cqw, 44px) * var(--card-scale));
+    --cw-board: calc(clamp(28px, 10.4cqw, 52px) * var(--card-scale));
+    --plate-w: clamp(78px, 27cqw, 132px);
+    aspect-ratio: 3 / 3.9;
+    font-size: clamp(10.5px, 3.3cqw, 13px);
+  }
+}
+
+/* Rail and felt */
+.rail {
+  position: absolute;
+  inset: 13% 7.5%;
+  border-radius: 999px;
+  background: var(--rail);
+  background-image: linear-gradient(180deg, rgb(255 210 170 / 0.16), transparent 30%, rgb(0 0 0 / 0.3));
+  box-shadow:
+    inset 0 0 0 2px #dcae55,
+    0 2px 0 #5d1220,
+    0 18px 40px rgb(0 0 0 / 0.35);
+  padding: clamp(8px, 1.6cqw, 18px);
+}
+@container (max-width: 560px) {
+  .rail {
+    inset: 11% 9%;
+    border-radius: 46% / 32%;
+  }
+}
+.felt {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--felt);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, var(--felt-light), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 2px #dcae55,
+    inset 0 6px 24px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+.felt::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: inherit;
+  border: 2px solid rgb(220 174 85 / 0.7);
+}
+.feltMark {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(10px, 2cqw, 20px);
+  letter-spacing: 0.28em;
+  color: rgb(239 231 212 / 0.14);
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .feltMark {
+    top: 66%;
+    font-size: 3cqw;
+  }
+}
+
+/* Centre: pot and board */
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.6em;
+  z-index: 2;
+}
+@container (max-width: 560px) {
+  .center {
+    top: 49%;
+  }
+}
+.pot {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.28);
+  font-weight: 600;
+  transition: opacity var(--t-ui) var(--ease-out);
+}
+.pot[data-empty] {
+  opacity: 0;
+}
+.potWord {
+  font-size: 0.8em;
+  letter-spacing: 0.12em;
+  color: var(--table-muted);
+}
+.board {
+  display: flex;
+  gap: calc(var(--cw-board) * 0.1);
+}
+.slot {
+  --cw: var(--cw-board);
+  width: var(--cw-board);
+  aspect-ratio: 5 / 7;
+  border-radius: calc(var(--cw-board) * 0.12);
+  box-shadow: inset 0 0 0 1px rgb(239 231 212 / 0.14);
+}
+.boardCard {
+  animation: boardIn 520ms var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes boardIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+}
+
+/* Dealer button travels between seats */
+.button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  margin: -0.95em 0 0 -0.95em;
+  transition: transform 640ms var(--ease-inout);
+}
+.button[data-b="0"] { transform: translate(calc((var(--dx0) - 50) * 1cqw), calc((var(--dy0) - 50) * 1cqh)); }
+.button[data-b="1"] { transform: translate(calc((var(--dx1) - 50) * 1cqw), calc((var(--dy1) - 50) * 1cqh)); }
+.button[data-b="2"] { transform: translate(calc((var(--dx2) - 50) * 1cqw), calc((var(--dy2) - 50) * 1cqh)); }
+.button[data-b="3"] { transform: translate(calc((var(--dx3) - 50) * 1cqw), calc((var(--dy3) - 50) * 1cqh)); }
+.button[data-b="4"] { transform: translate(calc((var(--dx4) - 50) * 1cqw), calc((var(--dy4) - 50) * 1cqh)); }
+.button[data-b="5"] { transform: translate(calc((var(--dx5) - 50) * 1cqw), calc((var(--dy5) - 50) * 1cqh)); }
+
+/* Seats */
+.seats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seat {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  width: var(--plate-w);
+  transform: translate(-50%, -50%);
+}
+.seat[data-seat="0"] { left: var(--sx0); top: var(--sy0); }
+.seat[data-seat="1"] { left: var(--sx1); top: var(--sy1); }
+.seat[data-seat="2"] { left: var(--sx2); top: var(--sy2); }
+.seat[data-seat="3"] { left: var(--sx3); top: var(--sy3); }
+.seat[data-seat="4"] { left: var(--sx4); top: var(--sy4); }
+.seat[data-seat="5"] { left: var(--sx5); top: var(--sy5); }
+/* Top seats show their cards below the plate, towards the felt. */
+.seat[data-seat="2"],
+.seat[data-seat="3"],
+.seat[data-seat="4"] {
+  flex-direction: column-reverse;
+}
+
+.hole {
+  display: flex;
+  justify-content: center;
+  height: calc(var(--cw) * 1.4);
+}
+.hole > span + span {
+  margin-left: calc(var(--cw) * -0.3);
+}
+.hole > span:first-child .holeCard {
+  transform: rotate(-5deg);
+}
+.hole > span:last-child .holeCard {
+  transform: rotate(5deg);
+}
+.holeCard {
+  --cw: inherit;
+  transition: opacity var(--t-ui) var(--ease-out);
+}
+.seat[data-folded] .holeCard {
+  opacity: 0.22;
+}
+
+/* Deal along an arc: X and Y move on different curves. */
+.dealX,
+.dealStill {
+  display: block;
+}
+.dealX {
+  animation: dealX var(--t-deal) cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
+  animation-delay: var(--delay);
+}
+.dealY {
+  display: block;
+  animation: dealY var(--t-deal) cubic-bezier(0.6, 0, 0.4, 1) backwards;
+  animation-delay: var(--delay);
+}
+.seat[data-seat="0"] .dealX { --fx: calc((50 - var(--mx0)) * 1cqw); --fy: calc((50 - var(--my0)) * 1cqh); }
+.seat[data-seat="1"] .dealX { --fx: calc((50 - var(--mx1)) * 1cqw); --fy: calc((50 - var(--my1)) * 1cqh); }
+.seat[data-seat="2"] .dealX { --fx: calc((50 - var(--mx2)) * 1cqw); --fy: calc((50 - var(--my2)) * 1cqh); }
+.seat[data-seat="3"] .dealX { --fx: calc((50 - var(--mx3)) * 1cqw); --fy: calc((50 - var(--my3)) * 1cqh); }
+.seat[data-seat="4"] .dealX { --fx: calc((50 - var(--mx4)) * 1cqw); --fy: calc((50 - var(--my4)) * 1cqh); }
+.seat[data-seat="5"] .dealX { --fx: calc((50 - var(--mx5)) * 1cqw); --fy: calc((50 - var(--my5)) * 1cqh); }
+@keyframes dealX {
+  from {
+    transform: translateX(var(--fx));
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+@keyframes dealY {
+  from {
+    transform: translateY(var(--fy)) rotate(-24deg);
+  }
+}
+.dealY {
+  --fy: inherit;
+}
+
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  padding: 0.4em 0.6em 0.4em 0.45em;
+  border-radius: 0.7em;
+  background: color-mix(in srgb, var(--rail) 88%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgb(239 231 212 / 0.12),
+    0 4px 12px rgb(0 0 0 / 0.35);
+  transition: box-shadow var(--t-ui) var(--ease-out);
+}
+.seat[data-turn] .plate {
+  box-shadow:
+    inset 0 0 0 2px var(--brass),
+    0 4px 12px rgb(0 0 0 / 0.35);
+}
+.seat[data-winner] .plate {
+  box-shadow:
+    inset 0 0 0 2px var(--card-face),
+    0 4px 12px rgb(0 0 0 / 0.35);
+}
+.seat[data-folded] .plate {
+  opacity: 0.6;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: rgb(239 231 212 / 0.1);
+  color: var(--table-ink);
+}
+.icon svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.icon[data-house] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(239 231 212 / 0.25);
+  color: var(--table-muted);
+}
+.who {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.stackLine {
+  display: flex;
+  gap: 0.6em;
+  color: var(--table-muted);
+  font-size: 0.92em;
+}
+.odds {
+  color: var(--card-face);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-weight: 600;
+}
+
+.bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.3em);
+  transform: translateX(-50%);
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  background: var(--card-face);
+  color: #1a1013;
+  font-size: 0.86em;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  animation: bubbleIn 260ms var(--ease-out) backwards;
+  z-index: 6;
+}
+.seat[data-seat="2"] .bubble,
+.seat[data-seat="3"] .bubble,
+.seat[data-seat="4"] .bubble {
+  bottom: auto;
+  top: calc(100% + 0.3em);
+}
+.bubble[data-kind="fold"] {
+  background: rgb(10 18 16 / 0.85);
+  color: var(--table-muted);
+}
+.bubble[data-kind="raise"],
+.bubble[data-kind="allin"] {
+  background: var(--chip-5);
+  color: #fff3dc;
+}
+.bubble[data-kind="win"] {
+  background: var(--card-face);
+  color: #1a1013;
+}
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+/* Bets in front of each seat */
+.bet {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  animation: betIn 340ms var(--ease-out) backwards;
+}
+.bet[data-seat="0"] { left: calc(var(--bx0) * 1%); top: calc(var(--by0) * 1%); --from-x: calc((var(--mx0) - var(--bx0)) * 0.5cqw); --from-y: calc((var(--my0) - var(--by0)) * 0.5cqh); }
+.bet[data-seat="1"] { left: calc(var(--bx1) * 1%); top: calc(var(--by1) * 1%); --from-x: calc((var(--mx1) - var(--bx1)) * 0.5cqw); --from-y: calc((var(--my1) - var(--by1)) * 0.5cqh); }
+.bet[data-seat="2"] { left: calc(var(--bx2) * 1%); top: calc(var(--by2) * 1%); --from-x: calc((var(--mx2) - var(--bx2)) * 0.5cqw); --from-y: calc((var(--my2) - var(--by2)) * 0.5cqh); }
+.bet[data-seat="3"] { left: calc(var(--bx3) * 1%); top: calc(var(--by3) * 1%); --from-x: calc((var(--mx3) - var(--bx3)) * 0.5cqw); --from-y: calc((var(--my3) - var(--by3)) * 0.5cqh); }
+.bet[data-seat="4"] { left: calc(var(--bx4) * 1%); top: calc(var(--by4) * 1%); --from-x: calc((var(--mx4) - var(--bx4)) * 0.5cqw); --from-y: calc((var(--my4) - var(--by4)) * 0.5cqh); }
+.bet[data-seat="5"] { left: calc(var(--bx5) * 1%); top: calc(var(--by5) * 1%); --from-x: calc((var(--mx5) - var(--bx5)) * 0.5cqw); --from-y: calc((var(--my5) - var(--by5)) * 0.5cqh); }
+@keyframes betIn {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--from-x)), calc(-50% + var(--from-y)));
+  }
+}
+
+/* Chips flying to the pot, and the pot sweeping to the winner */
+.flight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  margin: -0.7em 0 0 -0.7em;
+  pointer-events: none;
+  animation: flight 560ms var(--ease-inout) forwards;
+}
+.flight[data-from="0"] { --ax: calc((var(--bx0) - 50) * 1cqw); --ay: calc((var(--by0) - 50) * 1cqh); }
+.flight[data-from="1"] { --ax: calc((var(--bx1) - 50) * 1cqw); --ay: calc((var(--by1) - 50) * 1cqh); }
+.flight[data-from="2"] { --ax: calc((var(--bx2) - 50) * 1cqw); --ay: calc((var(--by2) - 50) * 1cqh); }
+.flight[data-from="3"] { --ax: calc((var(--bx3) - 50) * 1cqw); --ay: calc((var(--by3) - 50) * 1cqh); }
+.flight[data-from="4"] { --ax: calc((var(--bx4) - 50) * 1cqw); --ay: calc((var(--by4) - 50) * 1cqh); }
+.flight[data-from="5"] { --ax: calc((var(--bx5) - 50) * 1cqw); --ay: calc((var(--by5) - 50) * 1cqh); }
+.flight[data-from="pot"] { --ax: 0px; --ay: -2cqh; }
+.flight[data-to="pot"] { --zx: 0px; --zy: -2cqh; }
+.flight[data-to="0"] { --zx: calc((var(--mx0) - 50) * 1cqw); --zy: calc((var(--my0) - 50) * 1cqh); }
+.flight[data-to="1"] { --zx: calc((var(--mx1) - 50) * 1cqw); --zy: calc((var(--my1) - 50) * 1cqh); }
+.flight[data-to="2"] { --zx: calc((var(--mx2) - 50) * 1cqw); --zy: calc((var(--my2) - 50) * 1cqh); }
+.flight[data-to="3"] { --zx: calc((var(--mx3) - 50) * 1cqw); --zy: calc((var(--my3) - 50) * 1cqh); }
+.flight[data-to="4"] { --zx: calc((var(--mx4) - 50) * 1cqw); --zy: calc((var(--my4) - 50) * 1cqh); }
+.flight[data-to="5"] { --zx: calc((var(--mx5) - 50) * 1cqw); --zy: calc((var(--my5) - 50) * 1cqh); }
+.flight[data-from="pot"] {
+  animation-delay: 300ms;
+  animation-duration: 720ms;
+  animation-fill-mode: both;
+}
+@keyframes flight {
+  from {
+    transform: translate(var(--ax), var(--ay));
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--zx), var(--zy));
+    opacity: 0;
+  }
+}
+
+/* Still mode: no deal travel */
+.table[data-still] .bet,
+.table[data-still] .bubble,
+.table[data-still] .boardCard {
+  animation: none;
+}
+.table[data-still] .button {
+  transition: none;
+}
