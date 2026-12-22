@@ -6,18 +6,22 @@
  * (s, h, d, c), e.g. "As", "Td".
  */
 
+import type { AvatarConfig } from "./avatar";
+
 export type Bot = {
   id: string;
   name: string;
-  team: string;
+  /** Who runs it: a player's name, "House" or "Demo". */
+  owner: string;
   style: string; // one-line description
   isHouse: boolean;
   houseLevel?: number;
   icon: string; // id of one of our own SVG icons
-  /** Sample bots are fictional entries that make the demo tables feel real. */
+  /** Built-in demo entries that play until bot uploads open. */
   isSample?: boolean;
-  /** House bot only shown by name (the secret Oracle). */
-  isSecret?: boolean;
+  /** A registered player's bot. */
+  isPlayer?: boolean;
+  avatar?: AvatarConfig;
   /** Which house style a sample bot is built on, and its tuned settings. */
   base?: HouseStyle;
   params?: Record<string, number>;
@@ -102,5 +106,10 @@ export type BenchmarkRow = {
 export type LeagueMeta = {
   updatedAt: string;
   rounds: number;
+  /** True until the first live round has been played. */
   sample: boolean;
+  state: "stopped" | "running" | "ended";
+  season: number;
+  nextRoundAt: string | null;
+  roundMinutes: number;
 };

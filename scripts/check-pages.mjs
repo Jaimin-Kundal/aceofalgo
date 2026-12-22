@@ -13,7 +13,7 @@ const base = process.argv[2]?.startsWith("http") ? process.argv[2] : "http://loc
 const routesArg = process.argv.indexOf("--routes");
 const ROUTES = routesArg > 0 ? process.argv[routesArg + 1].split(",") : [
   "/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/glossary", "/history", "/history/r14-t1",
-  "/history/r14-t1/hand/5", "/leaderboard", "/bots/monte", "/bots/house-oracle", "/settings",
+  "/history/r14-t1/hand/5", "/leaderboard", "/bots/monte", "/bots/house-shark", "/settings", "/sign-in",
 ];
 const WIDTHS = [360, 768, 1440];
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);

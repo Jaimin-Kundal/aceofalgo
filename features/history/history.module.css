@@ -438,3 +438,10 @@
     max-width: 720px;
   }
 }
+
+.botWith {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 8px;
+}

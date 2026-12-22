@@ -88,7 +88,7 @@ export function HandReplay({ hand, seatBots, title, matchTitle, matchHref, total
         <span className={s.lede}>
           Session {hand.session} · button: {nameOf(hand.button)}
         </span>
-        {sample ? <SampleTag>Sample match</SampleTag> : <Tag accent>Exhibition</Tag>}
+        {sample ? <SampleTag>Sample match</SampleTag> : hand.matchId.startsWith("ex-") ? <Tag accent>Exhibition</Tag> : <SampleTag>Built-in bots</SampleTag>}
       </header>
 
       <div className={s.replay}>

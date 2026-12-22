@@ -392,3 +392,44 @@ th[aria-sort="ascending"] .sortIcon {
     font-size: var(--text-md);
   }
 }
+
+/* Players waiting in the pool */
+.poolBox {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 48px;
+}
+.pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.poolCard {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 18px 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.poolCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-panel);
+}
+.poolCard svg {
+  margin-bottom: 8px;
+}
+.poolCard span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}

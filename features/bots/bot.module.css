@@ -41,7 +41,7 @@
 .title {
   font-size: clamp(2.4rem, 6vw, 4rem);
 }
-.team {
+.owner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -49,6 +49,10 @@ Sections pass the table a hand and a moment with `useFeed(view, feed)`; the scen
 
 It loads after the headline, pauses when hidden or off screen, and drops resolution, then shadows, on slow devices. Without WebGL, or with reduced motion, each section draws the 2D table (`components/table/PokerTable.tsx`).
 
+## Avatars
+
+Every bot has a small robot drawn from parts (`components/avatar/Avatar.tsx`, options in `lib/avatar.ts`): head, eyes, mouth, hat, outfit, card pattern and four colours. A bot without its own choice gets one worked out from its id, so it never changes. Use the avatar wherever a bot is named in a list, a podium or a profile, always next to the name. On `/me` it sits on the player's own ace. Hats in the head's colour get an outline.
+
 ## Other motion
 
 - Landing headings turn up letter by letter (SplitText). Bot parts and roadmap steps flip like cards. The closing section scrubs five cards into a royal flush.

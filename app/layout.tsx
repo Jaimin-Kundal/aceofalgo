@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { SiteHeader } from "@/components/nav/SiteHeader";
 import { PageTransition } from "@/components/nav/PageTransition";
+import { LeagueBanner } from "@/components/nav/LeagueBanner";
 import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SETTINGS_BOOT_SCRIPT } from "@/lib/settings";
 import { event } from "@/config/event";
@@ -14,7 +15,7 @@ const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--ff-
 
 export const metadata: Metadata = {
   title: { default: `${event.name}: a poker bot league at ${event.institute}`, template: `%s · ${event.name}` },
-  description: `${event.pitch} Free entry; chips are points only. Teams of 1 or 2 at ${event.institute}.`,
+  description: `${event.pitch} Free entry; chips are points only. ${event.entry.rule} at ${event.institute}.`,
   openGraph: { title: event.name, description: event.tagline, type: "website" },
   icons: { icon: "/icon.svg" },
 };
@@ -28,6 +29,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/** Pages stay static and refresh when a round ends; this is the safety net. */
+export const revalidate = 3600;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
@@ -39,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SettingsProvider>
+          <LeagueBanner />
           <SiteHeader />
           <main id="main" tabIndex={-1}>
             <PageTransition>{children}</PageTransition>

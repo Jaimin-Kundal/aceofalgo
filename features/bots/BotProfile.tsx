@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { BenchmarkRow, Bot, Match, Rating } from "@/lib/types";
 import { Icon } from "@/components/icons/Icon";
 import { SampleTag, Tag } from "@/components/ui";
+import { Avatar } from "@/components/avatar/Avatar";
 import { RatingChart } from "@/components/charts/RatingChart";
 import { HOUSE_LEVELS } from "@/lib/poker/bots";
 import { formatDateTime, ordinal, signed } from "@/lib/format";
@@ -36,22 +37,20 @@ export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: B
         <span aria-current="page">{bot.name}</span>
       </nav>
       <header className={s.head}>
-        <span className={s.icon} data-house={bot.isHouse || undefined}>
-          <Icon name={bot.icon} size={40} strokeWidth={1.5} />
-        </span>
+        <Avatar config={bot.avatar} seed={bot.id} size={96} />
         <div className={s.headText}>
           <h1 className={s.title}>{bot.name}</h1>
-          <p className={s.team}>
-            {bot.team}
-            {bot.isHouse ? <Tag>House · level {bot.houseLevel! <= 4 ? bot.houseLevel : "secret"}</Tag> : null}
-            {bot.isSample ? <SampleTag>Sample bot</SampleTag> : null}
+          <p className={s.owner}>
+            {bot.owner}
+            {bot.isHouse ? <Tag>House · level {bot.houseLevel}</Tag> : null}
+            {bot.isSample ? <SampleTag>Built-in demo bot</SampleTag> : null}
           </p>
           <p className={s.style}>{bot.style}</p>
         </div>
       </header>
 
-      {bot.isSecret ? (
-        <p className={s.secret}>The Oracle guards the final. Its code, style and results stay secret until the final is played.</p>
+      {bot.isPlayer && !rating ? (
+        <p className={s.secret}>In the pool. This bot starts playing when bot uploads open.</p>
       ) : (
         <>
           <dl className={s.stats}>

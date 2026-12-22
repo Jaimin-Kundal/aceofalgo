@@ -53,10 +53,10 @@ function winnerText(hand: Hand, nameOf: (seat: number) => string) {
     .join(" · ");
 }
 
-export function Arena({ bots, leagueMatches }: { bots: Bot[]; leagueMatches: Match[] }) {
+export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boolean; bots: Bot[]; leagueMatches: Match[] }) {
   const { settings, ready } = useSettings();
   const botMap = useMemo(() => Object.fromEntries(bots.map((b) => [b.id, b])), [bots]);
-  const playable = useMemo(() => bots.filter((b) => !b.isSecret), [bots]);
+  const playable = useMemo(() => bots, [bots]);
 
   const [mode, setMode] = useState<Mode>("exhibition");
   const [speed, setSpeed] = useState<Speed>("normal");
@@ -297,7 +297,7 @@ export function Arena({ bots, leagueMatches }: { bots: Bot[]; leagueMatches: Mat
             { value: "league", label: "League replays" },
           ]}
         />
-        <SampleTag>{mode === "exhibition" ? "Sample bots alongside the house bots" : "Sample league matches"}</SampleTag>
+        <SampleTag>{mode === "exhibition" ? "Demo bots alongside the house bots" : sampleLeague ? "Sample league matches" : "League matches played live"}</SampleTag>
       </header>
 
       <div className={s.stage}>

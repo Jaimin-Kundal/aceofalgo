@@ -9,7 +9,7 @@ const R = event.rules;
 
 const ITEMS = [
   { id: "file", text: `The file is called bot.py and is at most ${R.maxFileMb} MB.` },
-  { id: "header", text: "It starts with the three comment lines: Team, Members and Bot." },
+  { id: "header", text: "It starts with the two comment lines: Player and Bot." },
   { id: "class", text: "It defines a class named Bot with reset, act and on_hand_end." },
   { id: "imports", text: `It imports only ${R.libraries.replace("The standard library", "the standard library")}.` },
   { id: "act", text: `act() answers well inside ${R.actMs} ms on your laptop, even on the river.` },

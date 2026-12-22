@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { Logo } from "./Logo";
+import { Avatar } from "@/components/avatar/Avatar";
 import { RegisterButton } from "./RegisterButton";
+import { refreshMe, useMe } from "./useMe";
 import { event } from "@/config/event";
 import s from "./nav.module.css";
 
-/** Main navigation. Later items (sign-in, team pages) slot into this list. */
+/** Main navigation. */
 export const NAV_ITEMS = [
   { href: "/arena", label: "Arena", icon: "table" },
   { href: "/learn", label: "Learn", icon: "book" },
@@ -25,7 +27,14 @@ export function SiteHeader() {
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
+  const me = useMe();
+
   useEffect(() => setOpen(false), [pathname]);
+  // Signing in or out moves between pages without a reload: ask again after it.
+  const account = ["/me", "/admin", "/sign-in"].includes(pathname) ? pathname : null;
+  useEffect(() => {
+    if (account) refreshMe();
+  }, [account]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -71,9 +80,20 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className={s.actions}>
-          <span className={s.registerDesktop}>
-            <RegisterButton size="sm" />
-          </span>
+          {me?.admin ? (
+            <Link href="/admin" className={`${s.link} ${s.adminLink}`} aria-current={pathname === "/admin" ? "page" : undefined}>
+              Admin
+            </Link>
+          ) : null}
+          {me?.avatar ? (
+            <Link href="/me" className={s.me} aria-label={`${me.botName}, your bot`} aria-current={pathname === "/me" ? "page" : undefined}>
+              <Avatar config={me.avatar} seed="me" size={40} />
+            </Link>
+          ) : (
+            <span className={s.registerDesktop}>
+              <RegisterButton size="sm" />
+            </span>
+          )}
           <button
             ref={toggleRef}
             type="button"
@@ -99,6 +119,11 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
+          {me?.admin ? (
+            <p className={s.sheetAdmin}>
+              <Link href="/admin">Admin panel</Link>
+            </p>
+          ) : null}
           <div className={s.sheetRegister}>
             <RegisterButton size="lg" onClick={() => setOpen(false)} />
             <p>Free entry. Chips are points only.</p>

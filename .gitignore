@@ -7,3 +7,8 @@ next-env.d.ts
 .impeccable/review
 .impeccable/mocks
 .taste-skill
+
+# Secrets and the local league file
+.env*
+!.env.example
+.data

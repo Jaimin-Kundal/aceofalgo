@@ -1,0 +1,31 @@
+/** Runs the league on a real Supabase-style API. CLEARS RESULTS: use a throwaway project, with SUPABASE_TEST=1. */
+import { expect, it } from "vitest";
+import { supabaseStore as st } from "@/lib/server/supabaseStore";
+import { usingSupabase } from "@/lib/server/store";
+import { tick, playRound } from "@/lib/server/runner";
+import { avatarFromSeed } from "@/lib/avatar";
+import { createClient } from "@supabase/supabase-js";
+it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () => {
+  expect(usingSupabase).toBe(true);
+  const past = new Date(Date.now() - 1000).toISOString();
+  const p = (id: string, email: string) => ({ id, email, name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past });
+  await st.addPlayer(p("p-1", "x@iiitdmj.ac.in"));
+  expect(await st.addPlayer(p("p-2", "x@iiitdmj.ac.in"))).toEqual(p("p-1", "x@iiitdmj.ac.in"));
+  await st.updatePlayer("p-1", { botName: "New", inPool: false });
+  expect((await st.listPlayers())[0]).toMatchObject({ botName: "New", inPool: false });
+  await st.updateLeague({ state: "running", nextRoundAt: past });
+  const r = await Promise.all([tick(), tick(), tick()]);
+  expect(r.filter(Boolean)).toHaveLength(1);
+  const l = await st.getLeague();
+  expect(l).toMatchObject({ round: 1, busyUntil: null, state: "running" });
+  await playRound(l);
+  const ms = await st.listMatches(10);
+  expect(ms).toHaveLength(4); expect(ms[0].round).toBe(2);
+  expect(await st.getHands(ms[0].id)).toHaveLength(600);
+  expect((await st.listRatings()).length).toBeGreaterThan(11);
+  expect((await st.getMatch(ms[0].id))!.id).toBe(ms[0].id); expect(await st.getMatch("nope")).toBeNull();
+  await st.addLog({ at: past, who: "a", text: "t" }); expect(await st.listLog(5)).toEqual([{ at: past, who: "a", text: "t" }]);
+  await st.clearResults(); expect(await st.listMatches(5)).toHaveLength(0); expect(await st.getHands(ms[0].id)).toHaveLength(0);
+  const anon = await createClient(process.env.SUPABASE_URL!, process.env.ANON!).from("players").select("*");
+  expect(anon.error?.message).toMatch(/permission denied/);
+}, 30000);

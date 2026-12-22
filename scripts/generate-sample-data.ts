@@ -7,7 +7,7 @@
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { BenchmarkRow, Bot, LeagueMeta, Match, Rating } from "../lib/types";
+import type { BenchmarkRow, Bot, Match, Rating } from "../lib/types";
 import { HOUSE_BOTS, SAMPLE_BOTS, ALL_BOTS } from "../lib/poker/roster";
 import { playMatch, placements } from "../lib/poker/match";
 import { encodeHand } from "../lib/poker/encode";
@@ -27,7 +27,7 @@ const ROUND_MS = 15 * 60 * 1000;
 const JOINS: Record<string, number> = {};
 SAMPLE_BOTS.forEach((b, i) => (JOINS[b.id] = i < 8 ? 1 : i < 10 ? 3 : 5));
 
-const playable = HOUSE_BOTS.filter((b) => !b.isSecret);
+const playable = HOUSE_BOTS;
 
 type Running = {
   rating: number;
@@ -135,7 +135,7 @@ function main() {
   ratings.sort((a, b) => b.cautious - a.cautious);
 
   matches.sort((a, b) => b.playedAt.localeCompare(a.playedAt));
-  const meta: LeagueMeta = { updatedAt: new Date(LAST_ROUND_AT).toISOString(), rounds: ROUNDS, sample: true };
+  const meta = { updatedAt: new Date(LAST_ROUND_AT).toISOString(), rounds: ROUNDS };
 
   const write = (name: string, value: unknown) => writeFileSync(path.join(DATA, name), JSON.stringify(value, null, 1) + "\n");
   write("bots.json", ALL_BOTS);

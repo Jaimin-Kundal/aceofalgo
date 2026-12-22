@@ -5,32 +5,18 @@ import Link from "next/link";
 import type { BenchmarkRow, Bot, LeagueMeta, Rating } from "@/lib/types";
 import { Icon } from "@/components/icons/Icon";
 import { SampleTag, Segmented, Tag, uiStyles } from "@/components/ui";
+import { Avatar } from "@/components/avatar/Avatar";
+import { LeagueClock } from "@/features/league/LeagueClock";
 import { RatingChart } from "@/components/charts/RatingChart";
+import { RegisterButton } from "@/components/nav/RegisterButton";
 import { event } from "@/config/event";
 import { formatDateTime, ordinal } from "@/lib/format";
 import { cautiousRating } from "@/lib/elo";
 import { HOUSE_LEVELS } from "@/lib/poker/bots";
 import s from "./leaderboard.module.css";
 
-type View = "ladder" | "benchmark" | "final";
+type View = "ladder" | "benchmark";
 type SortKey = "cautious" | "rating" | "matches" | "bbPer100" | "name";
-
-/** "Next round in 07:32": rounds start every 15 minutes, on the quarter hour. */
-function useCountdown(minutes: number) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const ms = minutes * 60_000;
-      setLeft(ms - (Date.now() % ms));
-    };
-    tick();
-    const t = window.setInterval(tick, 1000);
-    return () => window.clearInterval(t);
-  }, [minutes]);
-  if (left === null) return "--:--";
-  const sec = Math.floor(left / 1000);
-  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-}
 
 function Placements({ last5 }: { last5: number[] }) {
   return (
@@ -57,13 +43,12 @@ function Badges({ levels }: { levels: number[] }) {
   );
 }
 
-export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Rating[]; bots: Record<string, Bot>; benchmark: BenchmarkRow[]; meta: LeagueMeta }) {
+export function Leaderboard({ ratings, bots, benchmark, meta, players }: { players: Bot[]; ratings: Rating[]; bots: Record<string, Bot>; benchmark: BenchmarkRow[]; meta: LeagueMeta }) {
   const [view, setView] = useState<View>("ladder");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "cautious", dir: -1 });
   const [q, setQ] = useState("");
   const leader = ratings.find((r) => !bots[r.botId]?.isHouse)?.botId ?? null;
   const [hl, setHl] = useState<string | null>(leader);
-  const countdown = useCountdown(event.rules.roundMinutes);
 
   // Ranks count league bots only: house bots cannot win.
   const rankOf = useMemo(() => {
@@ -76,7 +61,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
     const needle = q.trim().toLowerCase();
     const list = ratings.filter((r) => {
       const b = bots[r.botId];
-      return !needle || b.name.toLowerCase().includes(needle) || b.team.toLowerCase().includes(needle);
+      return !needle || b.name.toLowerCase().includes(needle) || b.owner.toLowerCase().includes(needle);
     });
     const val = (r: Rating) => (sort.key === "name" ? bots[r.botId].name : r[sort.key]);
     list.sort((a, b) => {
@@ -125,7 +110,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
   const views = [
     { value: "ladder" as View, label: "Ladder" },
     { value: "benchmark" as View, label: "Benchmark" },
-    ...(event.final.published ? [{ value: "final" as View, label: "Final" }] : []),
   ];
 
   return (
@@ -134,9 +118,9 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
         <h1 className={s.title}>Leaderboard</h1>
         <p className={s.updated}>
           <Icon name="clock" size={16} />
-          Updated {formatDateTime(meta.updatedAt)} · Next round in <span className={`num ${s.countdown}`}>{countdown}</span>
+          Updated {formatDateTime(meta.updatedAt)} · <LeagueClock meta={meta} />
         </p>
-        {meta.sample ? <SampleTag>Sample ladder: bots and teams are fictional</SampleTag> : null}
+        <SampleTag>{meta.sample ? "Sample results from demo bots" : "Built-in bots play until uploads open"}</SampleTag>
       </header>
       <Segmented<View> label="View" value={view} onChange={setView} options={views} className={s.viewSwitch} />
 
@@ -148,9 +132,9 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
               return (
                 <li key={r.botId} className={s.step} data-place={i + 1}>
                   <span className={s.podiumBot}>
-                    <Icon name={b.icon} size={26} />
+                    <Avatar config={b.avatar} seed={b.id} size={72} />
                     <Link href={`/bots/${b.id}`} className="tap-link">{b.name}</Link>
-                    <span>{b.team}</span>
+                    <span>{b.owner}</span>
                   </span>
                   <span className={s.block}>
                     <span className={s.blockPlace}>{i + 1}</span>
@@ -164,8 +148,8 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
           <div className={s.tableBar}>
             <label className={s.search}>
               <Icon name="search" size={18} />
-              <span className="visually-hidden">Filter by bot or team</span>
-              <input className={uiStyles.input} type="search" placeholder="Filter by bot or team" value={q} onChange={(e) => setQ(e.target.value)} />
+              <span className="visually-hidden">Filter by bot or player</span>
+              <input className={uiStyles.input} type="search" placeholder="Filter by bot or player" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
             <p className={s.muted}>Sorted by cautious rating: {event.rules.leaderboardOrder.replace("Cautious rating = ", "")}.</p>
           </div>
@@ -177,7 +161,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                   <th scope="col" className={s.rankCol}>
                     Rank
                   </th>
-                  {header("name", "Bot and team", false)}
+                  {header("name", "Bot and player", false)}
                   {header("cautious", "Cautious")}
                   {header("rating", "Rating")}
                   {header("matches", "Matches")}
@@ -200,10 +184,10 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                       <td className={s.rankCol}>{b.isHouse ? "–" : rankOf.get(r.botId)}</td>
                       <th scope="row" className={s.botCell}>
                         <span className={s.botInner}>
-                          <Icon name={b.icon} size={18} />
+                          <Avatar config={b.avatar} seed={b.id} size={32} />
                           <span className={s.botText}>
                             <Link href={`/bots/${b.id}`} className="tap-link">{b.name}</Link>
-                            <span>{b.team}</span>
+                            <span>{b.owner}</span>
                           </span>
                           {b.isHouse ? <Tag>House</Tag> : null}
                         </span>
@@ -224,8 +208,33 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                 })}
               </tbody>
             </table>
-            {rows.length === 0 ? <p className={s.emptyRow}>No bot or team matches “{q}”.</p> : null}
+            {rows.length === 0 ? <p className={s.emptyRow}>No bot or player matches “{q}”.</p> : null}
           </div>
+
+          <section className={s.poolBox} aria-labelledby="pool-title">
+            <h2 id="pool-title" className={s.h2}>
+              Players in the pool
+            </h2>
+            <p className={s.muted}>
+              {players.length
+                ? `${players.length} registered. They join the table above when bot uploads open.`
+                : "Nobody has registered yet. The first avatar here could be yours."}
+            </p>
+            {players.length ? (
+              <ul className={s.pool}>
+                {players.map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/bots/${p.id}`} className={s.poolCard}>
+                      <Avatar config={p.avatar} seed={p.id} size={64} />
+                      <strong>{p.name}</strong>
+                      <span>{p.owner}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <RegisterButton />
+          </section>
 
           <section className={s.chartBox} aria-labelledby="chart-title">
             <div className={s.chartHead}>
@@ -268,12 +277,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                       </span>
                     </th>
                   ))}
-                  <th scope="col" className={s.numCol}>
-                    <span className={s.levelHead}>
-                      <span>Final gate</span>
-                      Oracle
-                    </span>
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -283,7 +286,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                     <tr key={row.botId}>
                       <th scope="row" className={s.botCell}>
                         <span className={s.botInner}>
-                          <Icon name={b.icon} size={18} />
+                          <Avatar config={b.avatar} seed={b.id} size={32} />
                           <Link href={`/bots/${b.id}`} className="tap-link">{b.name}</Link>
                         </span>
                       </th>
@@ -294,41 +297,15 @@ export function Leaderboard({ ratings, bots, benchmark, meta }: { ratings: Ratin
                           {v}
                         </td>
                       ))}
-                      <td className={`${s.numCol} ${s.muted}`}>Secret</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          <p className={s.muted}>The Oracle is the secret gate bot for the final. Only its name is public.</p>
         </section>
       ) : null}
 
-      {view === "final" && event.final.published ? (
-        <section aria-labelledby="final-title" className={s.bench}>
-          <h2 id="final-title" className={s.h2}>
-            Final standings
-          </h2>
-          <ol className={s.finalList}>
-            {[...event.final.standings]
-              .sort((a, b) => b.bbWon - a.bbWon)
-              .map((x, i) => (
-                <li key={x.botId}>
-                  <span className={s.blockPlace}>{i + 1}</span>
-                  <Link href={`/bots/${x.botId}`} className="tap-link">{bots[x.botId]?.name ?? x.botId}</Link>
-                  <span className="num">{x.bbWon} bb</span>
-                </li>
-              ))}
-          </ol>
-          <h3 className={s.h3}>Tie-breaks</h3>
-          <ol className={s.tieBreaks}>
-            {event.rules.finalTieBreaks.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
     </div>
   );
 }

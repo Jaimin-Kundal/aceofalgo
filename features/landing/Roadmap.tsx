@@ -12,7 +12,7 @@ import s from "./landing.module.css";
 const GATHER = 1.1;
 
 /**
- * Five steps from idea to final, dealt as 10 J Q K A of spades. Desktop: pinned,
+ * Five steps from idea to champion, dealt as 10 J Q K A of spades. Desktop: pinned,
  * scrolls sideways, then the steps gather into a royal flush. Phones: swipe with snap.
  */
 export function Roadmap() {
@@ -69,7 +69,7 @@ export function Roadmap() {
       <div data-pin className={s.roadPin}>
         <div className="wrap">
           <h2 id="road-title" className={s.h2}>
-            From idea to finals
+            From idea to champion
           </h2>
         </div>
         <div className={s.roadTrack} data-track>

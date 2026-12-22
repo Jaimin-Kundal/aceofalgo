@@ -1,15 +1,7 @@
 /**
  * Every event detail the site shows lives here. Organisers edit this file;
- * components only read from it. Leave a value as null to show "to be announced".
+ * components only read from it. Leave a link as null to hide it.
  */
-
-export type ScheduleItem = {
-  id: string;
-  label: string;
-  /** ISO date, e.g. "2027-01-15". null shows "To be announced". */
-  date: string | null;
-  detail: string;
-};
 
 export type Faq = { q: string; a: string };
 
@@ -22,25 +14,16 @@ export const event = {
   pitch:
     "Write a Python bot that plays six-player No-Limit Texas Hold’em on its own, then watch it climb a live ladder against everyone else’s.",
 
-  /** Registration form URL. null: the Register button scrolls to the closing section. */
-  registrationUrl: null as string | null,
+  /** Only Google accounts on this domain can register. */
+  mailDomain: "iiitdmj.ac.in",
   /** Community group (WhatsApp, Discord…). null hides the link. */
   communityUrl: null as string | null,
   /** Starter kit download or repository. null hides the link. */
   starterKitUrl: null as string | null,
   contactEmail: null as string | null,
 
-  team: { minSize: 1, maxSize: 2, eligibility: "Any branch, any year" },
+  entry: { rule: "One person, one bot", eligibility: "Any branch, any year" },
   entryFee: "Free",
-  prizes: "To be announced",
-
-  schedule: [
-    { id: "register", label: "Registration opens", date: null, detail: "Form a team of 1 or 2 and register." },
-    { id: "workshops", label: "Weekly workshops", date: null, detail: "Poker basics, odds, CFR and reinforcement learning, one evening a week." },
-    { id: "ladder", label: "Practice ladder goes live", date: null, detail: "Submit any time; a new round starts every 15 minutes." },
-    { id: "freeze", label: "Submissions close", date: null, detail: "Your last valid bot.py is the one that plays the final." },
-    { id: "final", label: "Final", date: null, detail: "Gate against the secret house bots, then the final round robin." },
-  ] satisfies ScheduleItem[],
 
   /** League rules. Shown on the landing page, in Learn and in the Arena. */
   rules: {
@@ -76,20 +59,9 @@ export const event = {
     roundMinutes: 15,
     elo: { k: 32, opponents: 5, start: 1000, cautiousSigma: 350 },
     leaderboardOrder: "Cautious rating = rating − 2 × 350 / √(1 + matches played)",
-    final:
-      "Gate against secret house bots, a Swiss cut only if needed, then a round robin of random tables. Most big blinds won is champion.",
-    finalTieBreaks: [
-      "Most big blinds won across the final round robin",
-      "Then: most big blinds won in head-to-head tables between the tied bots",
-      "Then: higher cautious rating on the ladder when submissions closed",
-    ],
+    pool: "One pool: every bot can meet every other bot, from the first round to the last",
+    champion: "There is no separate final. Whoever tops the leaderboard when the organisers end the league is champion.",
     money: "None. Entry is free and chips are points only: they cannot be bought, sold or exchanged for anything.",
-  },
-
-  /** Final results. Hidden on the leaderboard until published is true. */
-  final: {
-    published: false,
-    standings: [] as { botId: string; bbWon: number }[],
   },
 
   faqs: [
@@ -99,7 +71,7 @@ export const event = {
     },
     {
       q: "Can first-years join?",
-      a: "Yes. Any branch, any year. A rule-based bot that folds weak hands and raises strong ones already beats two of the house bots, and the workshops take you from there.",
+      a: "Yes. Any branch, any year. A rule-based bot that folds weak hands and raises strong ones already beats two of the house bots.",
     },
     {
       q: "Is any money involved?",
@@ -118,8 +90,12 @@ export const event = {
       a: "Every match plays the same 100 deals six times, and every bot moves one seat along between sessions. Each bot plays every seat’s cards from that seat, so a bot that wins with the cards another bot lost with is winning on skill.",
     },
     {
-      q: "Is there a prize?",
-      a: "Prizes are to be announced.",
+      q: "How do I register?",
+      a: "Sign in with your @iiitdmj.ac.in Google account. Pick a name for your bot, build your avatar and you are in the pool. One person has one bot, and you can change both any time.",
+    },
+    {
+      q: "How is the champion decided?",
+      a: "By the leaderboard. Everyone plays in one pool from start to finish, and whoever is on top when the league ends wins. There is no separate final.",
     },
   ] satisfies Faq[],
 
@@ -133,9 +109,3 @@ export const event = {
 } as const;
 
 export type EventConfig = typeof event;
-
-export function formatScheduleDate(date: string | null): string {
-  if (!date) return "To be announced";
-  const d = new Date(date + "T00:00:00");
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}

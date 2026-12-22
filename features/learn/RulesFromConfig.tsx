@@ -16,7 +16,8 @@ export function RulesFromConfig() {
     ["Submission", R.submission],
     ["Ladder", `A round every ${R.roundMinutes} minutes; Elo with K = ${R.elo.k} split across ${R.elo.opponents} opponents; everyone starts at ${R.elo.start}.`],
     ["Leaderboard order", R.leaderboardOrder],
-    ["Final", R.final],
+    ["Pool", `${R.pool}.`],
+    ["Champion", R.champion],
     ["Money", R.money],
   ];
   return (

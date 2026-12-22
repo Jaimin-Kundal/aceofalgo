@@ -1,0 +1,5 @@
+.avatar {
+  flex: none;
+  border-radius: 22%;
+  overflow: hidden;
+}

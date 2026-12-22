@@ -1,24 +1,14 @@
 "use client";
 
-import { event } from "@/config/event";
 import { LinkButton } from "@/components/ui";
+import { useMe } from "./useMe";
 
-/**
- * Opens the registration link from config/event.ts. With no link set, it
- * goes to the closing section of the landing page, which says registration
- * opens soon.
- */
-export function RegisterButton({ size = "md", onClick, label = "Register" }: { size?: "sm" | "md" | "lg"; onClick?: () => void; label?: string }) {
-  if (event.registrationUrl) {
-    return (
-      <LinkButton href={event.registrationUrl} variant="primary" size={size} external onClick={onClick}>
-        {label}
-      </LinkButton>
-    );
-  }
+/** Sign-up, or the player's own page once they are signed in. */
+export function RegisterButton({ size = "md", onClick }: { size?: "sm" | "md" | "lg"; onClick?: () => void }) {
+  const me = useMe();
   return (
-    <LinkButton href="/#register" variant="primary" size={size} onClick={onClick}>
-      {label}
+    <LinkButton href={me ? "/me" : "/sign-in"} variant="primary" size={size} onClick={onClick}>
+      {me ? "Your bot" : "Register"}
     </LinkButton>
   );
 }

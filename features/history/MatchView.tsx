@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bot, HandSummary, Match } from "@/lib/types";
 import { Button, SampleTag, Switch, Tag, uiStyles } from "@/components/ui";
+import { Avatar } from "@/components/avatar/Avatar";
 import { Icon } from "@/components/icons/Icon";
 import { formatDateTime, ordinal, signed } from "@/lib/format";
 import s from "./history.module.css";
 
 const PAGE = 60;
 
-export function MatchView({ match, bots, summaries }: { match: Match; bots: Record<string, Bot>; summaries: HandSummary[] }) {
+export function MatchView({ match, bots, summaries, sample }: { sample?: boolean; match: Match; bots: Record<string, Bot>; summaries: HandSummary[] }) {
   const [session, setSession] = useState("all");
   const [showdownOnly, setShowdownOnly] = useState(false);
   const [byPot, setByPot] = useState(false);
@@ -41,7 +42,7 @@ export function MatchView({ match, bots, summaries }: { match: Match; bots: Reco
           {formatDateTime(match.playedAt)} · {match.handCount} hands
           {match.kind === "league" ? ` · ${sessions} sessions, every bot one seat along each time` : ""}
         </p>
-        {match.kind === "league" ? <SampleTag>Sample match</SampleTag> : <Tag accent>Exhibition · saved in this browser</Tag>}
+        {match.kind === "league" ? <SampleTag>{sample ? "Sample match" : "Built-in bots"}</SampleTag> : <Tag accent>Exhibition · saved in this browser</Tag>}
       </header>
 
       <section aria-labelledby="results-title" className={s.block}>
@@ -56,7 +57,7 @@ export function MatchView({ match, bots, summaries }: { match: Match; bots: Reco
                 <th scope="col" className={s.stickyCol}>
                   Bot
                 </th>
-                <th scope="col">Team</th>
+                <th scope="col">Player</th>
                 <th scope="col" className={s.numCol}>
                   Total bb
                 </th>
@@ -79,10 +80,13 @@ export function MatchView({ match, bots, summaries }: { match: Match; bots: Reco
                 <tr key={x.botId}>
                   <td>{ordinal(x.place)}</td>
                   <th scope="row" className={s.stickyCol}>
-                    <Link href={`/bots/${x.botId}`} className="tap-link">{name(x.botId)}</Link>
+                    <span className={s.botWith}>
+                      <Avatar config={bots[x.botId]?.avatar} seed={x.botId} size={28} />
+                      <Link href={`/bots/${x.botId}`} className="tap-link">{name(x.botId)}</Link>
+                    </span>
                     {bots[x.botId]?.isHouse ? <Tag>House</Tag> : null}
                   </th>
-                  <td className={s.muted}>{bots[x.botId]?.team}</td>
+                  <td className={s.muted}>{bots[x.botId]?.owner}</td>
                   <td className={`num ${s.numCol}`} data-neg={x.bbWon < 0 || undefined}>
                     {signed(x.bbWon)}
                   </td>
@@ -152,7 +156,9 @@ export function MatchView({ match, bots, summaries }: { match: Match; bots: Reco
             {list.length} hands
           </span>
         </div>
-        {list.length === 0 ? (
+        {summaries.length === 0 ? (
+          <p className={s.muted}>The hands of older matches are not kept, to save space.</p>
+        ) : list.length === 0 ? (
           <div className={s.empty}>
             <p>No hands match these filters.</p>
             <Button

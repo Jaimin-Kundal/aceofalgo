@@ -1,6 +1,9 @@
 /**
  * Functional checks in a headless browser (no screenshots).
- *   node scripts/check-flows.mjs [baseUrl]
+ *   node scripts/check-flows.mjs [baseUrl] [--only site|accounts]
+ * Sign-in and admin checks CHANGE the league, so they only run against a throwaway
+ * server: set LEAGUE_DATA_DIR, LOCAL_SIGN_IN_CODE and ADMIN_EMAILS for both the
+ * server and this script.
  */
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -8,11 +11,13 @@ import { existsSync } from "node:fs";
 const base = process.argv[2] || "http://localhost:3100";
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
 const browser = await chromium.launch({ headless: true, executablePath: exe, args: ["--no-sandbox", "--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] });
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
 const errors = [];
 /** Each group gets its own browser storage, so groups can run side by side. */
 async function group(run) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(12000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await run(page);
@@ -24,7 +29,7 @@ const check = (ok, label, extra = "") => {
   if (!ok) failed++;
 };
 
-await Promise.all([
+if (only !== "accounts") await Promise.all([
 group(async (page) => {
 // Arena: play a session at Instant speed and save it.
 await page.goto(base + "/arena", { waitUntil: "load" });
@@ -129,17 +134,16 @@ await page.waitForTimeout(300);
 check(await page.locator("text=/1 of 9 lessons finished/").count() > 0, "Course map ticks a finished lesson");
 }),
 group(async (page) => {
-// Leaderboard: sorting and the countdown.
+// Leaderboard: sorting and the league status.
 await page.goto(base + "/leaderboard", { waitUntil: "load" });
 await page.waitForTimeout(1200);
-const cd = await page.locator("text=/Next round in/").textContent();
-check(/\d\d:\d\d/.test(cd), "Countdown to the next round", cd.trim());
+check(await page.locator("text=/Next round in|not started yet|paused|has ended/").count() > 0, "Leaderboard says whether matches are running");
 const first = await page.locator("tbody tr th a").first().textContent();
-await page.getByRole("button", { name: "Bot and team" }).click();
+await page.getByRole("button", { name: "Bot and player" }).click();
 const firstAfter = await page.locator("tbody tr th a").first().textContent();
 check(first !== firstAfter, "Column headers sort the table", `${first} → ${firstAfter}`);
 await page.getByRole("radio", { name: "Benchmark" }).click();
-check(await page.locator("text=/Secret/").count() > 0, "Benchmark view shows the Oracle by name only");
+check(await page.locator("tbody tr").count() > 5, "Benchmark view lists the bots");
 }),
 group(async (page) => {
 // Page changes: the next page is dealt over the last, from the side it lies on.
@@ -175,6 +179,96 @@ const hand = await page.evaluate(() => {
 check(hand.ranks === "10 J Q K A" && hand.inOrder && hand.inView && hand.caption > 0.95, "Roadmap steps gather into a royal flush", hand.ranks);
 }),
 ]);
+
+const { LEAGUE_DATA_DIR: dataDir, LOCAL_SIGN_IN_CODE: code, ADMIN_EMAILS: admin } = process.env;
+if (only === "site") console.log("- Sign-in and admin checks not asked for");
+else if (dataDir && code && admin) {
+const signIn = async (page, email, secret = code) => {
+  await page.goto(base + "/sign-in", { waitUntil: "load" });
+  await page.getByLabel("Institute mail").fill(email);
+  await page.getByLabel("Test code").fill(secret);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+};
+const alert = (page) => page.locator('form [role="alert"]').textContent();
+const status = (page, text) => page.locator('[role="status"]', { hasText: text }).waitFor({ timeout: 20000 }).then(() => true, () => false);
+const stamp = Date.now().toString(36);
+const botName = "Check " + stamp;
+const mail = `check-${stamp}@iiitdmj.ac.in`;
+/** Loads a page until it shows the change; an overlapping page build may lag a few seconds. */
+const shows = async (page, path, test) => {
+  for (let i = 0; i < 8; i++) {
+    await page.goto(base + path, { waitUntil: "load" });
+    if (await test()) return true;
+    await page.waitForTimeout(1000);
+  }
+  return false;
+};
+// A player: only institute mail, own avatar, no admin.
+await group(async (page) => {
+await signIn(page, "someone@gmail.com");
+check(/institute/.test(await alert(page)), "Other mail addresses are turned away");
+await signIn(page, mail, "wrong-code");
+check(/not right/.test(await alert(page)), "A wrong test code is turned away");
+await signIn(page, mail);
+await page.waitForURL("**/me");
+await page.getByRole("radio", { name: "Hat", exact: true }).click();
+await page.getByRole("radio", { name: "crown" }).click();
+await page.getByLabel("Bot name").fill("Monte");
+await page.getByRole("button", { name: "Save changes" }).click();
+check(await status(page, /already called/), "A taken bot name is refused");
+await page.getByLabel("Bot name").fill(botName);
+await page.getByRole("button", { name: "Save changes" }).click();
+check(await status(page, "Saved."), "Avatar and bot name save");
+await page.reload({ waitUntil: "load" });
+await page.getByRole("radio", { name: "Hat", exact: true }).click();
+check((await page.getByRole("radio", { name: "crown" }).getAttribute("aria-checked")) === "true", "The avatar is still there after a reload");
+check(await shows(page, "/leaderboard", async () => await page.locator("text=" + botName).count() > 0), "The player shows up in the pool");
+check(!(await page.content()).includes(mail), "Mail addresses stay off public pages");
+errors.length = 0;
+const res = await page.goto(base + "/admin", { waitUntil: "load" });
+check((await page.locator("text=Play one round now").count()) === 0 && res.status() === 404, "Players can not open the admin panel", String(res.status()));
+errors.length = 0; // The browser logs that 404 itself.
+});
+// An organiser: stop and start change what everyone sees.
+await group(async (page) => {
+await signIn(page, admin.split(",")[0]);
+await page.waitForURL("**/admin");
+const league = () => page.evaluate(() => fetch("/api/league").then((r) => r.json()));
+await page.getByRole("button", { name: "Start matches" }).click();
+check(await status(page, "Matches are running."), "Start plays a round and keeps going");
+const on = await league();
+check(on.state === "running" && on.round >= 1 && on.lastRoundAt, "The league is live", `round ${on.round}`);
+await page.goto(base + "/leaderboard", { waitUntil: "load" });
+await page.waitForTimeout(1200);
+check(/\d\d:\d\d/.test(await page.locator("text=/Next round in/").first().textContent()), "Countdown to the next round");
+await page.goto(base + "/history", { waitUntil: "load" });
+await page.locator('a[href^="/history/s"]').first().click();
+await page.waitForURL(/\/history\/s\d+-r/);
+await page.locator('a[href*="/hand/"]').first().click();
+await page.waitForURL(/\/hand\//);
+check(await page.getByRole("button", { name: "Copy hand history" }).count() > 0, "A live match and its hands open");
+await page.goto(base + "/admin", { waitUntil: "load" });
+await page.getByRole("button", { name: "Stop matches" }).click();
+check(await status(page, /stopped/), "Stop works");
+check(await shows(page, "/", async () => await page.locator("text=Matches are paused").count() > 0), "Every page says matches are paused");
+await page.goto(base + "/admin", { waitUntil: "load" });
+await page.getByRole("switch", { name: botName + " in the pool" }).click();
+check(await status(page, /out of the pool/), "An organiser can take a bot out of the pool");
+check(await shows(page, "/leaderboard", async () => await page.locator("text=" + botName).count() === 0), "It leaves the public list");
+await page.goto(base + "/admin", { waitUntil: "load" });
+await page.getByRole("button", { name: "End the league" }).click();
+await page.getByRole("button", { name: "Yes, end it" }).click();
+check(await status(page, /ended/), "Ending the league works");
+check(await shows(page, "/", async () => await page.locator("text=/Champion: /").count() > 0), "The banner names the champion");
+await page.goto(base + "/admin", { waitUntil: "load" });
+await page.getByRole("button", { name: "Reopen the league" }).click();
+check(await status(page, /open again/), "Reopening works");
+await page.getByPlaceholder("Type CLEAR").fill("CLEAR");
+await page.getByRole("button", { name: "Clear results" }).click();
+check(await status(page, /cleared/), "Clearing results works");
+check((await league()).round === 0, "The league is back at round 0");
+});
+} else console.log("- Sign-in and admin checks skipped: no throwaway server given");
 
 check(errors.length === 0, "No console or page errors across the flows", [...new Set(errors)].slice(0, 3).join(" | "));
 await browser.close();

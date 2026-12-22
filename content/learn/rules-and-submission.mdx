@@ -22,16 +22,18 @@ The score is chips won or lost over all <Rule id="hands" /> hands, counted in bi
 
 ## The ladder
 
-A new round starts every <Rule id="round" /> and seats every submitted bot at random tables. After each match, each bot’s <Term id="elo">Elo</Term> rating moves: finishing above a higher-rated bot gains more than finishing above a lower-rated one.
+Every bot is in one pool. While the league is running, a new round starts every <Rule id="round" /> and seats bots from the pool at random tables. The organisers can pause and resume the rounds. After each match, each bot’s <Term id="elo">Elo</Term> rating moves: finishing above a higher-rated bot gains more than finishing above a lower-rated one.
 
 The leaderboard sorts by the <Term id="cautious-rating">cautious rating</Term>, which subtracts more for bots with few matches. A new bot cannot top the ladder with one lucky match; it has to keep winning.
 
+There is no separate final. Whoever tops the leaderboard when the organisers end the league is champion.
+
 ## Fair play
 
-- Each team submits **one** bot. Do not submit near-copies under different names.
+- One person, **one** bot. You can update it, but do not enter near-copies through someone else’s account.
 - Bots play alone. No communication between bots, and no attempt to recognise and help a friend’s bot.
 - The sandbox has no network and no files. Do not try to get around it.
-- Write your own bot. Learning from public ideas and papers is encouraged; copying another team’s code is not.
+- Write your own bot. Learning from public ideas and papers is encouraged; copying another player’s code is not.
 
 The organisers can remove bots that break these rules.
 

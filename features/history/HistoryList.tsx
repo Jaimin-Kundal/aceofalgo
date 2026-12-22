@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { Bot, Match } from "@/lib/types";
+import type { Bot, LeagueMeta, Match } from "@/lib/types";
 import { Button, LinkButton, SampleTag, Segmented, Tag, uiStyles } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { dayKey, formatDateTime, formatDay, signed } from "@/lib/format";
+import { LeagueClock } from "@/features/league/LeagueClock";
 import { useExhibitions } from "./exhibitions";
 import s from "./history.module.css";
 
@@ -13,7 +14,7 @@ type Kind = "all" | "league" | "exhibition";
 type Sort = "newest" | "oldest" | "pot";
 const PAGE = 25;
 
-export function HistoryList({ matches, bots }: { matches: Match[]; bots: Record<string, Bot> }) {
+export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches: Match[]; bots: Record<string, Bot> }) {
   const saved = useExhibitions();
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<Kind>("all");
@@ -35,7 +36,7 @@ export function HistoryList({ matches, bots }: { matches: Match[]; bots: Record<
       if (needle) {
         const hit = m.seats.some((x) => {
           const b = bots[x.botId];
-          return b && (b.name.toLowerCase().includes(needle) || b.team.toLowerCase().includes(needle));
+          return b && (b.name.toLowerCase().includes(needle) || b.owner.toLowerCase().includes(needle));
         });
         if (!hit) return false;
       }
@@ -62,17 +63,17 @@ export function HistoryList({ matches, bots }: { matches: Match[]; bots: Record<
       <header className={s.pageHead}>
         <h1 className={s.title}>History</h1>
         <p className={s.lede}>Every match played, and a replay of every hand.</p>
-        <SampleTag>League matches are sample data</SampleTag>
+        {meta.sample ? <SampleTag>League matches are sample data</SampleTag> : <p className={s.lede}><LeagueClock meta={meta} /></p>}
       </header>
 
       <div className={s.filters} role="search">
         <label className={s.search}>
           <Icon name="search" size={18} />
-          <span className="visually-hidden">Search by bot or team</span>
+          <span className="visually-hidden">Search by bot or player</span>
           <input
             className={uiStyles.input}
             type="search"
-            placeholder="Search by bot or team"
+            placeholder="Search by bot or player"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);

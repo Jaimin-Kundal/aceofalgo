@@ -46,7 +46,7 @@ export function Hero() {
               <Icon name="spiral" size={18} /> Python bots
             </li>
             <li>
-              <Icon name="stack" size={18} /> Teams of {event.team.minSize} or {event.team.maxSize}
+              <Icon name="stack" size={18} /> {event.entry.rule}
             </li>
             <li>
               <Icon name="badge" size={18} /> Free entry
@@ -73,7 +73,7 @@ export function Hero() {
             <span className={s.handNo}>
               Hand {handNo + 1} · {playback.frame?.done ? "finished" : playback.frame?.street ?? "preflop"}
             </span>
-            <SampleTag>Demo bots and every result on this page are sample data</SampleTag>
+            <SampleTag>The hands on this page are played by demo bots</SampleTag>
             {!still ? (
               <button type="button" className={s.pauseBtn} onClick={() => setPaused(!paused)} aria-pressed={paused}>
                 <Icon name={paused ? "play" : "pause"} size={16} />

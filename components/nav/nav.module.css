@@ -179,3 +179,33 @@
   view-transition-name: nav-mark;
   transition: none;
 }
+
+/* Signed-in player */
+.me {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 12px;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.me:hover {
+  transform: rotate(-4deg) scale(1.05);
+}
+.me[aria-current="page"] svg {
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--accent);
+}
+.sheetAdmin {
+  margin-top: 24px;
+}
+.sheetAdmin a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .adminLink {
+    display: none;
+  }
+}

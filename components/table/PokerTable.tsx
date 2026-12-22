@@ -12,7 +12,7 @@ import { playSound } from "@/lib/sound";
 import { event } from "@/config/event";
 import s from "./table.module.css";
 
-export type SeatInfo = { name: string; team?: string; icon: string; isHouse?: boolean };
+export type SeatInfo = { name: string; owner?: string; icon: string; isHouse?: boolean };
 
 type Props = {
   /** Changes for every new hand: remounts the hole cards so they deal again. */
@@ -114,7 +114,7 @@ export function PokerTable({ handKey, frame, holeCards, seats, reveal, odds, lab
             const showFace = (reveal || (frame.done && frame.showdown && !seat.folded)) && cards;
             const last = seat.last && (seat.last.street === frame.street || seat.last.kind === "fold" || frame.done) ? seat.last : undefined;
             const bubble = win?.handName ? win.handName.replace(/^an? /, "") : last ? bubbleText(last.kind, last.amount, last.opened) : "";
-            const spoken = `Seat ${i + 1}, ${info.name}${info.team ? `, ${info.team}` : ""}: ${seat.stack} chips${seat.folded ? ", folded" : ""}${seat.allin ? ", all-in" : ""}${last ? `, last action ${bubbleText(last.kind, last.amount, last.opened)}` : ""}${showFace ? `, holding ${cards!.map(cardSpoken).join(" and ")}` : ""}${win ? `, wins ${win.won}` : ""}`;
+            const spoken = `Seat ${i + 1}, ${info.name}${info.owner ? `, ${info.owner}` : ""}: ${seat.stack} chips${seat.folded ? ", folded" : ""}${seat.allin ? ", all-in" : ""}${last ? `, last action ${bubbleText(last.kind, last.amount, last.opened)}` : ""}${showFace ? `, holding ${cards!.map(cardSpoken).join(" and ")}` : ""}${win ? `, wins ${win.won}` : ""}`;
             return (
               <li
                 key={i}
