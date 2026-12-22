@@ -1,6 +1,6 @@
 /**
  * Functional checks in a headless browser (no screenshots).
- *   node scripts/check-flows.mjs [baseUrl] [--only site|accounts]
+ *   node scripts/check-flows.mjs [baseUrl] [--only site|accounts|changes]
  * Sign-in and admin checks CHANGE the league, so they only run against a throwaway
  * server: set LEAGUE_DATA_DIR, LOCAL_SIGN_IN_CODE and ADMIN_EMAILS for both the
  * server and this script.
@@ -29,7 +29,108 @@ const check = (ok, label, extra = "") => {
   if (!ok) failed++;
 };
 
-if (only !== "accounts") await Promise.all([
+const pageChanges = async (page) => {
+// Page changes: a giant card back wipes across, and the page swaps only while it covers the screen.
+// Records every frame: which page is showing, and whether the card covers all four corners.
+await page.addInitScript(() => {
+  window.__frames = [];
+  const look = () => {
+    const card = document.querySelector("[data-page-card]");
+    if (card && document.querySelector("h1")) {
+      const shown = getComputedStyle(card).visibility === "visible";
+      card.style.pointerEvents = "auto";
+      const covers = shown && [[1, 1], [innerWidth - 2, 1], [1, innerHeight - 2], [innerWidth - 2, innerHeight - 2]].every(([x, y]) => document.elementFromPoint(x, y) === card);
+      card.style.pointerEvents = "";
+      window.__frames.push({ t: performance.now(), path: location.pathname, h1: document.querySelector("h1").textContent, shown, covers, x: new DOMMatrix(getComputedStyle(card).transform).m41 });
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+});
+const reset = () => page.evaluate(() => { window.__frames = []; });
+const frames = () => page.evaluate(() => window.__frames);
+const nav = (href) => page.locator(`header nav a[href="${href}"]`).first();
+const idle = () => page.waitForFunction(() => getComputedStyle(document.querySelector("[data-page-card]")).visibility === "hidden", null, { timeout: 6000 }).then(() => true, () => false);
+/** The first frame with the new heading must be covered, and nothing may show before that. */
+const cleanSwap = (list) => { const k = list.findIndex((f) => f.h1 !== list[0].h1); return k > 0 && list[k].covers && list[k - 1].covers; };
+
+await page.goto(base + "/arena", { waitUntil: "load" });
+await page.waitForTimeout(700);
+check((await frames()).every((f) => !f.shown), "No card on the first load");
+await page.evaluate(() => scrollTo(0, 300));
+await reset();
+await nav("/settings").click();
+await page.waitForURL("**/settings");
+await idle();
+let list = await frames();
+check(cleanSwap(list), "Arena to Settings swaps only behind the card");
+const xs = list.filter((f) => f.shown).map((f) => f.x);
+check(xs[0] < 0 && xs.at(-1) > 0 && xs.every((x, i) => !i || x >= xs[i - 1] - 1), "The card moves left to right only");
+const took = list.filter((f) => f.shown); 
+check(took.at(-1).t - took[0].t < 1300, "The page change is quick", Math.round(took.at(-1).t - took[0].t) + " ms");
+check(await page.evaluate(() => document.activeElement.id === "main" && scrollY === 0), "Focus is on the new page, scrolled to the top");
+check((await page.title()).startsWith("Settings") && (await nav("/settings").getAttribute("aria-current")) === "page", "Title and menu show the new page");
+
+await reset();
+await page.goBack();
+await page.waitForURL("**/arena");
+await page.waitForTimeout(100);
+await idle();
+list = await frames();
+const back = list.findIndex((f) => f.h1 === "Arena"); // Back can be quicker than one frame
+check(back >= 0 && list[back].covers && list.at(-1).h1 === "Arena", "Browser Back starts covered, then reveals");
+
+for (const pause of [30, 200, 420]) {
+  await page.goto(base + "/arena", { waitUntil: "load" });
+  await page.waitForTimeout(500);
+  for (const href of ["/learn", "/history", "/leaderboard"]) {
+    await nav(href).evaluate((a) => a.click());
+    await page.waitForTimeout(pause);
+  }
+  await page.waitForURL("**/leaderboard", { timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const end = await page.evaluate(() => ({ h1: document.querySelector("h1").textContent, card: getComputedStyle(document.querySelector("[data-page-card]")).visibility }));
+  check(end.h1 === "Leaderboard" && end.card === "hidden", `Three quick clicks (${pause} ms apart) end on the last page`, `${end.h1}, card ${end.card}`);
+}
+
+await page.goto(base + "/history", { waitUntil: "load" });
+await page.waitForTimeout(500);
+await reset();
+await page.locator('a[href^="/history/"]').first().click();
+await page.waitForURL(/\/history\/.+/);
+await page.waitForTimeout(400);
+check((await frames()).every((f) => !f.shown), "Match list to match has no card");
+const [tab] = await Promise.all([page.context().waitForEvent("page"), nav("/learn").click({ modifiers: ["ControlOrMeta"] })]);
+check(/\/history\//.test(page.url()), "Ctrl-click opens a new tab and leaves this page alone");
+await tab.close();
+
+// A page that takes too long: the card leaves after 3 seconds and a loading note shows.
+await page.goto(base + "/arena", { waitUntil: "load" });
+await page.waitForTimeout(500);
+let release;
+const held = new Promise((r) => (release = r));
+await page.route("**/me?*", async (route) => { await held; await route.continue().catch(() => {}); });
+await page.evaluate(() => { const a = document.createElement("a"); a.href = "/me"; a.id = "slow"; document.body.append(a); a.click(); });
+await page.waitForTimeout(4200);
+const waiting = await page.evaluate(() => ({ card: getComputedStyle(document.querySelector("[data-page-card]")).visibility, note: [...document.querySelectorAll('[role="status"]')].some((x) => /Loading the page/.test(x.textContent)) }));
+check(waiting.card === "hidden" && waiting.note, "A slow page does not keep the card on screen", JSON.stringify(waiting));
+release();
+await page.waitForURL("**/sign-in", { timeout: 8000 });
+await page.waitForTimeout(1200);
+check(!(await page.locator("text=Loading the page").count()) && (await idle()), "The slow page then opens and the note goes");
+
+await page.emulateMedia({ reducedMotion: "reduce" });
+await page.goto(base + "/arena", { waitUntil: "load" });
+await page.waitForTimeout(500);
+await reset();
+await nav("/settings").click();
+await page.waitForURL("**/settings");
+await page.waitForTimeout(500);
+check((await frames()).every((f) => !f.shown) && (await page.evaluate(() => document.activeElement.id === "main")), "With reduced motion the page switches at once, with focus on it");
+};
+
+if (only === "changes") await group(pageChanges);
+else if (only !== "accounts") await Promise.all([
 group(async (page) => {
 // Arena: play a session at Instant speed and save it.
 await page.goto(base + "/arena", { waitUntil: "load" });
@@ -145,43 +246,49 @@ check(first !== firstAfter, "Column headers sort the table", `${first} → ${fir
 await page.getByRole("radio", { name: "Benchmark" }).click();
 check(await page.locator("tbody tr").count() > 5, "Benchmark view lists the bots");
 }),
+group(pageChanges),
 group(async (page) => {
-// Page changes: the next page is dealt over the last, from the side it lies on.
-await page.goto(base + "/learn", { waitUntil: "load" });
-await page.waitForTimeout(500);
-for (const [href, way] of [["/leaderboard", "forward"], ["/arena", "back"]]) {
-  await page.locator(`header a[href="${href}"]`).first().click();
-  const dealt = await page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === "pageDeal"), null, { timeout: 4000 }).then(() => true, () => false);
-  await page.waitForURL("**" + href);
-  const nav = await page.evaluate(() => document.documentElement.dataset.nav);
-  check(dealt && nav === way, `Page change to ${href} is animated`, nav);
-  await page.waitForTimeout(700);
-}
-}),
-group(async (page) => {
-// Landing: the 3D table stays in its own section, and the roadmap ends as a royal flush.
+// Landing: the 3D table stays in its own section, and scrolling turns five cards into a royal flush.
 await page.goto(base + "/", { waitUntil: "load" });
 await page.waitForTimeout(3000);
-const pin = await page.evaluate(() => {
-  const spacer = document.querySelector("#road-title").closest(".pin-spacer");
-  return { top: spacer.getBoundingClientRect().top + scrollY, length: spacer.offsetHeight - innerHeight };
+const road = await page.evaluate(() => {
+  const el = document.querySelector("#road-title").closest("section");
+  const top = el.getBoundingClientRect().top + scrollY - 64;
+  return { top, length: el.offsetHeight - innerHeight + 64 };
 });
-await page.evaluate((y) => scrollTo(0, y), pin.top + 200);
-await page.waitForTimeout(800);
-const gap = await page.evaluate(() => document.querySelector("#road-title").closest("section").getBoundingClientRect().top - document.querySelector("canvas").getBoundingClientRect().bottom);
-check(gap >= -1, "3D table does not run on behind the roadmap");
-await page.evaluate((y) => scrollTo(0, y), pin.top + pin.length - 10);
-await page.waitForTimeout(1800);
-const hand = await page.evaluate(() => {
-  const cards = [...document.querySelector("#road-title").closest("section").querySelectorAll("[data-step]")].map((el) => ({ rank: el.querySelector("span").textContent.trim(), x: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right }));
-  return { ranks: cards.map((c) => c.rank).join(" "), inOrder: cards.every((c, i) => !i || c.x > cards[i - 1].x), inView: cards.every((c) => c.x >= 0 && c.right <= innerWidth), caption: +getComputedStyle(document.querySelector("[data-flush]")).opacity };
+const at = async (p, wait = 1100) => {
+  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), road.top + road.length * p);
+  await page.waitForTimeout(wait);
+  return page.evaluate(() => {
+    const el = document.querySelector("#road-title").closest("section");
+    return { angles: [...el.querySelectorAll("ol > li")].map((li) => Math.round(parseFloat(getComputedStyle(li).getPropertyValue("--a")))), pinned: Math.round(el.firstElementChild.getBoundingClientRect().top) === 64, canvasBelow: document.querySelector("canvas").getBoundingClientRect().bottom - el.getBoundingClientRect().top };
+  });
+};
+const want = (p) => [0, 1, 2, 3, 4].map((i) => 180 * Math.min(1, Math.max(0, (p * 1.12 - i * 0.18) / 0.22)));
+let flips = true; const seen = [];
+for (const p of [0.02, 0.28, 0.5, 0.74, 0.86, 0.99, 0.5, 0.02]) {
+  const r = await at(p);
+  seen.push(`${p}: ${r.angles.join(" ")}${r.pinned ? "" : " not pinned"}`);
+  if (!r.pinned || r.canvasBelow > 1 || want(p).some((a, i) => Math.abs(a - r.angles[i]) > 4)) flips = false;
+}
+check(flips, "Scrolling turns 10 J Q K A over in order, and back again", flips ? "" : seen.join(" | "));
+const all = await at(0.85);
+check(all.angles.every((a) => a === 180), "All five are face up before the section moves on");
+await page.setViewportSize({ width: 360, height: 780 });
+await page.reload({ waitUntil: "load" });
+await page.waitForTimeout(1200);
+const phone = await page.evaluate(() => {
+  const ol = document.querySelector("#road-title").closest("section").querySelector("ol");
+  const page = document.documentElement.scrollWidth <= innerWidth;
+  ol.scrollLeft = 200;
+  return { row: ol.scrollWidth > ol.clientWidth && ol.scrollLeft > 0, page, up: [...ol.children].every((li) => getComputedStyle(li).getPropertyValue("--a").trim() === "180deg") };
 });
-check(hand.ranks === "10 J Q K A" && hand.inOrder && hand.inView && hand.caption > 0.95, "Roadmap steps gather into a royal flush", hand.ranks);
+check(phone.row && phone.page && phone.up, "On a phone only the card row scrolls sideways, all face up", JSON.stringify(phone));
 }),
 ]);
 
 const { LEAGUE_DATA_DIR: dataDir, LOCAL_SIGN_IN_CODE: code, ADMIN_EMAILS: admin } = process.env;
-if (only === "site") console.log("- Sign-in and admin checks not asked for");
+if (only && only !== "accounts") console.log("- Sign-in and admin checks not asked for");
 else if (dataDir && code && admin) {
 const signIn = async (page, email, secret = code) => {
   await page.goto(base + "/sign-in", { waitUntil: "load" });

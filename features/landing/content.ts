@@ -56,10 +56,3 @@ def act(self, obs):
   },
 ] as const;
 
-export const ROADMAP = [
-  { id: "register", card: "Ts", glyph: "key", title: "Register", text: `Sign in with your institute mail and build your avatar. ${event.entry.rule}, ${event.entry.eligibility.toLowerCase()}.` },
-  { id: "build", card: "Js", glyph: "hex", title: "Build", text: "Start from the starter kit. Write act(obs), then test at home with play, eval and validate." },
-  { id: "submit", card: "Qs", glyph: "bolt", title: "Submit", text: `Upload one bot.py of at most ${R.maxFileMb} MB. The referee checks that it loads and answers in time.` },
-  { id: "ladder", card: "Ks", glyph: "ladder", title: "Ladder", text: `Every ${R.roundMinutes} minutes a new round draws tables from one pool. Your Elo rating moves after every match.` },
-  { id: "champion", card: "As", glyph: "badge", title: "Champion", text: "One pool, one leaderboard, no separate final. Whoever is on top when the league ends wins." },
-] as const;

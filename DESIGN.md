@@ -55,9 +55,9 @@ Every bot has a small robot drawn from parts (`components/avatar/Avatar.tsx`, op
 
 ## Other motion
 
-- Landing headings turn up letter by letter (SplitText). Bot parts and roadmap steps flip like cards. The closing section scrubs five cards into a royal flush.
-- **Page changes:** the next page is dealt over the last one like a card, from the right going forward and from the left going back (480 ms, `PageTransition.tsx`). The header stays put and the mark under the current page slides across. The browser's Back and Forward buttons get a short fade.
-- **Roadmap:** the five steps are the 10, J, Q, K and A of spades. After the last step they gather into a royal flush.
+- Landing headings turn up letter by letter (SplitText). Bot parts flip like cards. The closing section scrubs five cards into a royal flush.
+- **Page changes:** a giant card back crosses the screen from left to right, always that way (`TransitionProvider.tsx`): 330 ms to cover, the page swaps underneath, 430 ms to reveal. Back and Forward start covered. Pages in the same section (match list, match, hand; leaderboard, bot profile) switch instantly, and so does everything with reduced motion.
+- **Roadmap:** five face-down cards turn over one by one with the scroll, 10 to A of spades, into a royal flush (`Roadmap.tsx`, words in `config/event.ts`). Phones swipe through face-up cards; reduced motion shows them all face up.
 - Inner pages: lesson cards are dealt in, the podium rises, the rating line draws once.
 - Interface feedback takes 150 to 300 ms with `--ease-out`.
 - **Reduced motion** (device or Settings): no smooth scrolling, pinned scenes, 3D or card travel.

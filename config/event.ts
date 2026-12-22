@@ -25,6 +25,18 @@ export const event = {
   entry: { rule: "One person, one bot", eligibility: "Any branch, any year" },
   entryFee: "Free",
 
+  /** The landing page's five steps, dealt as 10 J Q K A of spades. */
+  season: {
+    heading: "Five steps to a royal flush",
+    steps: [
+      { rank: "10", title: "Register", text: "Sign in with your institute mail. It is free." },
+      { rank: "J", title: "Build", text: "Start from the starter bot and make it yours." },
+      { rank: "Q", title: "Submit", text: "Upload bot.py. It is checked before it plays." },
+      { rank: "K", title: "Climb", text: "Play a new table every 15 minutes." },
+      { rank: "A", title: "Champion", text: "Same cards for everyone. Top the leaderboard to win." },
+    ],
+  },
+
   /** League rules. Shown on the landing page, in Learn and in the Arena. */
   rules: {
     game: "Six-player No-Limit Texas Hold’em",

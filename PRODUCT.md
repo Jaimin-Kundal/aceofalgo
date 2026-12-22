@@ -16,7 +16,7 @@ Students at IIITDM Jabalpur, any branch and any year. One person, one bot. The f
 
 ## Product Purpose
 
-Ace of Algo is a free poker bot league. Students write a Python bot (`bot.py`) that plays six-player No-Limit Texas Hold’em on its own, and climb one leaderboard. Everyone is in a single pool from start to finish; rounds run while an organiser has the matches switched on, and whoever is on top when the league is ended is champion. The league exists to teach reinforcement learning through a game everyone already knows. Success: a first-year thinks “I want to build one of those”, registers, and ships a bot.
+Ace of Algo is a poker bot league. Students write a Python bot (`bot.py`) that plays six-player No-Limit Texas Hold’em on its own, and climb one leaderboard. Everyone is in a single pool from start to finish; rounds run while an organiser has the matches switched on, and whoever is on top when the league is ended is champion. The league exists to teach reinforcement learning through a game everyone already knows. Success: a first-year thinks “I want to build one of those”, registers, and ships a bot.
 
 ## Positioning
 

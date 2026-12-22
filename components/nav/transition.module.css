@@ -1,14 +1,24 @@
-.page {
-  /* Opaque, so the page being dealt covers the one underneath. */
-  background: var(--ground);
-  min-height: calc(100svh - var(--nav-h));
+/* The giant card back that crosses the screen between pages. */
+.card {
+  position: fixed;
+  inset: -4vh -3vw;
+  z-index: 60;
+  visibility: hidden;
+  pointer-events: none;
+  border: 18px solid #fff;
+  border-radius: 40px;
+  background: #bf1230 var(--card-diamonds) center / 28px;
 }
-.fade {
-  animation: pageIn 360ms var(--ease-out) backwards;
-}
-@keyframes pageIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.slow {
+  position: fixed;
+  top: calc(var(--nav-h) + 12px);
+  left: 50%;
+  z-index: 60;
+  translate: -50% 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }

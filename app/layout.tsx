@@ -3,7 +3,7 @@ import { Rozha_One, Hanken_Grotesk, Martian_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { SiteHeader } from "@/components/nav/SiteHeader";
-import { PageTransition } from "@/components/nav/PageTransition";
+import { TransitionProvider } from "@/components/nav/TransitionProvider";
 import { LeagueBanner } from "@/components/nav/LeagueBanner";
 import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SETTINGS_BOOT_SCRIPT } from "@/lib/settings";
@@ -43,12 +43,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <SettingsProvider>
-          <LeagueBanner />
-          <SiteHeader />
-          <main id="main" tabIndex={-1}>
-            <PageTransition>{children}</PageTransition>
-          </main>
-          <SiteFooter />
+          <TransitionProvider>
+            <LeagueBanner />
+            <SiteHeader />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <SiteFooter />
+          </TransitionProvider>
         </SettingsProvider>
       </body>
     </html>

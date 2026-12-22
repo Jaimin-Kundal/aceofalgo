@@ -1,5 +1,4 @@
 .header {
-  view-transition-name: site-header;
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
@@ -173,11 +172,6 @@
   .registerDesktop {
     display: none;
   }
-}
-
-.link[aria-current="page"]::after {
-  view-transition-name: nav-mark;
-  transition: none;
 }
 
 /* Signed-in player */
