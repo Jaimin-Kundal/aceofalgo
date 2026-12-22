@@ -3,11 +3,15 @@
   position: relative;
   background: radial-gradient(120% 90% at 65% 40%, #3b0b16 0%, #1d070c 55%, #14050a 100%) fixed, #14050a;
 }
+/* As tall as the zone, so the pinned table stops where the zone does. */
+.track {
+  position: absolute;
+  inset: 0;
+}
 .stage {
   position: sticky;
   top: 0;
   height: 100svh;
-  margin-bottom: -100svh;
   overflow: hidden;
   opacity: 0;
   transition: opacity 900ms var(--ease-out);

@@ -758,10 +758,12 @@
   gap: 40px;
   padding-block: calc(var(--nav-h) + 8px) 24px;
 }
+/* Clipped by .roadmap; the gathered hand reaches past this box. */
 .roadTrack {
-  overflow: hidden;
+  overflow: visible;
 }
 .roadList {
+  position: relative;
   display: flex;
   gap: 28px;
   width: max-content;
@@ -814,9 +816,29 @@
 .roadNo {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 5.5rem;
+  font-size: 4.6rem;
   line-height: 0.85;
-  color: #b3152d;
+  color: #1a1013;
+  display: inline-grid;
+  justify-items: center;
+  justify-self: start;
+  gap: 8px;
+}
+.roadNo svg {
+  width: 0.5em;
+}
+.roadPip {
+  position: absolute;
+  right: 30px;
+  bottom: 30px;
+  width: 52%;
+  opacity: 0;
+}
+.roadFlush {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  line-height: 1.1;
+  text-align: center;
 }
 .roadCard h3 {
   font-size: clamp(2.2rem, 3.6vw, 3rem);
@@ -871,8 +893,14 @@
   transform: none;
 }
 .roadmap[data-still] .roadFace {
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   grid-template-rows: auto auto;
+}
+.roadmap[data-still] :is(.roadFace h3, .roadFace p) {
+  grid-column: 2;
+}
+.roadmap[data-still] :is(.roadGlyph, .roadPip) {
+  display: none;
 }
 .roadmap[data-still] .roadNo {
   grid-row: span 2;

@@ -3,6 +3,7 @@ import { Rozha_One, Hanken_Grotesk, Martian_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { SiteHeader } from "@/components/nav/SiteHeader";
+import { PageTransition } from "@/components/nav/PageTransition";
 import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SETTINGS_BOOT_SCRIPT } from "@/lib/settings";
 import { event } from "@/config/event";
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SettingsProvider>
           <SiteHeader />
           <main id="main" tabIndex={-1}>
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <SiteFooter />
         </SettingsProvider>

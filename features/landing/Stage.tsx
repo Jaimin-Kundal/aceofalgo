@@ -160,38 +160,40 @@ export function Stage({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={value}>
       <div ref={zone} className={`night ${s.zone}`}>
         {mode === "2d" ? null : (
-          <div className={s.stage} data-ready={mode === "3d" || undefined}>
-            <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
-            <div role="group" aria-label="Demo table: six bots playing a hand">
-              <ol className={s.labels}>
-                {SEATS.map((seat, i) => {
-                  const st = f?.seats[i];
-                  const win = f?.done ? f.result.find((r) => r.seat === i) : undefined;
-                  const luck = shown.view === "luck";
-                  const action = luck || !st || shown.feed?.undealt
-                    ? ""
-                    : win
-                      ? `wins ${win.won}`
-                      : st.last && (st.last.street === f!.street || st.last.kind === "fold" || f!.done)
-                        ? bubbleText(st.last.kind, st.last.amount, st.last.opened)
-                        : "";
-                  return (
-                    <li
-                      key={i}
-                      ref={(el) => {
-                        labelRefs.current[i] = el;
-                      }}
-                      className={s.label}
-                      data-turn={(!luck && f && !f.done && f.toAct === i) || (luck && i === 0) || undefined}
-                      data-win={(!luck && win) || undefined}
-                      data-out={(!luck && st?.folded) || undefined}
-                    >
-                      <span className={s.name}>{seat.name}</span>
-                      {action ? <span className={s.action}>{action}</span> : null}
-                    </li>
-                  );
-                })}
-              </ol>
+          <div className={s.track}>
+            <div className={s.stage} data-ready={mode === "3d" || undefined}>
+              <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
+              <div role="group" aria-label="Demo table: six bots playing a hand">
+                <ol className={s.labels}>
+                  {SEATS.map((seat, i) => {
+                    const st = f?.seats[i];
+                    const win = f?.done ? f.result.find((r) => r.seat === i) : undefined;
+                    const luck = shown.view === "luck";
+                    const action = luck || !st || shown.feed?.undealt
+                      ? ""
+                      : win
+                        ? `wins ${win.won}`
+                        : st.last && (st.last.street === f!.street || st.last.kind === "fold" || f!.done)
+                          ? bubbleText(st.last.kind, st.last.amount, st.last.opened)
+                          : "";
+                    return (
+                      <li
+                        key={i}
+                        ref={(el) => {
+                          labelRefs.current[i] = el;
+                        }}
+                        className={s.label}
+                        data-turn={(!luck && f && !f.done && f.toAct === i) || (luck && i === 0) || undefined}
+                        data-win={(!luck && win) || undefined}
+                        data-out={(!luck && st?.folded) || undefined}
+                      >
+                        <span className={s.name}>{seat.name}</span>
+                        {action ? <span className={s.action}>{action}</span> : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
             </div>
           </div>
         )}

@@ -196,3 +196,63 @@ html.lenis body {
   padding-block: 13px;
   margin-block: -13px;
 }
+
+/* ---------- Page changes: the next page is dealt over the last ---------- */
+:root {
+  --deal: 1;
+}
+:root[data-nav="back"] {
+  --deal: -1;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page) {
+  mix-blend-mode: normal;
+  animation: pageUnder 480ms var(--ease-out) both;
+}
+::view-transition-new(.page) {
+  mix-blend-mode: normal;
+  transform-origin: 50% 70vh;
+  box-shadow: 0 0 70px rgb(0 0 0 / 0.55);
+  animation: pageDeal 480ms var(--ease-out) both;
+}
+@keyframes pageUnder {
+  to {
+    opacity: 0.3;
+    transform: translateX(calc(var(--deal) * -7vw));
+  }
+}
+@keyframes pageDeal {
+  from {
+    transform: translateX(calc(var(--deal) * 104vw)) rotate(calc(var(--deal) * 7deg));
+  }
+}
+/* The header stays put; the mark under the current page slides to the next. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(nav-mark) {
+  z-index: 101;
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full)::view-transition-group(*),
+  :root:not(.motion-full)::view-transition-old(*),
+  :root:not(.motion-full)::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root.reduce-motion::view-transition-group(*),
+:root.reduce-motion::view-transition-old(*),
+:root.reduce-motion::view-transition-new(*) {
+  animation: none !important;
+}

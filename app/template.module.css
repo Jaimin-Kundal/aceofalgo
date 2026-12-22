@@ -1,9 +1,0 @@
-.page {
-  animation: pageIn 360ms var(--ease-out) backwards;
-}
-@keyframes pageIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}

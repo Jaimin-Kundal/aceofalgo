@@ -52,6 +52,8 @@ It loads after the headline, pauses when hidden or off screen, and drops resolut
 ## Other motion
 
 - Landing headings turn up letter by letter (SplitText). Bot parts and roadmap steps flip like cards. The closing section scrubs five cards into a royal flush.
+- **Page changes:** the next page is dealt over the last one like a card, from the right going forward and from the left going back (480 ms, `PageTransition.tsx`). The header stays put and the mark under the current page slides across. The browser's Back and Forward buttons get a short fade.
+- **Roadmap:** the five steps are the 10, J, Q, K and A of spades. After the last step they gather into a royal flush.
 - Inner pages: lesson cards are dealt in, the podium rises, the rating line draws once.
 - Interface feedback takes 150 to 300 ms with `--ease-out`.
 - **Reduced motion** (device or Settings): no smooth scrolling, pinned scenes, 3D or card travel.

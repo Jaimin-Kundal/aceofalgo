@@ -141,6 +141,39 @@ check(first !== firstAfter, "Column headers sort the table", `${first} → ${fir
 await page.getByRole("radio", { name: "Benchmark" }).click();
 check(await page.locator("text=/Secret/").count() > 0, "Benchmark view shows the Oracle by name only");
 }),
+group(async (page) => {
+// Page changes: the next page is dealt over the last, from the side it lies on.
+await page.goto(base + "/learn", { waitUntil: "load" });
+await page.waitForTimeout(500);
+for (const [href, way] of [["/leaderboard", "forward"], ["/arena", "back"]]) {
+  await page.locator(`header a[href="${href}"]`).first().click();
+  const dealt = await page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === "pageDeal"), null, { timeout: 4000 }).then(() => true, () => false);
+  await page.waitForURL("**" + href);
+  const nav = await page.evaluate(() => document.documentElement.dataset.nav);
+  check(dealt && nav === way, `Page change to ${href} is animated`, nav);
+  await page.waitForTimeout(700);
+}
+}),
+group(async (page) => {
+// Landing: the 3D table stays in its own section, and the roadmap ends as a royal flush.
+await page.goto(base + "/", { waitUntil: "load" });
+await page.waitForTimeout(3000);
+const pin = await page.evaluate(() => {
+  const spacer = document.querySelector("#road-title").closest(".pin-spacer");
+  return { top: spacer.getBoundingClientRect().top + scrollY, length: spacer.offsetHeight - innerHeight };
+});
+await page.evaluate((y) => scrollTo(0, y), pin.top + 200);
+await page.waitForTimeout(800);
+const gap = await page.evaluate(() => document.querySelector("#road-title").closest("section").getBoundingClientRect().top - document.querySelector("canvas").getBoundingClientRect().bottom);
+check(gap >= -1, "3D table does not run on behind the roadmap");
+await page.evaluate((y) => scrollTo(0, y), pin.top + pin.length - 10);
+await page.waitForTimeout(1800);
+const hand = await page.evaluate(() => {
+  const cards = [...document.querySelector("#road-title").closest("section").querySelectorAll("[data-step]")].map((el) => ({ rank: el.querySelector("span").textContent.trim(), x: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right }));
+  return { ranks: cards.map((c) => c.rank).join(" "), inOrder: cards.every((c, i) => !i || c.x > cards[i - 1].x), inView: cards.every((c) => c.x >= 0 && c.right <= innerWidth), caption: +getComputedStyle(document.querySelector("[data-flush]")).opacity };
+});
+check(hand.ranks === "10 J Q K A" && hand.inOrder && hand.inView && hand.caption > 0.95, "Roadmap steps gather into a royal flush", hand.ranks);
+}),
 ]);
 
 check(errors.length === 0, "No console or page errors across the flows", [...new Set(errors)].slice(0, 3).join(" | "));
