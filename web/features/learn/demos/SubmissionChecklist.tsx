@@ -16,8 +16,8 @@ const ITEMS = [
   { id: "reset", text: `reset() finishes within ${R.resetMs / 1000} s, including loading any weights.` },
   { id: "weights", text: "Trained weights are packed inside the file. Nothing is read from disk or the network." },
   { id: "legal", text: "Every answer is 0 to 4 or (\"raise\", amount), and the bot never crashes on a strange obs." },
-  { id: "validate", text: "validate from the starter kit passes." },
-  { id: "eval", text: "eval against all five house bots shows the results you expect." },
+  { id: "validate", text: "aceofalgo validate bot.py says PASSED." },
+  { id: "eval", text: "aceofalgo eval bot.py shows the results you expect." },
 ];
 
 /** The submission checklist, with ticks saved in the browser. */

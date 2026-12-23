@@ -53,7 +53,8 @@ class SandboxedBot:
             env = {"PYTHONPATH": root, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
         else:
             raise ValueError(f"unknown backend {self.backend!r}")
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        # Its own session, so Ctrl+C on the worker does not stop bots in the middle of a match.
+        self.proc = subprocess.Popen(cmd, start_new_session=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, env=env, bufsize=0)
         hello = self._read(START_S)
         if not hello or hello[0] != "ready":

@@ -9,18 +9,20 @@ export const BOT_PARTS = [
     title: "Hand strength",
     glyph: "stack",
     text: "First, how good are these cards right now? The league library ranks any 5 to 7 cards, so your bot never has to hard-code poker rules.",
-    code: `from league import evaluate
+    code: `from aceofalgo import evaluate, preflop_strength
 
 def strength(self, obs):
-    # Bigger score = better hand. Works preflop too.
-    return evaluate(obs.hole_cards, obs.board)`,
+    if obs.street == "preflop":
+        return preflop_strength(obs.hole_cards)
+    # Bigger score = better hand.
+    return evaluate(obs.hole_cards + obs.board)`,
   },
   {
     id: "odds",
     title: "Odds",
     glyph: "spiral",
     text: "Then, is calling worth it? Deal the unknown cards a few hundred times, count how often you win, and compare that with what the pot is offering.",
-    code: `from league import equity
+    code: `from aceofalgo import equity
 
 def worth_calling(self, obs):
     win = equity(obs.hole_cards, obs.board,

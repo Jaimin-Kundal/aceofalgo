@@ -83,7 +83,7 @@ Here is how the sizes work, with numbers. The pot is 10 and the player before yo
 **Maximum:** your whole stack. Anything bigger becomes all-in.
 </Example>
 
-If your bot returns something illegal, the referee fixes it to the nearest legal action. Do not rely on that: a bot that knows what it is doing is easier to improve.
+If the amount breaks the rules, the referee changes it to the nearest legal one. An answer that is not in the table at all, such as `None` or `7`, is a **strike**: the referee checks or folds for you.
 
 ## A rule-based bot
 
@@ -136,8 +136,8 @@ Your bot is loaded once per session and stays loaded for 100 hands, so `self` ke
 
 ## Common mistakes
 
-- **Folding when you could check.** If `to_call` is 0, checking is free. Folding throws away a free look at the next card.
+- **Forgetting to return something.** If no `return` runs, Python returns `None`, and that is a strike.
 - **Slow code on the river.** The river has the most cards to think about. Time `act` on your laptop and keep well under <Rule id="act" />.
-- **Hard-coding the rules.** Use the league library to rank hands. Your own evaluator will have a bug on the one hand that matters.
+- **Hard-coding the rules.** Use the league library to rank hands: `from aceofalgo import evaluate`. Your own evaluator will have a bug on the one hand that matters.
 
 Next, you will teach your bot to think in odds instead of rules.

@@ -55,7 +55,7 @@ Each deal is a little experiment. One deal tells you almost nothing; five hundre
 
 ```python
 import random
-from league import evaluate      # ranks 5 to 7 cards; bigger is better
+from aceofalgo import evaluate   # ranks 5 to 7 cards; bigger is better
 
 DECK = [r + s for r in "23456789TJQKA" for s in "shdc"]
 
@@ -93,7 +93,13 @@ def act(self, obs):
     return 0 if obs.to_call else 1
 ```
 
-The league library comes with a fast equity tool, so check its exact name and arguments in the starter kit before you write your own.
+Writing it once is the best way to understand it. In your real bot, use the league library’s version. It gives the same answer and is much faster, because it deals all the samples at once with NumPy:
+
+```python
+from aceofalgo import equity
+
+win = equity(obs.hole_cards, obs.board, opponents=len(obs.active) - 1, samples=400)
+```
 
 ## Watch it settle
 

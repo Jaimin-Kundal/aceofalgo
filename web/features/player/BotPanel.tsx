@@ -43,6 +43,9 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
   const [now, setNow] = useState<number | null>(null);
   const newest = versions[0];
   const pending = newest?.status === "waiting" || newest?.status === "checking";
+  // "Its check starts in a moment" is old news once the check is over.
+  const checked = newest?.checkedAt;
+  useEffect(() => setResult(null), [checked]);
   const unread = notices.some((n) => !n.read);
   const minutes = now !== null && nextUploadAt ? Math.ceil((Date.parse(nextUploadAt) - now) / 60_000) : 0;
 
@@ -205,7 +208,7 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
                   <Link href={`/history/${r.matchId}`}>
                     Round {r.round}, table {r.table}
                   </Link>
-                  <span className="num">{signed(r.bb)} bb</span>
+                  <span className={`num ${s.bb}`}>{signed(r.bb)} bb</span>
                   <span className={s.muted}>
                     Version {r.version} · {formatDateTime(r.playedAt)}
                   </span>

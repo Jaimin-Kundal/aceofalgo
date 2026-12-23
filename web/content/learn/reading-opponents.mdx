@@ -48,7 +48,7 @@ class Bot:
                 self.voluntary[seat] += 1
 ```
 
-The exact shape of `result` comes from the league library; check the starter kit for its field names before you rely on this code.
+`result` also has `net` (the chips each seat won or lost), `winners`, `board`, and `shown`: for each seat, its two cards if they were shown at showdown, otherwise `None`. Shown cards are the best evidence you get, because they tell you what a seat really held when it raised.
 
 ## Two numbers that describe a player
 

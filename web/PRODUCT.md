@@ -32,7 +32,9 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 - Registration: Google sign-in, institute mail only (`mailDomain` in `config/event.ts`). Each player builds an avatar from parts and names one bot. Mail addresses are shown only to organisers.
 - Admin: start and stop matches, play one round, set the pace, take a player out of the pool, end or reopen the league, clear results.
 - Browser TypeScript engine in `lib/poker/` with the league’s rules; house bots Random, Calling Station, Rock, Maniac, Shark (levels 0–4).
-- Not built yet: uploading `bot.py` and running it. Until then live rounds are played by the built-in bots, and registered players wait in the pool; the site says so.
+- Uploads: `bot.py` up to 1 MB on `/me`. Every version is checked in the sandbox before it plays; a rejected one shows the line and reason and the old version keeps playing. Players see their own strikes, errors and messages; nobody else does except organisers.
+- Player bots run only in the Docker sandbox, on a separate computer (`worker/`), never on the website’s server. Until the first player bot is accepted, live rounds are played by the built-in bots; the site says so.
+- Admin also opens and closes uploads, cancels a stuck round and shows whether the match computer is online. `/status` shows the public part of that; `/privacy` says what is stored.
 - No dates or prizes are shown.
 
 ## Brand Commitments
@@ -43,7 +45,7 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 
 ## Evidence on Hand
 
-No player-written bots or photographs yet. Demo bots are ours and labelled as such. The sample league is labelled as sample; live rounds are real matches between built-in bots and labelled that way.
+No player-written bots or photographs yet. Demo bots are ours and labelled as such. The sample league is labelled as sample; live rounds are real matches. Demo bots leave the ranking once a player’s bot is rated.
 
 ## Product Principles
 

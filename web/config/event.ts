@@ -66,7 +66,7 @@ export const event = {
     onHandEndMs: 20,
     strikePercent: 20,
     strikeAfter: 50,
-    strikeRule: "A late or illegal answer, or a crash, is a strike, and the referee checks or folds for you. A bot with strikes on more than 20% of its decisions (counted from its 50th) folds the rest of the match.",
+    strikeRule: "A late answer, an answer that is not an action, or a crash is a strike, and the referee checks or folds for you. A bot with strikes on more than 20% of its decisions (counted from its 50th) folds the rest of the match.",
     submission: "One bot.py, at most 1 MB. NumPy allowed; trained weights packed inside the file.",
     maxFileMb: 1,
     uploadMinutes: 10,

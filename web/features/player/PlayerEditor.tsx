@@ -118,6 +118,8 @@ export function PlayerEditor({ player, children }: { player: EditablePlayer; chi
 
       <div className={s.main}>
         {children}
+        {/* The save bar sticks to the screen only while this form is on it. */}
+        <div className={s.form}>
         <section aria-labelledby="avatar-title" className={s.section}>
           <h2 id="avatar-title" className={s.h2}>
             Avatar
@@ -173,6 +175,7 @@ export function PlayerEditor({ player, children }: { player: EditablePlayer; chi
           <p role="status" className={s.result} data-bad={result && !result.ok ? true : undefined}>
             {result?.message ?? (dirty ? "You have unsaved changes." : "")}
           </p>
+        </div>
         </div>
       </div>
     </div>

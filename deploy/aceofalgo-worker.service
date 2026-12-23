@@ -1,0 +1,24 @@
+[Unit]
+Description=Ace of Algo match worker
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+User=aceofalgo
+EnvironmentFile=/etc/aceofalgo.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=@DIR@
+ExecStart=/opt/aceofalgo-venv/bin/python @DIR@/worker/worker.py --jobs ${WORKER_JOBS}
+Restart=always
+RestartSec=15
+# Stopping lets the current match finish. "mixed" tells only the worker, not the bots at the table.
+KillMode=mixed
+TimeoutStopSec=120
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

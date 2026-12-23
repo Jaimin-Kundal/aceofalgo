@@ -105,6 +105,9 @@
   align-items: center;
   gap: 4px 14px;
 }
+.bb {
+  font-size: var(--text-sm);
+}
 .versionHead button {
   margin-left: auto;
 }

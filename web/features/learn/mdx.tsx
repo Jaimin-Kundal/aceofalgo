@@ -48,6 +48,9 @@ const RULE_TEXT: Record<string, string> = {
   sessions: String(R.sessionsPerMatch),
   hands: String(R.handsPerMatch),
   round: `${R.roundMinutes} minutes`,
+  strikes: `${R.strikePercent}%`,
+  strikeAfter: String(R.strikeAfter),
+  upload: `${R.uploadMinutes} minutes`,
 };
 
 /** A league rule's value inside lesson text, read from config/event.ts. */

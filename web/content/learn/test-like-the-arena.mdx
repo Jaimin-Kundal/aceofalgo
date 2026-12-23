@@ -9,14 +9,20 @@ draft: true
 
 A bot that works on your laptop can still fail in the arena: too slow on one street, a crash on a rare hand, an import that is not installed. The starter kit has three tools so you find out first.
 
-The commands below show the idea; the starter kit’s README has the exact names and flags.
+Download the kit from **Your bot** or the foot of this page, unzip it, and install it once with Python 3.11 or newer:
+
+```bash
+pip install .
+```
+
+If your terminal cannot find `aceofalgo` afterwards, write `python -m aceofalgo` instead.
 
 ## play: watch one table
 
 `play` seats your bot with house bots and prints every hand in the same hand-history style as the website:
 
 ```bash
-python -m league play bot.py --vs shark maniac rock --hands 20
+aceofalgo play bot.py --vs shark maniac rock --hands 20
 ```
 
 Use it to *read* your bot. Does it fold when it should? Does it raise with the hands you expect? Reading twenty hands finds more bugs than any test.
@@ -26,28 +32,28 @@ Use it to *read* your bot. Does it fold when it should? Does it raise with the h
 `eval` plays a full match the way the ladder does, <Rule id="deals" /> deals in <Rule id="sessions" /> sessions with seats rotating, and reports big blinds won per 100 hands:
 
 ```bash
-python -m league eval bot.py --vs house --matches 5
+aceofalgo eval bot.py --matches 5
 ```
 
 <Callout title="How many hands is enough?">
 Poker results are noisy. Over <Rule id="hands" /> hands, a difference of 5 bb/100 can easily be luck even with rotating seats. Run several matches, and only believe a change that wins over at least a few thousand hands.
 </Callout>
 
-A good habit: keep a copy of your best bot as `best.py`, and after every change, run `eval` of the new bot against the old one. If it does not win clearly, do not keep the change.
+A good habit: keep a copy of your best bot as `best.py`, and after every change, run `eval` with `--vs best.py` to play the new bot against the old one. If it does not win clearly, do not keep the change.
 
 ## validate: the referee’s checks
 
-`validate` runs the same checks as the submission system:
+`validate` runs the check your bot gets when you upload it:
 
 ```bash
-python -m league validate bot.py
+aceofalgo validate bot.py
 ```
 
-It checks that the file has the three header lines, defines `Bot`, imports only allowed libraries, stays under the size limit, loads within the `reset` time, and answers every `act` in time over many random spots. Fix every warning it prints.
+It checks that the file has the two comment lines, defines `Bot`, imports only allowed libraries and stays under the size limit. Then your bot plays a full match against the house bots under the league’s time limits. Fix what it prints until it says PASSED. If you have Docker and the league’s sandbox image, add `--docker` to run it in the real sandbox.
 
 ## Time it yourself
 
-The arena counts a late answer as a strike, and too many strikes fold the rest of your match. Measure your slowest decisions, not your average ones:
+The arena counts a late answer as a strike, and strikes on more than <Rule id="strikes" /> of your decisions fold the rest of your match. Measure your slowest decisions, not your average ones:
 
 ```python
 import time

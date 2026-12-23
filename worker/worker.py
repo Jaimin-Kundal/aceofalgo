@@ -113,10 +113,14 @@ def fetcher(site):
 def do_job(site, fetch, job, backend):
     if job["kind"] == "check":
         r = validate(fetch(job["version"]), backend)
+        if not r["ok"]:
+            check_sandbox(backend)      # never blame a bot for Docker's trouble
         site.tell("checked", job=job["id"], result=r)
         return f"{job['version']} {'passed' if r['ok'] else 'was rejected'}"
     entries = [house_entry(s["house"]) if "house" in s else sandbox_entry(fetch(s["version"]), s["version"], backend) for s in job["seats"]]
     r = play_match(entries)
+    if any(x and x["lostSessions"] for x in r["reports"]):
+        check_sandbox(backend)
     keep = ("bbBySession", "hands", "totalPot", "reports")
     answer = site.tell("played", job=job["id"], result={k: r[k] for k in keep})
     return "saved" if answer["saved"] else "finished, but the website no longer needs it"
@@ -127,7 +131,7 @@ def loop(site, backend, stop, once=False):
     while not stop.is_set():
         try:
             job = site.ask("claim")["job"]
-        except (OSError, ValueError, Refused) as e:
+        except Exception as e:  # noqa: BLE001 - an odd answer must not end the worker
             log.error("no work: %s", e)
             stop.wait(RETRY_S * (4 if isinstance(e, Refused) else 1))
             continue
@@ -213,6 +217,7 @@ def main():
         signal.signal(s, lambda *_: [t.terminate() for t in team])
     for t in team:
         t.join()
+    sys.exit(max(abs(t.exitcode or 0) for t in team))
 
 
 if __name__ == "__main__":

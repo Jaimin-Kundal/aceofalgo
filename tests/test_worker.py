@@ -106,3 +106,12 @@ def test_refuses_unsafe_settings(monkeypatch, url, args, words):
     monkeypatch.setattr(sys, "argv", ["worker.py", *args])
     with pytest.raises(SystemExit, match=words):
         worker.main()
+
+
+def test_a_broken_sandbox_is_not_the_bots_fault(site, monkeypatch):
+    def broken(_):
+        raise worker.SandboxError("Docker stopped")
+    monkeypatch.setattr(worker, "check_sandbox", broken)
+    site.jobs = [{"id": "c2", "kind": "check", "version": "b-v1"}]
+    [said] = work(site)
+    assert said["do"] == "failed" and "Docker stopped" in said["error"]

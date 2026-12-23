@@ -155,3 +155,12 @@ def test_docker_leaves_no_containers_behind():
             break
         time.sleep(0.1)
     assert not left
+
+
+def test_stopping_the_worker_does_not_reach_the_bots():
+    bot = SandboxedBot("class Bot:\n def reset(self, *a): pass\n", "process")
+    try:
+        assert bot.start(0, Config(), 1)[1] is None
+        assert os.getpgid(bot.proc.pid) != os.getpgid(0)
+    finally:
+        bot.stop()
