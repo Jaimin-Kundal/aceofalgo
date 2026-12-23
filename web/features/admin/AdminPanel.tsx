@@ -2,23 +2,38 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import type { League, LogEntry, Player } from "@/lib/server/types";
+import type { League, LogEntry, Player, WorkerInfo } from "@/lib/server/types";
 import type { LeagueMeta, Match } from "@/lib/types";
 import { Avatar } from "@/components/avatar/Avatar";
 import { Button, Segmented, Switch, uiStyles } from "@/components/ui";
 import { LeagueClock } from "@/features/league/LeagueClock";
 import { formatDateTime } from "@/lib/format";
 import { ALL_BOTS } from "@/lib/poker/roster";
-import { clearResults, endLeague, playOneRound, reopenLeague, setInPool, setRoundMinutes, startMatches, stopMatches, type AdminResult } from "@/app/admin/actions";
+import { cancelOpenRound, clearResults, endLeague, playOneRound, reopenLeague, retryChecks, setInPool, setRoundMinutes, setUploadsOpen, startMatches, stopMatches, type AdminResult } from "@/app/admin/actions";
 import { ROUND_MINUTES } from "./options";
 import s from "./admin.module.css";
 
 const STATE = { running: "Matches are running", stopped: "Matches are stopped", ended: "The league has ended" };
-const botName = (id: string) => ALL_BOTS.find((b) => b.id === id)?.name ?? id;
 
-type Props = { league: League; players: Player[]; matches: Match[]; log: LogEntry[]; meta: LeagueMeta; storage: string };
+export type AdminWork = { workers: (WorkerInfo & { online: boolean; upToDate: boolean })[]; tables: { left: number; of: number }; checks: number; failed: { id: string; error: string }[] };
 
-export function AdminPanel({ league, players, matches, log, meta, storage }: Props) {
+/** What an organiser should act on, worst first. */
+function warnings({ workers, tables, checks, failed }: AdminWork): string[] {
+  const out: string[] = [];
+  const work = tables.left + checks;
+  const ready = workers.filter((w) => w.online && w.upToDate);
+  if (work && !ready.length) out.push(workers.length ? "The match computer is offline. Uploads and tables wait until it is back." : "No match computer has ever connected. Uploads and tables wait until one is started.");
+  for (const w of workers) if (w.online && !w.upToDate) out.push(`${w.id} runs another version of the league engine, so it gets no work. Update it.`);
+  if (failed.length) out.push(`${failed.length} upload ${failed.length === 1 ? "check" : "checks"} could not run. Latest problem: ${failed[0].error}`);
+  return out;
+}
+
+type Props = { work: AdminWork; league: League; players: Player[]; matches: Match[]; log: LogEntry[]; meta: LeagueMeta; storage: string };
+
+export function AdminPanel({ league, players, matches, log, meta, storage, work }: Props) {
+  const botName = (id: string) => ALL_BOTS.find((b) => b.id === id)?.name ?? players.find((p) => p.id === id)?.botName ?? id;
+  const problems = warnings(work);
+  const playing = players.filter((p) => p.inPool && p.activeVersion).length;
   const [busy, start] = useTransition();
   const [result, setResult] = useState<AdminResult | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -64,7 +79,11 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
               Reopen the league
             </Button>
           )}
-          {league.state !== "ended" ? (
+          {league.openRound !== null ? (
+            <Button size="lg" icon="close" disabled={busy} onClick={() => run(cancelOpenRound)}>
+              Cancel round {league.openRound}
+            </Button>
+          ) : league.state !== "ended" ? (
             <Button size="lg" icon="step" disabled={busy} onClick={() => run(playOneRound)}>
               Play one round now
             </Button>
@@ -74,6 +93,21 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
           {busy ? "Working…" : result?.message}
         </p>
       </section>
+
+      {problems.length ? (
+        <ul className={s.warnings} aria-label="Needs attention">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+          {work.failed.length ? (
+            <li>
+              <Button size="sm" disabled={busy} onClick={() => run(retryChecks)}>
+                Try the checks again
+              </Button>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
 
       <dl className={s.stats}>
         <div>
@@ -91,8 +125,8 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
           </dd>
         </div>
         <div>
-          <dt>Built-in bots playing</dt>
-          <dd>{ALL_BOTS.length}</dd>
+          <dt>Players’ bots playing</dt>
+          <dd>{playing || `None yet, so ${ALL_BOTS.length} built-in bots play`}</dd>
         </div>
       </dl>
 
@@ -115,6 +149,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
                     <th scope="col">Bot</th>
                     <th scope="col">Player</th>
                     <th scope="col">Registered</th>
+                    <th scope="col">Playing</th>
                     <th scope="col">In the pool</th>
                   </tr>
                 </thead>
@@ -132,6 +167,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
                         <span className={s.mail}>{p.email}</span>
                       </td>
                       <td>{formatDateTime(p.createdAt)}</td>
+                      <td>{p.activeVersion ? `Version ${p.activeVersion}` : "No bot yet"}</td>
                       <td>
                         <Switch hideLabel label={`${p.botName} in the pool`} checked={p.inPool} onChange={(v) => run(() => setInPool(p.id, v))} />
                       </td>
@@ -151,6 +187,37 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
               Minutes between rounds
             </h2>
             <Segmented label="Minutes between rounds" value={String(league.roundMinutes)} onChange={(v) => run(() => setRoundMinutes(Number(v)))} options={ROUND_MINUTES.map((m) => ({ value: String(m), label: String(m) }))} />
+          </section>
+
+          <section aria-labelledby="uploads-title" className={s.block}>
+            <h2 id="uploads-title" className={s.h2}>
+              Uploads
+            </h2>
+            <Switch label="Players can upload new versions" checked={league.uploadsOpen} onChange={(v) => run(() => setUploadsOpen(v))} />
+            <p className={s.muted}>{work.checks ? `${work.checks} waiting for a check.` : "No upload is waiting."}</p>
+          </section>
+
+          <section aria-labelledby="worker-title" className={s.block}>
+            <h2 id="worker-title" className={s.h2}>
+              Match computer
+            </h2>
+            {work.tables.of ? (
+              <p>
+                Round {league.openRound}: {work.tables.of - work.tables.left} of {work.tables.of} tables done.
+              </p>
+            ) : null}
+            {work.workers.length ? (
+              <ul className={s.list}>
+                {work.workers.map((w) => (
+                  <li key={w.id}>
+                    {w.id}
+                    <span className={s.muted}>{!w.online ? `Offline since ${formatDateTime(w.seenAt)}` : !w.upToDate ? "Needs an update" : w.jobId ? "Working" : "Ready"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={s.muted}>None connected. It checks uploads and plays the players’ tables; SETUP.md says how to start one.</p>
+            )}
           </section>
 
           <section aria-labelledby="recent-title" className={s.block}>
@@ -202,7 +269,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage }: Pro
         {league.state !== "ended" ? (
           <div className={s.row}>
             <p>
-              <strong>End the league.</strong> Stops matches and makes the current leaderboard final. You can reopen it.
+              <strong>End the league.</strong> Stops matches and makes the current leaderboard final. For a fair finish, first close uploads and let the bots play on for a day or so, so luck evens out. You can reopen the league.
             </p>
             {confirmEnd ? (
               <span className={s.buttons}>

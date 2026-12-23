@@ -9,6 +9,7 @@ const dir = mkdtempSync(path.join(tmpdir(), "aoa-test-"));
 let store: Store;
 let runner: typeof import("@/lib/server/runner");
 let auth: typeof import("@/lib/server/auth");
+let seating: typeof import("@/lib/server/seating");
 
 beforeAll(async () => {
   process.env.LEAGUE_DATA_DIR = dir;
@@ -17,10 +18,11 @@ beforeAll(async () => {
   store = (await import("@/lib/server/store")).store;
   runner = await import("@/lib/server/runner");
   auth = await import("@/lib/server/auth");
+  seating = await import("@/lib/server/seating");
 });
 beforeEach(async () => {
   await store.clearResults();
-  await store.updateLeague({ state: "stopped", season: 1, round: 0, nextRoundAt: null, lastRoundAt: null, busyUntil: null });
+  await store.updateLeague({ state: "stopped", season: 1, round: 0, nextRoundAt: null, lastRoundAt: null, busyUntil: null, openRound: null, uploadsOpen: true });
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -73,7 +75,7 @@ describe("league runner", () => {
 
   it("seats each bot at most once a round, fewest matches first", () => {
     const bots = Array.from({ length: 17 }, (_, i) => ({ id: `b${i}` }) as never);
-    const tables = runner.drawTables(bots, (id) => (id === "b0" || id === "b1" ? 5 : 0));
+    const tables = seating.drawTables(bots, (id) => (id === "b0" || id === "b1" ? 5 : 0));
     const ids = tables.flat().map((b) => b.id);
     expect(tables).toHaveLength(2);
     expect(new Set(ids).size).toBe(12);
@@ -97,7 +99,7 @@ describe("players", () => {
   });
 
   it("keeps one bot per address", async () => {
-    const p = (id: string): Player => ({ id, email: "x@iiitdmj.ac.in", name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past() });
+    const p = (id: string): Player => ({ id, email: "x@iiitdmj.ac.in", name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past(), activeVersion: null });
     await store.addPlayer(p("p-1"));
     expect((await store.addPlayer(p("p-2"))).id).toBe("p-1");
     expect(await store.listPlayers()).toHaveLength(1);

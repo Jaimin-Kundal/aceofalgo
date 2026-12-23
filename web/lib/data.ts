@@ -36,7 +36,7 @@ const isLive = async () => (await league()).lastRoundAt !== null;
 
 export async function getMeta(): Promise<LeagueMeta> {
   const l = await league();
-  const status = { state: l.state, season: l.season, nextRoundAt: l.nextRoundAt, roundMinutes: l.roundMinutes };
+  const status = { state: l.state, season: l.season, nextRoundAt: l.nextRoundAt, roundMinutes: l.roundMinutes, uploadsOpen: l.uploadsOpen };
   if (l.lastRoundAt) return { updatedAt: l.lastRoundAt, rounds: l.round, sample: false, ...status };
   return { ...readData<{ updatedAt: string; rounds: number }>("meta.json"), sample: true, ...status };
 }
@@ -47,17 +47,19 @@ export function getBuiltInBots(): Bot[] {
 }
 
 function playerBot(p: Player): Bot {
-  return { id: p.id, name: p.botName, owner: p.name, style: p.style, isHouse: false, isPlayer: true, icon: "hex", avatar: p.avatar };
+  return { id: p.id, name: p.botName, owner: p.name, style: p.style, isHouse: false, isPlayer: true, icon: "hex", avatar: p.avatar, ...(p.activeVersion ? { version: p.activeVersion } : {}) };
 }
+
+const allPlayers = (): Promise<Player[]> => orAtBuild(store.listPlayers(), []);
 
 /** Registered players in the pool, newest first. Never includes their email. */
 export async function getPlayers(): Promise<Bot[]> {
-  const all = await orAtBuild(store.listPlayers(), []);
-  return all.filter((p) => p.inPool).map(playerBot).reverse();
+  return (await allPlayers()).filter((p) => p.inPool).map(playerBot).reverse();
 }
 
+/** Every bot that can appear in a match, also players who have left the pool since. */
 export async function getBots(): Promise<Bot[]> {
-  return [...getBuiltInBots(), ...(await getPlayers())];
+  return [...getBuiltInBots(), ...(await allPlayers()).map(playerBot)];
 }
 
 export async function getBot(id: string): Promise<Bot | undefined> {
@@ -65,7 +67,10 @@ export async function getBot(id: string): Promise<Bot | undefined> {
 }
 
 export async function getBotMap(): Promise<Record<string, Bot>> {
-  return Object.fromEntries((await getBots()).map((b) => [b.id, b]));
+  const [bots, ratings] = await Promise.all([getBots(), orAtBuild(store.listRatings(), [])]);
+  // A deleted account leaves its matches behind, in the history of the bots it met.
+  const gone = ratings.map((r): Bot => ({ id: r.botId, name: "Removed bot", owner: "Former player", style: "", isHouse: false, icon: "hex" }));
+  return Object.fromEntries([...gone, ...bots].map((b) => [b.id, b]));
 }
 
 const sampleMatches = () => readData<Match[]>("matches.json");
@@ -90,7 +95,12 @@ export function isSampleMatch(id: string): boolean {
 
 export async function getRatings(): Promise<Rating[]> {
   if (!(await isLive())) return readData<Rating[]>("ratings.json");
-  const live = await store.listRatings();
+  const [all, players] = await Promise.all([store.listRatings(), allPlayers()]);
+  const out = new Set(players.filter((p) => !p.inPool).map((p) => p.id));
+  const known = new Set([...players.map((p) => p.id), ...getBuiltInBots().map((b) => b.id)]);
+  // Demo bots only keep the tables going until players arrive; they leave the ranking then.
+  const demo = new Set(all.some((r) => players.some((p) => p.id === r.botId)) ? getBuiltInBots().filter((b) => b.isSample).map((b) => b.id) : []);
+  const live = all.filter((r) => known.has(r.botId) && !out.has(r.botId) && !demo.has(r.botId));
   return live.map(({ bb: _bb, hands: _hands, ...r }) => ({ ...r, rating: Math.round(r.rating * 10) / 10 })).sort((a, b) => b.cautious - a.cautious);
 }
 

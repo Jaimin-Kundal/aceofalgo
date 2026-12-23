@@ -77,13 +77,36 @@ def test_obs_never_shows_other_cards():
         assert len(obs.hole_cards) == 2 and "cards" not in " ".join(obs._fields).replace("hole_cards", "")
 
 
-def test_six_strikes_fold_the_rest():
+def crash_every(n):
     class Crash(Quiet):
+        turns = 0
+
         def act(self, obs):
-            raise RuntimeError("oops")
-    r = play_match(table(Crash), deals=20)
-    rep = r["reports"][0]
-    assert rep["strikes"] == 6 and "oops" in rep["errors"][0]["error"]
+            Crash.turns += 1
+            if Crash.turns % n == 0:
+                raise RuntimeError("oops")
+            return 1
+    return Crash
+
+
+def test_too_many_strikes_fold_the_rest():
+    rep = play_match(table(crash_every(1)), deals=30)["reports"][0]
+    assert rep["strikes"] == rep["decisions"] == 50 and rep["outAt"] and "oops" in rep["errors"][0]["error"]
+
+
+def test_a_few_strikes_are_forgiven():
+    """One strike in six decisions is under the 20% limit, however long the match."""
+    rep = play_match(table(crash_every(6)), deals=60)["reports"][0]
+    assert rep["strikes"] > 50 and rep["outAt"] is None
+    assert play_match(table(crash_every(4)), deals=60)["reports"][0]["outAt"]
+
+
+def test_waiting_too_long_in_total_is_out():
+    e = Entry("me", None)
+    e.decisions = 1000
+    for i in range(23):
+        e.strike(i, "late", 900)
+    assert e.out_at == 22
 
 
 def test_a_failed_reset_folds_the_session():
@@ -91,7 +114,7 @@ def test_a_failed_reset_folds_the_session():
         def reset(self, seat, config, seed):
             raise ValueError("no weights")
     rep = play_match(table(Bad), deals=2)["reports"][0]
-    assert rep["strikes"] == 6 and "no weights" in rep["errors"][0]["error"]
+    assert rep["strikes"] == rep["lostSessions"] == 6 and "no weights" in rep["errors"][0]["error"]
 
 
 @pytest.mark.parametrize("answer,ok", [(0, True), (4, True), (5, False), (-1, False), (True, False), (None, False), (1.0, False),

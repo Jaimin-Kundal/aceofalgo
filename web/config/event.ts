@@ -19,7 +19,7 @@ export const event = {
   /** Community group (WhatsApp, Discord…). null hides the link. */
   communityUrl: null as string | null,
   /** Starter kit download or repository. null hides the link. */
-  starterKitUrl: null as string | null,
+  starterKitUrl: "/starter-kit.zip" as string | null,
   contactEmail: null as string | null,
 
   entry: { rule: "One person, one bot", eligibility: "Any branch, any year" },
@@ -64,10 +64,12 @@ export const event = {
     actMs: 100,
     resetMs: 2000,
     onHandEndMs: 20,
-    strikeLimit: 6,
-    strikeRule: "A late answer counts as a strike. The 6th strike in a match folds the bot’s remaining hands.",
+    strikePercent: 20,
+    strikeAfter: 50,
+    strikeRule: "A late or illegal answer, or a crash, is a strike, and the referee checks or folds for you. A bot with strikes on more than 20% of its decisions (counted from its 50th) folds the rest of the match.",
     submission: "One bot.py, at most 1 MB. NumPy allowed; trained weights packed inside the file.",
     maxFileMb: 1,
+    uploadMinutes: 10,
     roundMinutes: 15,
     elo: { k: 32, opponents: 5, start: 1000, cautiousSigma: 350 },
     leaderboardOrder: "Cautious rating = rating − 2 × 350 / √(1 + matches played)",
@@ -95,7 +97,7 @@ export const event = {
     },
     {
       q: "What happens if my bot crashes?",
-      a: "The referee takes a safe fallback for that decision and records a strike. The 6th strike in a match folds your bot’s remaining hands in that match. The next match starts clean, and you can submit a fixed bot at any time.",
+      a: "The referee checks if that is free, otherwise folds, and records a strike. A few strikes cost only those decisions; strikes on more than 20% of them fold the rest of the match. The next match starts clean, and your page shows what went wrong.",
     },
     {
       q: "How is luck handled?",

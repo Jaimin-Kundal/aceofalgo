@@ -46,7 +46,7 @@ def test_numbers_match_the_website():
     config = (WEB / "config/event.ts").read_text()
     for key, value in {"seats": C.SEATS, "smallBlind": C.SMALL_BLIND, "bigBlind": C.BIG_BLIND, "startingStack": C.STACK,
                        "dealsPerMatch": C.DEALS, "sessionsPerMatch": C.SESSIONS, "actMs": C.ACT_MS, "resetMs": C.RESET_MS,
-                       "onHandEndMs": C.ON_HAND_END_MS, "strikeLimit": C.STRIKE_LIMIT, "maxFileMb": C.MAX_BYTES // 2**20}.items():
+                       "onHandEndMs": C.ON_HAND_END_MS, "strikePercent": C.STRIKE_PERCENT, "strikeAfter": C.STRIKE_AFTER, "maxFileMb": C.MAX_BYTES // 2**20}.items():
         assert re.search(rf"\b{key}: {value},", config), key
 
 

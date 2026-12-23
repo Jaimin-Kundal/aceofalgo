@@ -73,6 +73,8 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
     return list;
   }, [ratings, bots, q, sort]);
 
+  const playersRated = ratings.some((r) => bots[r.botId]?.isPlayer);
+  const waiting = players.filter((p) => !p.version).length;
   const podium = ratings.filter((r) => !bots[r.botId]?.isHouse).slice(0, 3);
 
   const series = useMemo(
@@ -120,7 +122,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
           <Icon name="clock" size={16} />
           Updated {formatDateTime(meta.updatedAt)} · <LeagueClock meta={meta} />
         </p>
-        <SampleTag>{meta.sample ? "Sample results from demo bots" : "Built-in bots play until uploads open"}</SampleTag>
+        {meta.sample || !playersRated ? <SampleTag>{meta.sample ? "Sample results from demo bots" : "Built-in bots play until the first player’s bot is accepted"}</SampleTag> : null}
       </header>
       <Segmented<View> label="View" value={view} onChange={setView} options={views} className={s.viewSwitch} />
 
@@ -217,7 +219,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
             </h2>
             <p className={s.muted}>
               {players.length
-                ? `${players.length} registered. They join the table above when bot uploads open.`
+                ? `${players.length} registered.${waiting ? ` ${waiting} still ${waiting === 1 ? "has" : "have"} to upload a bot that passes its check.` : " Every one of them has a bot that plays."}`
                 : "Nobody has registered yet. The first avatar here could be yours."}
             </p>
             {players.length ? (

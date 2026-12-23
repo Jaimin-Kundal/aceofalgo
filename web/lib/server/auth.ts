@@ -95,6 +95,7 @@ async function ensurePlayer(email: string, name: string): Promise<Player> {
     avatar: avatarFromSeed(id),
     inPool: true,
     createdAt: new Date().toISOString(),
+    activeVersion: null,
   });
   refreshSite();
   return player;

@@ -8,7 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () => {
   expect(usingSupabase).toBe(true);
   const past = new Date(Date.now() - 1000).toISOString();
-  const p = (id: string, email: string) => ({ id, email, name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past });
+  const p = (id: string, email: string) => ({ id, email, name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past, activeVersion: null });
   await st.addPlayer(p("p-1", "x@iiitdmj.ac.in"));
   expect(await st.addPlayer(p("p-2", "x@iiitdmj.ac.in"))).toEqual(p("p-1", "x@iiitdmj.ac.in"));
   await st.updatePlayer("p-1", { botName: "New", inPool: false });

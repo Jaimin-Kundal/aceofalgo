@@ -14,6 +14,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season" | "nextRoundAt" | "updatedAt" | "sample"> }) {
   const router = useRouter();
   const [now, setNow] = useState<number | null>(null);
+  const [live, setLive] = useState({ playing: false, waiting: false });
 
   useEffect(() => {
     setNow(Date.now());
@@ -29,12 +30,16 @@ export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season
       const r = await fetch("/api/league").catch(() => null);
       if (!r?.ok) return;
       const l = await r.json();
+      setLive({ playing: l.playing, waiting: l.waiting });
       if (`${l.state}|${l.season}|${l.lastRoundAt}|${l.nextRoundAt}` !== seen) router.refresh();
     };
+    check();
     const t = window.setInterval(check, 20_000);
     return () => window.clearInterval(t);
   }, [seen, router]);
 
+  if (live.waiting) return <>This round is waiting for the match computer</>;
+  if (live.playing) return <>Playing a round now</>;
   if (meta.state === "ended") return <>The league has ended</>;
   if (meta.state === "stopped") return <>{meta.sample ? "The league has not started yet" : "Matches are paused"}</>;
   const left = now !== null && meta.nextRoundAt ? Math.floor((Date.parse(meta.nextRoundAt) - now) / 1000) : null;

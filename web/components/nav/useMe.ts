@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { AvatarConfig } from "@/lib/avatar";
 
-export type Me = { botName: string | null; avatar: AvatarConfig | null; admin: boolean };
+export type Me = { botName: string | null; avatar: AvatarConfig | null; admin: boolean; unread: number };
 
 let me: Me | null = null;
 let asked = false;

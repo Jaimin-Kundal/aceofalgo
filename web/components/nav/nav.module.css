@@ -176,6 +176,7 @@
 
 /* Signed-in player */
 .me {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--tap);
@@ -188,6 +189,20 @@
 }
 .me[aria-current="page"] svg {
   box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--accent);
+}
+.unread {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  padding-inline: 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
 }
 .sheetAdmin {
   margin-top: 24px;

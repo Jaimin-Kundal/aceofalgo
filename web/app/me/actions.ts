@@ -3,6 +3,7 @@
 import { cleanAvatar } from "@/lib/avatar";
 import { ALL_BOTS } from "@/lib/poker/roster";
 import { currentPlayer } from "@/lib/server/auth";
+import { uploadBot, useVersion } from "@/lib/server/bots";
 import { refreshSite } from "@/lib/server/refresh";
 import { store } from "@/lib/server/store";
 
@@ -15,6 +16,30 @@ const tidy = (v: unknown, max: number) =>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
+
+const SIGNED_OUT = { ok: false, message: "Your sign-in has run out. Sign in again." };
+
+export async function uploadVersion(form: FormData): Promise<SaveResult> {
+  const player = await currentPlayer();
+  if (!player) return SIGNED_OUT;
+  const file = form.get("bot");
+  if (!(file instanceof File)) return { ok: false, message: "Choose your bot.py first." };
+  return uploadBot(player, file.name, new Uint8Array(await file.arrayBuffer()));
+}
+
+export async function playVersion(number: number): Promise<SaveResult> {
+  const player = await currentPlayer();
+  if (!player) return SIGNED_OUT;
+  const r = await useVersion(player, Number(number));
+  if (r.ok) refreshSite();
+  return r;
+}
+
+/** The player has seen their messages. */
+export async function readMessages(): Promise<void> {
+  const player = await currentPlayer();
+  if (player) await store.readNotices(player.id);
+}
 
 /** A signed-in player changes their own bot, and only their own. */
 export async function savePlayer(input: { name: string; botName: string; style: string; avatar: unknown }): Promise<SaveResult> {

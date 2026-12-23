@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import path from "node:path";
 import type { Match } from "@/lib/types";
 import type { CompactHand } from "@/lib/poker/encode";
-import { KEEP_HANDS, NEW_LEAGUE, type League, type LiveRating, type LogEntry, type Player, type Store } from "./types";
+import { KEEP_HANDS, KEEP_REPORTS_MS, NEW_LEAGUE, type BotVersion, type Job, type League, type LiveRating, type LogEntry, type MatchResult, type Notice, type Player, type PlayerReport, type Store, type WorkerInfo } from "./types";
 
 /**
  * League data in one JSON file, for running the site on a single computer with
@@ -11,12 +11,38 @@ import { KEEP_HANDS, NEW_LEAGUE, type League, type LiveRating, type LogEntry, ty
 export const DATA_DIR = process.env.LEAGUE_DATA_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), ".data");
 const FILE = path.join(DATA_DIR, "league.json");
 const HANDS = path.join(DATA_DIR, "hands");
+const BOTS = path.join(DATA_DIR, "bots");
+const RESULTS = path.join(DATA_DIR, "results");
 
-type Db = { league: League; players: Player[]; matches: Match[]; ratings: LiveRating[]; log: LogEntry[] };
+type Db = {
+  league: League;
+  players: Player[];
+  matches: Match[];
+  ratings: LiveRating[];
+  log: LogEntry[];
+  versions: BotVersion[];
+  jobs: Job[];
+  workers: WorkerInfo[];
+  reports: PlayerReport[];
+  notices: Notice[];
+};
 
 function read(): Db {
-  if (!existsSync(FILE)) return { league: { ...NEW_LEAGUE }, players: [], matches: [], ratings: [], log: [] };
-  return JSON.parse(readFileSync(FILE, "utf8")) as Db;
+  const saved = existsSync(FILE) ? (JSON.parse(readFileSync(FILE, "utf8")) as Partial<Db>) : {};
+  // Files saved by an older copy of the site lack the newer lists and fields.
+  return {
+    matches: [],
+    ratings: [],
+    log: [],
+    versions: [],
+    jobs: [],
+    workers: [],
+    reports: [],
+    notices: [],
+    ...saved,
+    league: { ...NEW_LEAGUE, ...saved.league },
+    players: (saved.players ?? []).map((p) => ({ ...p, activeVersion: p.activeVersion ?? null })),
+  };
 }
 
 function writeAtomic(file: string, text: string) {
@@ -33,7 +59,10 @@ function change<T>(fn: (db: Db) => T): T {
   return out;
 }
 
-const handsFile = (id: string) => path.join(HANDS, `${id.replace(/[^a-z0-9-]/g, "")}.json`);
+const safe = (id: string) => id.replace(/[^a-z0-9-]/g, "");
+const handsFile = (id: string) => path.join(HANDS, `${safe(id)}.json`);
+const botFile = (id: string) => path.join(BOTS, `${safe(id)}.py`);
+const resultFile = (id: string) => path.join(RESULTS, `${safe(id)}.json`);
 
 export const fileStore: Store = {
   async getLeague() {
@@ -87,7 +116,8 @@ export const fileStore: Store = {
     const dropped = change((db) => {
       if (db.league.season !== r.season) return r.matches;
       const old = db.matches.slice(Math.max(0, KEEP_HANDS - r.matches.length), KEEP_HANDS);
-      db.matches = [...r.matches, ...db.matches];
+      const again = new Set(r.matches.map((m) => m.id));
+      db.matches = [...r.matches, ...db.matches.filter((m) => !again.has(m.id))];
       const changed = new Map(r.ratings.map((x) => [x.botId, x]));
       db.ratings = [...db.ratings.filter((x) => !changed.has(x.botId)), ...r.ratings];
       return old;
@@ -98,8 +128,114 @@ export const fileStore: Store = {
     change((db) => {
       db.matches = [];
       db.ratings = [];
+      db.reports = [];
+      db.jobs = db.jobs.filter((j) => j.kind !== "match");
     });
     rmSync(HANDS, { recursive: true, force: true });
+    rmSync(RESULTS, { recursive: true, force: true });
+  },
+
+  async addVersion(v, source) {
+    if (read().versions.some((x) => x.id === v.id)) return false;
+    writeAtomic(botFile(v.id), source);
+    change((db) => db.versions.push(v));
+    return true;
+  },
+  async listVersions(playerId) {
+    return read()
+      .versions.filter((v) => v.playerId === playerId)
+      .sort((a, b) => b.number - a.number);
+  },
+  async getVersion(id) {
+    return read().versions.find((v) => v.id === id) ?? null;
+  },
+  async updateVersion(id, patch) {
+    change((db) => {
+      const v = db.versions.find((x) => x.id === id);
+      if (v) Object.assign(v, patch);
+    });
+  },
+  async getSource(id) {
+    const f = botFile(id);
+    return existsSync(f) ? readFileSync(f, "utf8") : null;
+  },
+  async dropSource(id) {
+    change((db) => {
+      const v = db.versions.find((x) => x.id === id);
+      if (v) v.hasFile = false;
+    });
+    rmSync(botFile(id), { force: true });
+  },
+
+  async addJobs(jobs) {
+    change((db) => {
+      const have = new Set(db.jobs.map((j) => j.id));
+      db.jobs.push(...jobs.filter((j) => !have.has(j.id)));
+    });
+  },
+  async listJobs() {
+    return read().jobs;
+  },
+  async updateJob(id, patch, expect) {
+    return change((db) => {
+      const j = db.jobs.find((x) => x.id === id);
+      if (!j || j.status !== expect.status) return false;
+      if (expect.attempts !== undefined && j.attempts !== expect.attempts) return false;
+      if (expect.worker !== undefined && j.worker !== expect.worker) return false;
+      Object.assign(j, patch);
+      return true;
+    });
+  },
+  async removeJobs(ids) {
+    change((db) => {
+      db.jobs = db.jobs.filter((j) => !ids.includes(j.id));
+    });
+    for (const id of ids) rmSync(resultFile(id), { force: true });
+  },
+  async saveResult(id, result) {
+    writeAtomic(resultFile(id), JSON.stringify(result));
+  },
+  async getResult(id) {
+    const f = resultFile(id);
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as MatchResult) : null;
+  },
+
+  async seeWorker(w) {
+    change((db) => {
+      db.workers = [...db.workers.filter((x) => x.id !== w.id), w];
+    });
+  },
+  async listWorkers() {
+    return read().workers;
+  },
+
+  async addReports(reports) {
+    const oldest = new Date(Date.now() - KEEP_REPORTS_MS).toISOString();
+    change((db) => {
+      const again = new Set(reports.map((r) => r.id));
+      db.reports = [...reports, ...db.reports.filter((r) => !again.has(r.id) && r.playedAt > oldest)];
+    });
+  },
+  async listReports(playerId, limit) {
+    return read()
+      .reports.filter((r) => r.playerId === playerId)
+      .slice(0, limit);
+  },
+  async addNotices(notices) {
+    change((db) => {
+      const have = new Set(db.notices.map((n) => n.id));
+      db.notices = [...notices.filter((n) => !have.has(n.id)), ...db.notices];
+    });
+  },
+  async listNotices(playerId, limit) {
+    return read()
+      .notices.filter((n) => n.playerId === playerId)
+      .slice(0, limit);
+  },
+  async readNotices(playerId) {
+    change((db) => {
+      for (const n of db.notices) if (n.playerId === playerId) n.read = true;
+    });
   },
   async addLog(e) {
     change((db) => {

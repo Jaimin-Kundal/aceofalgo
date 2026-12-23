@@ -5,6 +5,14 @@ import s from "./banner.module.css";
 /** One line above the header when the league is paused or over. */
 export async function LeagueBanner() {
   const meta = await getMeta();
+  if (meta.state !== "ended" && !meta.uploadsOpen) {
+    return (
+      <p className={`night ${s.banner}`}>
+        <span className={s.dot} aria-hidden="true" />
+        Uploads are closed. {meta.state === "running" ? "The last rounds decide the champion." : "Matches are paused."}
+      </p>
+    );
+  }
   if (meta.sample || meta.state === "running") return null;
   if (meta.state === "stopped") {
     return (

@@ -1,7 +1,8 @@
 import type { Bot } from "@/lib/types";
 
 /**
- * House bots (levels 0-4) and the demo bots, which play until uploads open.
+ * House bots (levels 0-4) and the demo bots, which play until the first player's
+ * bot is accepted.
  * Demo bots are labelled as such wherever they appear.
  */
 

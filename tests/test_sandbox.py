@@ -104,7 +104,7 @@ def test_forged_messages_do_not_crash_the_referee():
 def test_validate_reports():
     assert validate(bot())["ok"]
     bad = validate(bot(act="return None"))
-    assert not bad["ok"] and "act returned None" in bad["problems"][0]["text"]
+    assert not bad["ok"] and "too many strikes" in bad["problems"][0]["text"] and "act returned None" in bad["problems"][1]["text"]
     assert not validate(bot(reset="1/0"))["ok"]
     assert validate("import os")["problems"]
 

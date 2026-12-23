@@ -86,8 +86,9 @@ export function SiteHeader() {
             </Link>
           ) : null}
           {me?.avatar ? (
-            <Link href="/me" className={s.me} aria-label={`${me.botName}, your bot`} aria-current={pathname === "/me" ? "page" : undefined}>
+            <Link href="/me" className={s.me} aria-label={`${me.botName}, your bot${me.unread ? `, ${me.unread} new ${me.unread === 1 ? "message" : "messages"}` : ""}`} aria-current={pathname === "/me" ? "page" : undefined}>
               <Avatar config={me.avatar} seed="me" size={40} />
+              {me.unread ? <span className={s.unread} aria-hidden="true">{Math.min(me.unread, 9)}</span> : null}
             </Link>
           ) : (
             <span className={s.registerDesktop}>

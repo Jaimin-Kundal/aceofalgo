@@ -30,6 +30,12 @@ export function SiteFooter() {
             <li>
               <Link href="/learn/glossary">Glossary</Link>
             </li>
+            <li>
+              <Link href="/status">Status</Link>
+            </li>
+            <li>
+              <Link href="/privacy">Privacy</Link>
+            </li>
             {extra.map((l) => (
               <li key={l.href}>
                 <a href={l.href} target="_blank" rel="noreferrer">

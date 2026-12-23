@@ -17,10 +17,12 @@ export type Bot = {
   isHouse: boolean;
   houseLevel?: number;
   icon: string; // id of one of our own SVG icons
-  /** Built-in demo entries that play until bot uploads open. */
+  /** Built-in demo entries that play until the first player's bot is accepted. */
   isSample?: boolean;
   /** A registered player's bot. */
   isPlayer?: boolean;
+  /** Version of the player's bot that plays; missing until one passes its check. */
+  version?: number;
   avatar?: AvatarConfig;
   /** Which house style a sample bot is built on, and its tuned settings. */
   base?: HouseStyle;
@@ -112,4 +114,5 @@ export type LeagueMeta = {
   season: number;
   nextRoundAt: string | null;
   roundMinutes: number;
+  uploadsOpen: boolean;
 };

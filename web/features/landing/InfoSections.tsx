@@ -50,6 +50,7 @@ function placeLabel(p: number) {
 }
 
 export function LadderPreview({ ratings, matches, bots, sample }: { sample: boolean; ratings: Rating[]; matches: Match[]; bots: Record<string, Bot> }) {
+  const playersRated = ratings.some((r) => bots[r.botId]?.isPlayer);
   const top = ratings.filter((r) => !bots[r.botId]?.isHouse).slice(0, 5);
   return (
     <Reveal as="section" className={`night ${s.ladder}`} aria-labelledby="ladder-title">
@@ -58,7 +59,7 @@ export function LadderPreview({ ratings, matches, bots, sample }: { sample: bool
           <h2 id="ladder-title" className={s.h2}>
             The ladder right now
           </h2>
-          <SampleTag>{sample ? "Sample results from demo bots" : "Played live by the built-in bots"}</SampleTag>
+          {sample || !playersRated ? <SampleTag>{sample ? "Sample results from demo bots" : "Played live by the built-in bots"}</SampleTag> : null}
         </div>
         <div className={s.ladderGrid}>
           <div>

@@ -100,8 +100,11 @@ def validate(source, backend="process"):
     r = play_match([me, *(house_entry(s) for s in LINEUP)])
     rep = r["reports"][0]
     problems = [{"line": 0, "text": f"Hand {e['hand']}: {e['error']}"} for e in rep["errors"]]
-    # One slow moment on a busy machine is forgiven; a bot that would be folded out is not.
-    ok = not me.out and not any("reset failed" in p["text"] for p in problems)
+    if me.out:
+        problems.insert(0, {"line": 0, "text": f"too many strikes: {rep['strikes']} in {rep['decisions']} decisions, "
+                                                f"so the bot was folded from hand {me.out_at} on"})
+    # One bad session on a busy machine is forgiven; a bot that keeps failing is not.
+    ok = not me.out and me.lost < 2
     return {"ok": ok, "problems": problems, "strikes": rep["strikes"], "slowestMs": rep["slowestMs"],
             "bbPer100": round(r["bbPer100"][0], 1)}
 

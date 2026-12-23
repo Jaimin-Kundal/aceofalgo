@@ -2,7 +2,8 @@
 
 import { currentAdmin } from "@/lib/server/auth";
 import { refreshSite } from "@/lib/server/refresh";
-import { playRound, tick } from "@/lib/server/runner";
+import { cancelRound, playRound, tick } from "@/lib/server/runner";
+import { retryFailed } from "@/lib/server/jobs";
 import { store } from "@/lib/server/store";
 import { ROUND_MINUTES } from "@/features/admin/options";
 
@@ -45,8 +46,9 @@ export async function playOneRound() {
   return asAdmin(async () => {
     const l = await store.getLeague();
     if (l.state === "ended") return { ok: false, message: "The league has ended. Reopen it first." };
-    const played = await playRound(l);
-    return played ? { ok: true, message: `Round ${l.round + 1} is finished.`, log: `Played round ${l.round + 1}` } : { ok: false, message: "A round is being played right now. Try again in a moment." };
+    if (!(await playRound(l))) return { ok: false, message: "A round is being played right now. Try again in a moment." };
+    const open = (await store.getLeague()).openRound !== null;
+    return { ok: true, message: `Round ${l.round + 1} ${open ? "has started. Results appear when every table is done." : "is finished."}`, log: `Played round ${l.round + 1}` };
   });
 }
 
@@ -61,6 +63,8 @@ export async function setRoundMinutes(minutes: number) {
 
 export async function endLeague() {
   return asAdmin(async () => {
+    // A round finishing later would change a leaderboard that is already final.
+    if ((await store.getLeague()).openRound !== null) return { ok: false, message: "A round is being played. Wait until it finishes, or cancel it first." };
     await store.updateLeague({ state: "ended", nextRoundAt: null });
     return { ok: true, message: "The league has ended. The leaderboard is final.", log: "Ended the league" };
   });
@@ -79,9 +83,30 @@ export async function clearResults(confirmation: string) {
     if (confirmation !== "CLEAR") return { ok: false, message: "Type CLEAR to confirm." };
     const l = await store.getLeague();
     if (l.busyUntil && Date.parse(l.busyUntil) > Date.now()) return { ok: false, message: "A round is being played right now. Try again in a moment." };
-    await store.updateLeague({ state: "stopped", season: l.season + 1, round: 0, nextRoundAt: null, lastRoundAt: null });
+    await store.updateLeague({ state: "stopped", season: l.season + 1, round: 0, nextRoundAt: null, lastRoundAt: null, openRound: null });
     await store.clearResults();
     return { ok: true, message: "All results are cleared. Players are kept.", log: "Cleared all results" };
+  });
+}
+
+export async function setUploadsOpen(open: boolean) {
+  return asAdmin(async () => {
+    await store.updateLeague({ uploadsOpen: Boolean(open) });
+    return { ok: true, message: open ? "Players can upload again." : "Uploads are closed. Every bot plays on as it is.", log: open ? "Opened uploads" : "Closed uploads" };
+  });
+}
+
+export async function cancelOpenRound() {
+  return asAdmin(async () => {
+    const { openRound } = await store.getLeague();
+    return (await cancelRound()) ? { ok: true, message: `Round ${openRound} is cancelled. No rating moved.`, log: `Cancelled round ${openRound}` } : { ok: false, message: "No round is being played." };
+  });
+}
+
+export async function retryChecks() {
+  return asAdmin(async () => {
+    const n = await retryFailed();
+    return { ok: true, message: n ? `${n} ${n === 1 ? "check is" : "checks are"} back in the queue.` : "No check needs another try.", ...(n ? { log: `Retried ${n} failed ${n === 1 ? "check" : "checks"}` } : {}) };
   });
 }
 

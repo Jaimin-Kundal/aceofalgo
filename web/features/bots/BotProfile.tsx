@@ -44,13 +44,14 @@ export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: B
             {bot.owner}
             {bot.isHouse ? <Tag>House · level {bot.houseLevel}</Tag> : null}
             {bot.isSample ? <SampleTag>Built-in demo bot</SampleTag> : null}
+            {bot.version ? <Tag>Version {bot.version}</Tag> : null}
           </p>
           <p className={s.style}>{bot.style}</p>
         </div>
       </header>
 
       {bot.isPlayer && !rating ? (
-        <p className={s.secret}>In the pool. This bot starts playing when bot uploads open.</p>
+        <p className={s.secret}>{bot.version ? "This bot has passed its check and plays from the next round." : "In the pool. This bot plays once its first upload passes the check."}</p>
       ) : (
         <>
           <dl className={s.stats}>
@@ -94,7 +95,7 @@ export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: B
             </section>
           ) : null}
 
-          {!bot.isHouse ? (
+          {bench ? (
             <section className={s.block} aria-labelledby="badge-title">
               <h2 id="badge-title" className={s.h2}>
                 Badges

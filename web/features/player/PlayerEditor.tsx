@@ -39,9 +39,10 @@ function onArrows(e: React.KeyboardEvent<HTMLElement>) {
   next.click();
 }
 
-export type EditablePlayer = { id: string; name: string; botName: string; style: string; avatar: AvatarConfig; inPool: boolean };
+export type EditablePlayer = { id: string; name: string; botName: string; style: string; avatar: AvatarConfig; inPool: boolean; version: number | null };
 
-export function PlayerEditor({ player }: { player: EditablePlayer }) {
+/** The player's card, then `children` (their bot), then the avatar and details form. */
+export function PlayerEditor({ player, children }: { player: EditablePlayer; children: React.ReactNode }) {
   const [form, setForm] = useState({ name: player.name, botName: player.botName, style: player.style });
   const [avatar, setAvatar] = useState(player.avatar);
   const [group, setGroup] = useState<Group>("head");
@@ -102,9 +103,13 @@ export function PlayerEditor({ player }: { player: EditablePlayer }) {
         </Button>
         <p className={s.poolNote} data-out={!player.inPool || undefined}>
           {player.inPool ? (
-            <>
-              You are in the pool. Your bot starts playing when bot uploads open; until then, <Link href="/learn/your-first-bot">write your first one</Link>.
-            </>
+            player.version ? (
+              <>
+                Version {player.version} is in the league. <Link href={`/bots/${player.id}`}>See its public page</Link>.
+              </>
+            ) : (
+              "You are in the pool. Your bot plays once an upload passes its check."
+            )
           ) : (
             "An organiser has taken this bot out of the pool. Ask them if you think that is a mistake."
           )}
@@ -112,6 +117,7 @@ export function PlayerEditor({ player }: { player: EditablePlayer }) {
       </div>
 
       <div className={s.main}>
+        {children}
         <section aria-labelledby="avatar-title" className={s.section}>
           <h2 id="avatar-title" className={s.h2}>
             Avatar

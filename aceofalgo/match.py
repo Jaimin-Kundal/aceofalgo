@@ -5,7 +5,8 @@ import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .constants import ACT_MS, BIG_BLIND, DEALS, ON_HAND_END_MS, RESET_MS, SEATS, SESSIONS, STRIKE_LIMIT
+from .constants import (ACT_MS, BIG_BLIND, DEALS, LATE_TOTAL_MS, ON_HAND_END_MS, RESET_MS, SEATS, SESSIONS, STRIKE_AFTER,
+                        STRIKE_PERCENT)
 from .engine import STREETS, Config, Hand, is_answer, make_deals
 from .house import HOUSE
 from .loader import load_file
@@ -55,19 +56,32 @@ class Entry:
 
     def __init__(self, name, make):
         self.name, self.make = name, make
-        self.strikes, self.slowest, self.errors, self.runner, self.playing = 0, 0.0, [], None, False
+        self.runner, self.playing = None, False
+        self.decisions, self.strikes, self.slowest, self.late_ms, self.errors = 0, 0, 0.0, 0.0, []
+        self.lost = 0           # sessions folded because reset failed or the process stopped
+        self.out_at = None      # the hand from which it folds the rest of the match
 
-    def strike(self, hand_no, why):
+    def strike(self, hand_no, why, late_ms=0.0):
         self.strikes += 1
+        self.late_ms += late_ms
         if len(self.errors) < KEEP_ERRORS:
             self.errors.append({"hand": hand_no, "error": why})
+        too_many = self.decisions >= STRIKE_AFTER and self.strikes * 100 > self.decisions * STRIKE_PERCENT
+        if self.out_at is None and (too_many or self.late_ms > LATE_TOTAL_MS):
+            self.out_at = hand_no
+
+    def stopped(self):
+        """The bot's process is gone or never got ready: it folds until the session ends."""
+        self.playing = False
+        self.lost += 1
 
     @property
     def out(self):
-        return self.strikes >= STRIKE_LIMIT
+        return self.out_at is not None
 
     def report(self):
-        return {"strikes": self.strikes, "slowestMs": round(self.slowest, 1), "errors": self.errors}
+        return {"decisions": self.decisions, "strikes": self.strikes, "slowestMs": round(self.slowest, 1),
+                "lostSessions": self.lost, "outAt": self.out_at, "errors": self.errors}
 
 
 def house_entry(style, params=None, name=None):
@@ -100,12 +114,15 @@ def _decide(e, obs):
         if error:
             raise RuntimeError(f"house bot {e.name}: {error}")
         return answer
+    e.decisions += 1
     e.slowest = max(e.slowest, ms)
-    if error is None and ms > ACT_MS:
+    late = ms > ACT_MS
+    if error is None and late:
         error = f"act took {ms:.0f} ms on the {obs.street}; the limit is {ACT_MS} ms"
     if error:
-        e.strike(obs.hand_no, error)
-        e.playing = e.runner.alive
+        e.strike(obs.hand_no, error, ms if late else 0)
+        if not e.runner.alive:
+            e.stopped()
         return _safe(obs)
     return answer
 
@@ -115,11 +132,13 @@ def _tell_end(e, hand, seat, no):
         return
     ms, error = e.runner.hand_end(hand.result_for(seat, no))
     if e.runner.limits:
-        if error is None and ms > ON_HAND_END_MS:
+        late = ms > ON_HAND_END_MS
+        if error is None and late:
             error = f"on_hand_end took {ms:.0f} ms; the limit is {ON_HAND_END_MS} ms"
         if error:
-            e.strike(no, error)
-            e.playing = e.runner.alive
+            e.strike(no, error, ms if late else 0)
+            if not e.runner.alive:
+                e.stopped()
 
 
 def _start(e, seat, seed, no):
@@ -132,7 +151,9 @@ def _start(e, seat, seed, no):
         error = f"reset took {ms:.0f} ms; the limit is {RESET_MS} ms"
     if error:
         e.strike(no, f"reset failed, so the bot folds this session. {error}")
-    e.playing = error is None
+        e.stopped()
+    else:
+        e.playing = True
 
 
 def encode(hand, session, no):
