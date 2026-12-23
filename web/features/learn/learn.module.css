@@ -111,6 +111,11 @@
 .lessonCard[data-done] {
   background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
+.lessonCover {
+  margin: -18px -18px 8px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  overflow: hidden;
+}
 .lessonTop {
   display: flex;
   align-items: center;

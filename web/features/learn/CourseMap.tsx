@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { LessonMeta } from "@/lib/learn";
 import { Icon } from "@/components/icons/Icon";
 import { Tag } from "@/components/ui";
+import { Cover } from "./figures/Cover";
 import { useLearn } from "./progress";
 import s from "./learn.module.css";
 
@@ -32,6 +33,9 @@ export function CourseMap({ parts }: { parts: { name: string; lessons: LessonMet
                 return (
                   <li key={l.slug}>
                     <Link href={`/learn/${l.slug}`} className={s.lessonCard} data-done={finished || undefined}>
+                      <span className={s.lessonCover}>
+                        <Cover slug={l.slug} />
+                      </span>
                       <span className={s.lessonTop}>
                         <span className={s.minutes}>
                           <Icon name="clock" size={14} /> {l.minutes} min

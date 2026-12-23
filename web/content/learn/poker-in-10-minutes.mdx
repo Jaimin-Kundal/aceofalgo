@@ -36,23 +36,15 @@ Each player gets two private cards, called <Term id="hole-cards">hole cards</Ter
 
 At the end you make the best five-card hand you can from seven cards: your two plus the five shared ones. You can use both, one or none of your hole cards.
 
+<StreetsFigure />
+
 ## Hand rankings
 
-From best to worst. A hand in a higher row always beats a hand in a lower row.
+From best to worst. A hand higher up always beats a hand below it. Faded cards are leftovers that only matter in a tie.
 
-| Hand | Example | What it means |
-| --- | --- | --- |
-| Straight flush | 9♥ 8♥ 7♥ 6♥ 5♥ | Five in a row, all one suit. The best is A-K-Q-J-10, the royal flush |
-| Four of a kind | Q♣ Q♦ Q♥ Q♠ 3♦ | Four cards of one rank |
-| Full house | J♣ J♦ J♥ 4♠ 4♣ | Three of one rank and two of another |
-| Flush | A♦ 9♦ 7♦ 4♦ 2♦ | Five of one suit, not in a row |
-| Straight | 10♣ 9♦ 8♥ 7♠ 6♣ | Five in a row, mixed suits. A-2-3-4-5 is the lowest straight |
-| Three of a kind | 8♣ 8♦ 8♥ K♠ 4♣ | Three cards of one rank |
-| Two pair | K♣ K♦ 7♥ 7♠ 2♣ | Two pairs |
-| One pair | A♣ A♦ 7♥ 5♠ 2♣ | Two cards of one rank |
-| High card | A♣ J♦ 7♥ 5♠ 2♣ | None of the above: your highest card plays |
+<HandRanks />
 
-When two hands are in the same row, compare the important cards first, then the leftover cards, called <Term id="kicker">kickers</Term>. A pair of aces with a king beats a pair of aces with a queen. If every card that counts is equal, the pot is split.
+When two hands are of the same kind, compare the important cards first, then the leftover cards, called <Term id="kicker">kickers</Term>. A pair of aces with a king beats a pair of aces with a queen. If every card that counts is equal, the pot is split.
 
 Your bot never has to code this table. The league library ranks any five to seven cards for you.
 
@@ -73,6 +65,8 @@ Before any cards are dealt, the two players left of the button put in forced bet
 - The **big blind** puts in 2 chips.
 
 Without blinds, everybody could wait forever for perfect cards. With them, there is always something in the pot to fight for. In the league, every bot starts every hand with <Rule id="stack" /> chips, which is <Rule id="stackBlinds" /> big blinds. Results are counted in big blinds, written **bb**.
+
+<SeatsFigure />
 
 ## Betting: fold, check, call, raise
 
@@ -97,6 +91,8 @@ The button is seat 1. Seat 2 posts 1, seat 3 posts 2. Seat 4 raises to 6. Seats 
 If two or more players are left after the river betting, it is a <Term id="showdown">showdown</Term>: they show their cards and the best hand takes the pot. Equal hands split it.
 
 When a player is all-in for less than others have bet, the extra chips go into a <Term id="side-pot">side pot</Term> that only the players who put them in can win. The engine handles this for you; just know it exists, because a short all-in bot can only win the chips it matched.
+
+<SidePotFigure />
 
 ## Check yourself
 

@@ -23,6 +23,8 @@ Hold’em is far too big to solve directly. So we start with **Kuhn poker**, a t
 
 That is the whole game. There are only 12 decisions to make: 4 situations times 3 cards. Yet it already needs bluffing to play well.
 
+<KuhnTreeFigure />
+
 ## Regret, with numbers
 
 Imagine you play rock-paper-scissors and choose rock. Your opponent plays paper. You lost 1. Looking back:
@@ -42,6 +44,8 @@ The simplest learning rule: **play each action in proportion to its positive tot
 <Example title="Regret matching">
 After many games your total regrets are rock 2, paper 6, scissors 0 (negative regrets count as 0). The total is 8, so next game you play rock 2/8 = 25%, paper 6/8 = 75%, scissors 0%.
 </Example>
+
+<RegretFigure />
 
 If two players both use regret matching, their **average** strategy over time approaches an <Term id="nash-equilibrium">equilibrium</Term>: a pair of strategies where neither can win more by changing alone. For rock-paper-scissors that is one third each.
 

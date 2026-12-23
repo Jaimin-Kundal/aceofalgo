@@ -25,6 +25,8 @@ First, turn what your bot sees into a fixed-length list of numbers, called **fea
 
 That is 10 numbers. The network maps those 10 numbers to 5 Q-values, one per action.
 
+<NetworkFigure />
+
 ## DQN in plain words
 
 A **Deep Q-Network** is Q-learning with a network instead of a table:
@@ -45,6 +47,8 @@ Plain self-play can go in circles, like rock-paper-scissors: strategy A beats B,
 
 - Keep a pool of **older versions** and train against a random mix of them.
 - Use **NFSP**, below.
+
+<CycleFigure />
 
 ## NFSP: two networks
 

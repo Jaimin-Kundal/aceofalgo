@@ -74,6 +74,8 @@ def aggression(self, seat):
 
 The `max(1, …)` stops a division by zero early in the session.
 
+<PlayerMapFigure />
+
 ## Adjusting your play
 
 Numbers are only useful if they change what you do. Some simple adjustments:
@@ -98,6 +100,8 @@ def blended_aggression(self, seat, prior=0.4, weight=20):
 ```
 
 With no data this returns the prior, 0.4. After 200 actions it is almost entirely the bot’s own numbers.
+
+<BlendFigure />
 
 ## Memory resets every session
 

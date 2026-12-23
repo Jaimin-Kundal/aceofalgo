@@ -20,6 +20,8 @@ Every RL problem has the same loop:
 
 The agent’s job is to pick actions that make the total reward as large as possible over time.
 
+<RlLoopFigure />
+
 ## States and actions in poker
 
 A **state** is everything your bot knows at a decision. For a first RL bot, keep it tiny:
@@ -46,6 +48,8 @@ A <Term id="q-value">Q-value</Term> is the bot’s guess of the return it will g
 State: *strong hand, flop, facing a bet*. Current guesses: fold −3, call +4, half pot +6, pot +7, all-in +2. The bot raises the pot.
 </Example>
 
+<QRowFigure />
+
 ## Learning from one hand
 
 At first every Q is 0. After each hand, nudge each Q you used toward what actually happened.
@@ -53,6 +57,8 @@ At first every Q is 0. After each hand, nudge each Q you used toward what actual
 <Example title="One update">
 In state *medium, turn, no bet* the bot checked, and from there it went on to lose 6 chips. Its old guess was Q = 2. The surprise is −6 − 2 = −8. With a learning rate of 0.1, the new guess is 2 + 0.1 × (−8) = 1.2.
 </Example>
+
+<QUpdateFigure />
 
 Small steps matter. One hand is noisy: you can play perfectly and lose. A learning rate of 0.1 means each hand moves the guess only a little, so the table ends up close to the average return.
 

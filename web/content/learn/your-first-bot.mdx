@@ -38,6 +38,8 @@ class Bot:
 - `act` runs every time it is your turn. It has **100 milliseconds**, a tenth of a second.
 - `on_hand_end` runs after every hand, so you can learn about the other bots.
 
+<BotLoopFigure />
+
 The bot above always checks or calls. It is a legal bot, and it plays exactly like the house bot called Calling Station.
 
 ## What your bot sees
@@ -57,6 +59,8 @@ The bot above always checks or calls. It is a legal bot, and it plays exactly li
 | `min_raise_to`, `max_raise_to` | `16`, `200` | The legal range for an exact raise |
 
 Cards are two characters: rank (`2`–`9`, `T`, `J`, `Q`, `K`, `A`) then suit (`s`, `h`, `d`, `c`). So `"Td"` is the ten of diamonds.
+
+<ObsFigure />
 
 ## Your answer: actions and raise sizes
 
@@ -82,6 +86,8 @@ Here is how the sizes work, with numbers. The pot is 10 and the player before yo
 
 **Maximum:** your whole stack. Anything bigger becomes all-in.
 </Example>
+
+<RaiseSizesFigure />
 
 If the amount breaks the rules, the referee changes it to the nearest legal one. An answer that is not in the table at all, such as `None` or `7`, is a **strike**: the referee checks or folds for you.
 

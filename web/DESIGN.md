@@ -53,6 +53,14 @@ It loads after the headline, pauses when hidden or off screen, and drops resolut
 
 Every bot has a small robot drawn from parts (`components/avatar/Avatar.tsx`, options in `lib/avatar.ts`): head, eyes, mouth, hat, outfit, card pattern and four colours. A bot without its own choice gets one worked out from its id, so it never changes. Use the avatar wherever a bot is named in a list, a podium or a profile, always next to the name. On `/me` it sits on the player's own ace. Hats in the head's colour get an outline.
 
+## Lesson illustrations
+
+Every lesson has a picture on its card (`features/learn/figures/Cover.tsx`) and at least two inside it (`poker.tsx`, `training.tsx`). They are drawn in code from the site's own cards, chips and robots, so they follow the theme, the table style and the four-colour deck.
+
+- Numbers come from the engine or the lesson's own example (`data.ts`), and `tests/figures.test.ts` checks them.
+- Each `Figure` has `alt`, which says everything the drawing shows, and a caption that adds the point.
+- Drawings are 400 units wide with 14.5-unit text, so words stay readable on a phone. Rows of boxes turn into columns.
+
 ## Other motion
 
 - Landing headings turn up letter by letter (SplitText). Bot parts flip like cards. The closing section scrubs five cards into a royal flush.

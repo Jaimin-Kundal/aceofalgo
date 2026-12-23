@@ -20,6 +20,8 @@ You cannot know it exactly, because you cannot see the other players’ cards or
 You hold A♥ T♥ and the flop is K♥ 7♥ 2♣. Four hearts are showing, so any of the 9 remaining hearts gives you a flush. With two cards to come, a rough rule says your chance is about 4 × 9 = 36%. One card to come: about 2 × 9 = 18%.
 </Example>
 
+<OutsFigure />
+
 Counting <Term id="outs">outs</Term> works for simple draws, but not when you face five opponents with unknown hands. For that, we let the computer play it out.
 
 ## Pot odds: what a call costs
@@ -38,6 +40,8 @@ pot odds = to_call / (pot + to_call)
 
 The rule is simple: **call when your equity is bigger than your pot odds.** With 36% equity against a price of 20%, the flush draw above is a clear call.
 
+<PotOddsFigure />
+
 <Callout title="Why this works">
 You will lose many of these calls. That is fine. Over hundreds of hands, calling 10 chips every time you have a 36% chance at 50 chips earns about 0.36 × 50 − 10 = 8 chips per call.
 </Callout>
@@ -52,6 +56,8 @@ The Monte Carlo method (named after a casino, but it is just counting) estimates
 4. Repeat a few hundred times. Your equity is the share of deals you won.
 
 Each deal is a little experiment. One deal tells you almost nothing; five hundred tell you a lot.
+
+<DealsFigure />
 
 ```python
 import random
