@@ -1,7 +1,7 @@
 /**
  * On a server that stays on, checks every 10 seconds whether a round is due.
  * Hosts that sleep between visits (Vercel) rely on visits or an outside timer
- * calling /api/league instead: see SETUP.md.
+ * calling /api/league instead: see deploy/SETUP.md.
  */
 export function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.VERCEL) return;

@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (App Router) with TypeScript, CSS Modules with design tokens as CSS variables, GSAP (ScrollTrigger, SplitText), Lenis and Three.js for motion, MDX for Learn, hand-drawn SVG charts. Deployed on Vercel. Pages read league data through `lib/data.ts` only, from Supabase, or from a file in `.data/` when no Supabase keys are set. Setup: `SETUP.md`.
+Next.js (App Router) with TypeScript, CSS Modules with design tokens as CSS variables, GSAP (ScrollTrigger, SplitText), Lenis and Three.js for motion, MDX for Learn, hand-drawn SVG charts. Deployed on Vercel. Pages read league data through `lib/data.ts` only, from Supabase, or from a file in `.data/` when no Supabase keys are set. Setup: `deploy/SETUP.md`.
 
 ## Users
 

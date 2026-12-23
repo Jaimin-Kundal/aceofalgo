@@ -216,7 +216,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage, work 
                 ))}
               </ul>
             ) : (
-              <p className={s.muted}>None connected. It checks uploads and plays the players’ tables; SETUP.md says how to start one.</p>
+              <p className={s.muted}>None connected. It checks uploads and plays the players’ tables; deploy/SETUP.md says how to start one.</p>
             )}
           </section>
 
