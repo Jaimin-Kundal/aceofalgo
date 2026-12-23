@@ -3,6 +3,10 @@ name = "aceofalgo"
 dynamic = ["version"]
 description = "The league library for Ace of Algo: write, test and check a six-player poker bot."
 readme = "aceofalgo/README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jaimin Kundal" }]
+keywords = ["poker", "bots", "reinforcement-learning", "texas-holdem"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
@@ -25,5 +29,5 @@ include = ["aceofalgo*"]
 testpaths = ["tests"]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
