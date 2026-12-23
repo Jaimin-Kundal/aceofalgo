@@ -1,0 +1,122 @@
+---
+title: Deep RL and self-play
+part: Learning
+order: 2
+minutes: 16
+summary: DQN and NFSP in plain words, training on a laptop or Colab, and packing the trained weights into a single bot.py that runs on NumPy.
+draft: true
+---
+
+A Q-table needs a row for every state. A neural network instead takes the state as a list of numbers and *computes* the Q-values, so states it has never seen still get sensible answers.
+
+## Features: the state as numbers
+
+First, turn what your bot sees into a fixed-length list of numbers, called **features**. Keep each roughly between 0 and 1:
+
+| Feature | Example value |
+| --- | --- |
+| Equity from Monte Carlo | 0.62 |
+| Pot ÷ 200 | 0.12 |
+| To call ÷ 200 | 0.04 |
+| Street (four 0/1 flags) | 0, 1, 0, 0 |
+| Opponents left ÷ 5 | 0.4 |
+| Seats after you before the button ÷ 5 | 0.2 |
+| Opponent aggression (from lesson 4) | 0.55 |
+
+That is 10 numbers. The network maps those 10 numbers to 5 Q-values, one per action.
+
+<NetworkFigure />
+
+## DQN in plain words
+
+A **Deep Q-Network** is Q-learning with a network instead of a table:
+
+1. Play many hands. Save every decision as (features, action, reward) in a big list, the **replay buffer**.
+2. Pick a random batch from the buffer.
+3. For each, compare the network’s Q for the action taken with what actually happened.
+4. Nudge the network’s weights to shrink that difference. That is ordinary gradient descent.
+5. Repeat for a long time.
+
+Random batches from the buffer matter: training on hands in order makes the network chase whatever happened most recently.
+
+## Self-play
+
+Who should your bot train against? The house bots are a start, but a bot that only ever met Calling Station learns to beat Calling Station. In <Term id="self-play">self-play</Term>, the bot trains against copies of itself. As it improves, so do its opponents.
+
+Plain self-play can go in circles, like rock-paper-scissors: strategy A beats B, B beats C, C beats A. Two common fixes:
+
+- Keep a pool of **older versions** and train against a random mix of them.
+- Use **NFSP**, below.
+
+<CycleFigure />
+
+## NFSP: two networks
+
+<Term id="nfsp">Neural Fictitious Self-Play</Term> trains two networks at once:
+
+- A **best-response** network, a DQN that learns to beat the current opponents.
+- An **average-policy** network that learns to copy what the best-response network has done *on average* over training.
+
+Opponents play mostly the average policy, sometimes the best response. Like CFR’s average strategy, the average policy is the one that settles down, and it is the one you submit. NFSP was one of the first methods to learn strong poker purely from self-play.
+
+## Training on a laptop or Colab
+
+You can train with any tools you like; only the final bot must run on NumPy alone. A sensible plan:
+
+1. Write a simulator loop with the starter kit’s engine, so training uses the exact league rules.
+2. Start small: a network with one hidden layer of 64 units, 10 features in, 5 values out.
+3. Train against the house bots first, then add self-play.
+4. Every so often, freeze a copy and test it with the starter kit’s `eval` against all five house bots. Keep the best one, not the latest one.
+
+A free Colab notebook is plenty for a network this size. Train for hours, not days: a well-chosen feature list beats a bigger network.
+
+## Packing weights into bot.py
+
+The arena gives your bot no files, so the weights travel inside `bot.py` as text. The league library does the packing. Save your arrays after training:
+
+```python
+# After training (on your laptop)
+import numpy as np
+
+np.savez("weights.npz", W1=W1, b1=b1, W2=W2, b2=b2)
+```
+
+Then put them into your bot. This fills in the line `WEIGHTS = ""`:
+
+```bash
+aceofalgo pack weights.npz --into bot.py
+```
+
+```python
+# Inside bot.py
+import numpy as np
+from aceofalgo import unpack_weights
+
+WEIGHTS = ""   # filled in by the pack command
+
+class Bot:
+    def reset(self, seat, config, seed):
+        w = unpack_weights(WEIGHTS)
+        self.W1, self.b1 = w["W1"], w["b1"]
+        self.W2, self.b2 = w["W2"], w["b2"]
+
+    def act(self, obs):
+        x = features(obs)                          # your 10 numbers
+        h = np.maximum(0, x @ self.W1 + self.b1)   # hidden layer (ReLU)
+        q = h @ self.W2 + self.b2                  # 5 Q-values
+        legal = list(obs.legal)
+        return legal[int(np.argmax(q[legal]))]
+
+    def on_hand_end(self, result):
+        pass
+```
+
+The starter kit’s `nn_bot.py` is a complete bot built this way. PyTorch files (`.pt`) can be packed directly too; PyTorch stores each layer’s weights the other way round, so there it is `W1 @ x` instead of `x @ W1`.
+
+Loading happens in `reset`, which has 2 seconds; the forward pass in `act` takes well under a millisecond.
+
+## Watch the size and the clock
+
+- The whole file must stay under **<Rule id="file" />**. 10 × 64 + 64 × 5 weights take about 2 KB, so there is plenty of room, even for a network a hundred times bigger. If you get close, add `--dtype int8` to the pack command.
+- Your features probably include a Monte Carlo equity, and that is the slow part. Time `act` with the equity included.
+- Test the packed file, not your training code: unpack, play, and compare decisions with the training network on the same inputs.

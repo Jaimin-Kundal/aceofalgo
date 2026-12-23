@@ -1,20 +1,17 @@
 # Ace of Algo 2027 problem statement
 
-Dec 21, 2026
-
 **Six seats. No humans. Every chip is played by code.**
 
-Ace of Algo is a poker bot league: build a Python bot that plays six-player No-Limit Texas Hold’em on its own. It plays a live practice ladder with a new round every 15 minutes. Then it has to get past a secret gate bot and win the final round robin. Teams of 1 or 2, any branch, any year, at IIITDM Jabalpur.
+Ace of Algo is a poker bot league: build a Python bot that plays six-player No-Limit Texas Hold’em on its own. While the league is running, a new round starts every 15 minutes, and every bot climbs one leaderboard. Whoever is on top when the league ends is champion. One person, one bot, any branch, any year, at IIITDM Jabalpur.
 
-**No money, ever.** Entry is free. Chips are points only: they cannot be bought, sold or exchanged for anything. The league exists to teach reinforcement learning (RL) through a game everyone already knows, so a full Learn track and weekly workshops come with it.
+The league exists to teach reinforcement learning (RL) through a game everyone already knows, so a full Learn track and weekly workshops come with it.
 
 ## 1. Your bot
 
-Your submission is one file, `bot.py`, that starts with three comment lines and defines a class named `Bot`:
+Your submission is one file, `bot.py`, that starts with two comment lines and defines a class named `Bot`:
 
 ```python
-# Team: Your Team Name
-# Members: Name One (Roll No.), Name Two (Roll No.)
+# Player: Your Name (Roll No.)
 # Bot: Your Bot's Name
 
 class Bot:
@@ -36,7 +33,7 @@ class Bot:
 
 - The bot is loaded once per session (100 hands, see section 2) and stays loaded between hands, so it may remember things about its opponents for the whole session. Every session starts a fresh process, so nothing carries over between sessions or matches.
 - `print()` is fine for debugging locally. Its output is discarded in the arena.
-- Use the league library for the rules and hand strength. Never hard-code poker rules yourself.
+- Use the league library, `aceofalgo`, for the rules and hand strength. Never hard-code poker rules yourself.
 
 ### What your bot sees
 
@@ -58,6 +55,7 @@ class Bot:
 | `legal` | The action numbers you may use right now |
 | `history` | Every action in this hand, in order |
 | `hand_no` | This hand’s number within the match |
+| `big_blind` | The big blind, 2 chips |
 
 ### Your actions
 
@@ -79,7 +77,7 @@ It is a bet if nobody has bet yet on this street, and a raise if someone has; th
 - **Minimum raise:** a raise must be at least as big as the last bet or raise, so here your total must be at least 10. A smaller amount is raised to the minimum.
 - **Maximum raise:** your whole stack. A bigger amount becomes all-in.
 
-Fixed sizes `0` to `4` keep things simple for RL, since a network only chooses between 5 options. Exact amounts are there for teams who want real no-limit betting.
+Fixed sizes `0` to `4` keep things simple for RL, since a network only chooses between 5 options. Exact amounts are there for players who want real no-limit betting.
 
 ## 2. The table
 
@@ -103,7 +101,7 @@ Think of a deal as a stage play. The cards dealt to each seat, the five shared c
 - A match uses 100 deals, played in 6 sessions.
 - The deals are identical in every session. Between sessions, every bot moves one seat along. After 6 sessions each bot has played every seat’s cards from that seat, including the best position: the button, which acts last.
 - Each session starts a fresh process for every bot, so a bot can never remember a deal it has already seen.
-- The seating order is random at the start of every match, so no bot sits next to the same opponent all season.
+- The seating order is random at the start of every match, so no bot sits next to the same opponent every time.
 
 **Why?** In poker you can win just by being dealt better cards or sitting in a better seat. With equal cards and seats, a bot that wins with the same cards another bot lost with is winning on skill. A little luck remains, because the bots decide differently in each session; playing many hands averages it out.
 
@@ -113,13 +111,13 @@ The engine is a Python library. The same code runs on your laptop and on the com
 
 | Part | Job |
 | --- | --- |
-| Rules core | Knows poker: dealing, legal actions, pots, side pots and showdown. Built on [PokerKit](https://github.com/uoftcprg/pokerkit), an open-source poker library from the University of Toronto. |
+| Rules core | Knows poker: dealing, legal actions, pots, side pots and showdown |
 | Dealer | Shuffles from a secret seed, runs each hand, asks the right bot for its move and applies it |
-| Referee | Checks every answer, fixes illegal ones, enforces time limits and records strikes |
+| Referee | Checks every answer, corrects raise amounts, enforces time limits and records strikes |
 | Sandbox runner | Runs each bot in its own locked process: no internet, no files, 512 MB of memory, 1 CPU core |
 | Recorder | Logs every action, so any hand can be replayed exactly |
 
-Around the engine, a scheduler starts the rounds and the website shows the leaderboard and replays.
+Around the engine, the website starts the rounds and shows the leaderboard and replays. Bots run on a separate match computer, never on the website’s server.
 
 ### One hand, step by step
 
@@ -138,10 +136,61 @@ If every bot but one folds, the hand ends early and that bot wins the pot withou
 | Item | Rule |
 | --- | --- |
 | Language | Python 3.11 |
-| Libraries | The standard library, NumPy and the league library (hand evaluator and odds tools). Nothing else is installed: no PyTorch, TensorFlow or Numba. |
+| Libraries | The standard library’s maths and data modules, NumPy and the league library. Nothing else is installed: no PyTorch, TensorFlow or Numba. |
 | Hardware | 1 CPU core, 512 MB RAM, no GPU, no network, no file access |
 | Time | `act()`: 100 ms per decision. `reset()`: 2 s. `on_hand_end()`: 20 ms. |
-| Strikes | A late answer takes the fallback below and counts as a strike. The 6th strike in a match makes your bot fold every remaining hand of that match. |
-| Submission | One `bot.py`, at most 1 MB. Trained weights go inside the
+| Submission | One `bot.py`, at most 1 MB. Trained weights go inside the file as text: `aceofalgo pack weights.npz --into bot.py`. |
 
-<!-- The pasted text ended here, mid-sentence. The rest of section 4 onward (the fallback for late answers, ladder, final, fair play) is still to be added. -->
+### Strikes
+
+A strike is a late answer, a crash, or an answer that is not one of the actions in section 1. The referee then plays for the bot: it checks if that is free and folds otherwise.
+
+- A raise of the wrong size is not a strike. The referee changes it to the nearest legal amount.
+- Once a bot has made 50 decisions, strikes on more than 20% of them put it out: it folds every remaining hand of that match.
+- A bot whose late answers add up to 20 seconds in one match is out of it too.
+- A bot that gives no answer for a whole second, or whose process ends, folds until the session is over. If `reset()` fails or takes longer than 2 seconds, it folds that session.
+- The next match starts clean.
+
+## 5. Uploading
+
+1. Sign in on the website with your @iiitdmj.ac.in Google account, name your bot and build its avatar.
+2. Upload `bot.py` on your bot’s page. You can upload a new version every 10 minutes.
+3. The file is read for mistakes: size, comment lines, the three methods, imports that are not allowed.
+4. The bot plays a trial match against the house bots in the sandbox, under the league’s limits.
+5. If it passes, it plays from the next round. If not, your page shows what went wrong, and the version you had before keeps playing.
+
+A new version keeps your bot’s rating, and you can switch back to an older one. After every match your page shows your strikes, your slowest decision and your errors. Only you and the organisers can see those. Every hand your bot plays is public, but its code is not shown to other players.
+
+## 6. The ladder
+
+- **One pool.** Every accepted bot plays in every round, from the first round to the last. The organisers can pause and resume the league.
+- **Tables.** Each round seats bots with similar ratings together and avoids repeating recent line-ups. Players’ bots are shared out evenly between tables, and house bots fill the empty seats.
+- **House bots.** Random, Calling Station, Rock, Maniac and Shark, from weakest to strongest. They cannot win the league.
+- **Rating.** Every bot starts at 1000. A match counts as five small duels, one against each opponent at the table: finishing above a bot wins the duel. Beating a higher-rated bot gains more than beating a lower-rated one.
+- **Leaderboard.** Sorted by the cautious rating, rating − 2 × 350 ÷ √(1 + matches played), so one lucky match cannot put a new bot on top.
+
+### How the league ends
+
+There is no separate final. The organisers close uploads and let the bots play on unchanged for a while, so the last ratings settle. Then they end the league, and whoever tops the leaderboard is champion.
+
+## 7. Fair play
+
+- One person, one bot. No near-copies through someone else’s account.
+- Bots play alone: no communication between bots, and no attempt to recognise and help a friend’s bot.
+- Do not try to get around the sandbox, slow down the match computer or read another bot’s cards. If you find a way, tell the organisers.
+- Write your own bot. Learning from public ideas and papers is encouraged; copying another player’s code is not.
+
+The organisers can remove a bot that breaks these rules.
+
+## 8. Getting started
+
+Download the starter kit from the website and install it with Python 3.11 or newer:
+
+```
+pip install .
+aceofalgo play my_bot.py --hands 5     # watch it play
+aceofalgo eval my_bot.py --matches 5   # measure it against the house bots
+aceofalgo validate my_bot.py           # the check it gets when you upload it
+```
+
+`my_bot.py` already works, so change one thing and run it again. The Learn track goes from the rules of poker to training your own network.

@@ -1,0 +1,557 @@
+/* Lesson illustrations: drawn from the site's own cards, chips and robots. */
+.figure {
+  margin: 1.8em 0 !important;
+}
+.figure figcaption {
+  margin-top: 10px;
+  max-width: 62ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.art {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  font-size: var(--text-md);
+  line-height: 1.35;
+}
+.art[data-on-felt] {
+  background: var(--felt);
+  color: var(--table-ink);
+}
+.draw {
+  display: block;
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------- Words in drawings ---------- */
+.text,
+.soft,
+.strong,
+.onFelt,
+.onFeltSoft,
+.onAccent {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  fill: var(--ink);
+}
+.soft {
+  fill: var(--ink-muted);
+}
+.strong {
+  font-weight: 700;
+}
+.onFelt {
+  font-weight: 700;
+  fill: var(--table-ink);
+}
+.onFeltSoft {
+  fill: var(--table-muted);
+}
+.onAccent {
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+
+/* ---------- Paint ---------- */
+.fillAccent,
+.point {
+  fill: var(--accent);
+}
+.fillFelt {
+  fill: var(--felt);
+}
+.fillLacquer {
+  fill: var(--lacquer);
+}
+.fillQuiet {
+  fill: var(--line-strong);
+}
+.felt {
+  fill: var(--felt);
+}
+.rail {
+  fill: var(--rail);
+  stroke: var(--rail-edge);
+}
+.seat {
+  fill: var(--card-face);
+  stroke: var(--card-edge);
+  stroke-width: 2;
+}
+.seatNo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  fill: #2b0a10;
+}
+.dealer {
+  fill: var(--brass);
+  stroke: var(--rail);
+  stroke-width: 1.5;
+}
+.dealerD {
+  font-family: var(--font-display);
+  font-size: 13px;
+  fill: #240b11;
+}
+.blankCard {
+  fill: var(--card-face);
+}
+.arrow path,
+.branch,
+.axis,
+.curve,
+.feltArrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.branch,
+.axis {
+  stroke: var(--line-strong);
+}
+.feltArrow {
+  stroke: var(--brass);
+  stroke-width: 2.5;
+}
+.curve {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.point {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.dash {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.plot,
+.leaf {
+  fill: var(--ground);
+  stroke: var(--line-strong);
+}
+.hollow {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.unit {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.wires {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 0.6;
+}
+
+/* ---------- Cards and chips ---------- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 24px;
+}
+.group {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+}
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.art[data-on-felt] code {
+  padding: 0 !important;
+  background: none !important;
+  font-size: var(--text-sm);
+  color: var(--table-ink);
+}
+.cards {
+  --cw: clamp(38px, 8.5vw, 54px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.small .cards {
+  --cw: clamp(28px, 7vw, 42px);
+}
+.dim {
+  opacity: 0.42;
+}
+.chips {
+  --chip-size: 28px;
+  min-height: 54px;
+  font-size: 1.15rem;
+}
+
+/* ---------- Hand rankings ---------- */
+.ranks {
+  padding: 0 !important;
+  list-style: none;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+.ranks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px 16px;
+}
+.ranks li + li {
+  border-top: 1px solid var(--line);
+}
+.ranks .cards {
+  --cw: 42px;
+  flex-wrap: nowrap;
+}
+.means {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* ---------- Steps ---------- */
+.steps {
+  display: flex;
+  width: 100%;
+  gap: 30px;
+}
+.step {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--text-sm);
+}
+.step code,
+.step b {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.art .step code {
+  padding: 0;
+  background: none;
+}
+.step + .step::before,
+.repeat::before {
+  content: "→";
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 1.1rem;
+}
+.loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: end;
+  gap: 30px;
+  width: 100%;
+}
+.loop > .steps {
+  margin-bottom: 14px;
+}
+.repeat {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+.repeatLabel {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* ---------- Bars ---------- */
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-self: start;
+  font-size: var(--text-sm);
+}
+.key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.swFelt,
+.barFelt {
+  background: var(--felt);
+}
+.swAccent,
+.barAccent {
+  background: var(--accent);
+}
+.swEmpty {
+  box-shadow: inset 0 0 0 1.5px var(--ink-muted);
+}
+.bars {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+.bar {
+  display: grid;
+  gap: 6px;
+}
+.barName {
+  font-weight: 600;
+}
+.barName span,
+.barName code {
+  margin-left: 6px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.barName span {
+  color: var(--ink-muted);
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+}
+.track > span {
+  height: 100%;
+  border-radius: 4px;
+}
+.track b {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.track[data-full] {
+  position: relative;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+/* ---------- Simulated deals ---------- */
+.deals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 4vw, 32px);
+  width: 100%;
+  max-width: 560px;
+}
+.dealBox {
+  display: grid;
+  justify-items: center;
+  font-size: var(--text-sm);
+}
+.dealBox svg {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.dealBox b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.dotLoss {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 0.7;
+}
+
+/* ---------- Regret ---------- */
+.regrets {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 440px;
+}
+.regret {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+.regret b {
+  text-align: right;
+}
+.discs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.discs i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.discs i[data-on] {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4.5px var(--on-accent);
+}
+
+/* ---------- Seat rotation ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: max-content repeat(6, minmax(0, 44px));
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+}
+.gridRow {
+  display: contents;
+}
+.gridHead,
+.gridName {
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--ink-muted);
+}
+.gridName {
+  padding-right: 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+.gridCell {
+  display: grid;
+  padding: 3px;
+  border-radius: 10px;
+}
+.gridCell svg {
+  width: 100%;
+  height: auto;
+}
+.gridCell:not([data-on]) svg {
+  opacity: 0.5;
+}
+.gridCell[data-on] {
+  background: var(--accent);
+}
+
+/* ---------- Lesson card pictures ---------- */
+.cover {
+  display: block;
+  width: 100%;
+  height: 132px;
+}
+.cover[data-on="felt"] {
+  background: var(--felt);
+}
+.cover[data-on="lacquer"] {
+  background: var(--lacquer);
+}
+.cover[data-on="rail"] {
+  background: var(--rail);
+}
+.coverCard {
+  fill: var(--card-face);
+  stroke: var(--card-edge);
+}
+.coverRank {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+.coverBrass,
+.coverWires,
+.coverTrack,
+.coverRing {
+  fill: none;
+  stroke: var(--brass);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.coverWires {
+  stroke: rgb(255 243 220 / 0.38);
+  stroke-width: 1.2;
+}
+.coverTrack {
+  stroke: rgb(255 243 220 / 0.2);
+  stroke-width: 11;
+}
+.coverRing {
+  stroke-width: 11;
+  stroke-linecap: butt;
+}
+.coverDot {
+  fill: var(--brass);
+}
+.coverCream {
+  fill: var(--card-face);
+}
+.coverStep {
+  fill: #b98a2f;
+}
+.coverFace {
+  fill: var(--card-face);
+  stroke: var(--brass);
+  stroke-width: 7;
+}
+.coverCheck {
+  fill: none;
+  stroke: #0b5f42;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .art {
+    padding: 18px 10px;
+  }
+  .steps {
+    flex-direction: column;
+    gap: 26px;
+  }
+  .step + .step::before,
+.repeat::before {
+    content: "↓";
+    left: 50%;
+    top: -23px;
+    translate: -50% 0;
+  }
+  .loop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loop > .steps {
+    margin-bottom: 0;
+  }
+  .ranks li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ranks .cards {
+    justify-content: flex-start;
+  }
+}

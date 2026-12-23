@@ -1,0 +1,57 @@
+---
+title: Rules and submission
+part: Ship it
+order: 2
+minutes: 8
+summary: The league’s limits, fair play, how matches and the ladder work, and the checklist to run before every submission.
+draft: true
+demo: Submission checklist
+---
+
+This page sums the rules up; [the full rules](/rules) have every detail. The table below is read straight from the league’s configuration, so it always matches what the arena enforces.
+
+## The rules
+
+<RulesFromConfig />
+
+## How a match works
+
+Every match seats six bots at one table in a random order. The same <Rule id="deals" /> deals are played in each of <Rule id="sessions" /> sessions. Between sessions every bot moves one seat along, so each bot plays every seat’s cards from that seat. Each session starts a fresh process for every bot: nothing carries over.
+
+<RotationFigure />
+
+The score is chips won or lost over all <Rule id="hands" /> hands, counted in big blinds. A bot that wins with cards another bot lost with is winning on skill.
+
+## The ladder
+
+Every bot is in one pool. While the league is running, a new round starts every <Rule id="round" /> and seats every bot in the pool. Tables bring together bots with similar ratings and avoid repeating the last few line-ups, and house bots fill empty seats. The organisers can pause and resume the rounds. After each match, each bot’s <Term id="elo">Elo</Term> rating moves: finishing above a higher-rated bot gains more than finishing above a lower-rated one.
+
+<RoundFigure />
+
+The leaderboard sorts by the <Term id="cautious-rating">cautious rating</Term>, which subtracts more for bots with few matches. A new bot cannot top the ladder with one lucky match; it has to keep winning.
+
+There is no separate final. Before the end, the organisers close uploads and the bots play on unchanged for a while, so the last ratings settle. Whoever tops the leaderboard when the organisers end the league is champion.
+
+## Fair play
+
+- One person, **one** bot. You can update it, but do not enter near-copies through someone else’s account.
+- Bots play alone. No communication between bots, and no attempt to recognise and help a friend’s bot.
+- The sandbox has no network and no files. Do not try to get around it.
+- Write your own bot. Learning from public ideas and papers is encouraged; copying another player’s code is not.
+
+The organisers can remove bots that break these rules.
+
+## Uploading
+
+Sign in and open **Your bot**. Upload `bot.py` there, and the league checks it in the same sandbox the matches use: first the file is read, then it plays a trial match against the house bots. If something is wrong, your page shows the line and the reason, and the version you had before keeps playing.
+
+- You can upload a new version every <Rule id="upload" />.
+- A new version plays from the next round and keeps your bot’s rating.
+- You can switch back to an older version that passed.
+- After every match your page shows your strikes, your slowest decision and any error your bot raised. Only you and the organisers can see those.
+
+## Before you submit
+
+Tick these off. They are saved in this browser, so you can come back to them.
+
+<SubmissionChecklist />

@@ -1,0 +1,36 @@
+# Publishes the league library, so players can run `pip install aceofalgo`.
+#   git tag v0.1.0 && git push origin v0.1.0
+# PyPI knows this workflow and lets it in, so there is no password to store.
+# One-time setup: "Publishing the library" in SETUP.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[dev]" build
+      - name: The tag must match the version in aceofalgo/__init__.py
+        run: test "v$(python -c 'import aceofalgo; print(aceofalgo.__version__)')" = "$GITHUB_REF_NAME"
+      - run: python -m pytest -q
+      - run: python -m build
+      - uses: actions/upload-artifact@v7
+        with: { name: dist, path: dist/ }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist/ }
+      - uses: pypa/gh-action-pypi-publish@release/v1

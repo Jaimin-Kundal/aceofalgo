@@ -1,0 +1,86 @@
+---
+title: Test like the arena
+part: Ship it
+order: 1
+minutes: 8
+summary: Use the starter kit’s play, eval and validate to test your bot under the same rules, seats and time limits as the ladder.
+draft: true
+---
+
+A bot that works on your laptop can still fail in the arena: too slow on one street, a crash on a rare hand, an import that is not installed. The starter kit has three tools so you find out first.
+
+Install it once, with Python 3.11 or newer:
+
+<GetLibrary />
+
+If your terminal cannot find `aceofalgo` afterwards, write `python -m aceofalgo` instead.
+
+<ToolsFigure />
+
+## play: watch one table
+
+`play` seats your bot with house bots and prints every hand in the same hand-history style as the website:
+
+```bash
+aceofalgo play bot.py --vs shark maniac rock --hands 20
+```
+
+Use it to *read* your bot. Does it fold when it should? Does it raise with the hands you expect? Reading twenty hands finds more bugs than any test.
+
+## eval: measure, with luck cancelled
+
+`eval` plays a full match the way the ladder does, <Rule id="deals" /> deals in <Rule id="sessions" /> sessions with seats rotating, and reports big blinds won per 100 hands:
+
+```bash
+aceofalgo eval bot.py --matches 5
+```
+
+<Callout title="How many hands is enough?">
+Poker results are noisy. Over <Rule id="hands" /> hands, a difference of 5 bb/100 can easily be luck even with rotating seats. Run several matches, and only believe a change that wins over at least a few thousand hands.
+</Callout>
+
+A good habit: keep a copy of your best bot as `best.py`, and after every change, run `eval` with `--vs best.py` to play the new bot against the old one. If it does not win clearly, do not keep the change.
+
+## validate: the referee’s checks
+
+`validate` runs the check your bot gets when you upload it:
+
+```bash
+aceofalgo validate bot.py
+```
+
+It checks that the file has the two comment lines, defines `Bot`, imports only allowed libraries and stays under the size limit. Then your bot plays a full match against the house bots under the league’s time limits. Fix what it prints until it says PASSED. If you have Docker and the league’s sandbox image, add `--docker` to run it in the real sandbox.
+
+## Time it yourself
+
+The arena counts a late answer as a strike, and strikes on more than <Rule id="strikes" /> of your decisions fold the rest of your match. Measure your slowest decisions, not your average ones:
+
+```python
+import time
+
+def timed_act(bot, obs):
+    start = time.perf_counter()
+    answer = bot.act(obs)
+    ms = (time.perf_counter() - start) * 1000
+    if ms > 50:
+        print(f"slow: {ms:.1f} ms on the {obs.street}")
+    return answer
+```
+
+Aim for every decision under half the limit. The river, with five board cards and several opponents, is usually the slowest.
+
+<ClockFigure />
+
+## Crash-proof your bot
+
+One exception in `act` costs you a strike. Wrap risky code and fall back to something safe:
+
+```python
+def act(self, obs):
+    try:
+        return self.decide(obs)
+    except Exception:
+        return 1 if obs.to_call == 0 else 0   # check if free, else fold
+```
+
+Then find out *why* it crashed, using `play` with the same seed, and fix the real bug.
