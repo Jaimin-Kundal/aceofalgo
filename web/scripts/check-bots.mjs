@@ -56,8 +56,13 @@ await Promise.all([
     check(await good.getByText("Playing", { exact: true }).isVisible(), "Version 1 is marked as playing");
   })(),
   (async () => {
-    await upload(small, Buffer.concat([bot, Buffer.from("\n# phone\n")]));
-    check(await seen(small, /Passed with/, 90000), "Uploading works on a phone-sized screen");
+    const full = Buffer.alloc(1024 * 1024, "#");
+    full[bot.length] = 10;
+    bot.copy(full);
+    await upload(small, Buffer.concat([full, Buffer.from("#")]));
+    check(await seen(small, /limit is 1 MB/), "A file one byte over 1 MB is turned away");
+    await upload(small, full);
+    check(await seen(small, /Passed with/, 90000), "A file of exactly 1 MB passes, on a phone-sized screen");
     check(await small.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "The page does not scroll sideways on a phone");
   })(),
   (async () => {
@@ -72,6 +77,9 @@ await boss.goto(base + "/admin", { waitUntil: "load" });
 await boss.getByRole("button", { name: "Play one round now" }).click();
 check(await seen(boss, /has started/), "An organiser starts a round with the players' bots");
 await shot(boss, "admin-round");
+await good.getByRole("button", { name: "Shuffle avatar" }).click();
+await seen(good, "You have unsaved changes.");
+check(await good.getByRole("button", { name: "Save changes" }).evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight), "Save is in reach after a change at the top of the page");
 const api = () => fetch(base + "/api/league").then((r) => r.json());
 let league = await api();
 for (let i = 0; i < 60 && (league.playing || !league.lastRoundAt); i++) {

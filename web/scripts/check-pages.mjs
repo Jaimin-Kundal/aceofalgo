@@ -68,6 +68,8 @@ async function worker() {
           if (r.width === 0 || r.height === 0) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility === "hidden" || el.classList.contains("skip-link")) continue;
+          // A hidden checkbox is as big as the label around it.
+          if (el.tagName === "INPUT" && cs.opacity === "0" && el.closest("label")?.getBoundingClientRect().height >= 24) continue;
           const inText = el.tagName === "A" && el.closest("p, li, td, dd") && getComputedStyle(el).display === "inline";
           if (!inText && (r.height < 24 || r.width < 24)) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
         }

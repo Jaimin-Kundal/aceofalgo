@@ -112,7 +112,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage, work 
       <dl className={s.stats}>
         <div>
           <dt>Rounds played</dt>
-          <dd>{league.round}</dd>
+          <dd>{league.openRound === null ? league.round : league.round - 1}</dd>
         </div>
         <div>
           <dt>Last round</dt>

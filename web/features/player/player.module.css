@@ -116,8 +116,7 @@
 .poolNote[data-out] {
   color: var(--negative);
 }
-.main,
-.form {
+.main {
   display: grid;
   gap: 40px;
   min-width: 0;
@@ -187,8 +186,6 @@
   font-weight: 600;
 }
 .saveBar {
-  position: sticky;
-  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -196,6 +193,11 @@
   padding-block: 16px;
   border-top: 1px solid var(--line);
   background: var(--ground);
+}
+/* Unsaved changes keep the button in reach, wherever on the page they were made. */
+.saveBar[data-dirty] {
+  position: sticky;
+  bottom: 0;
 }
 .result {
   font-weight: 500;

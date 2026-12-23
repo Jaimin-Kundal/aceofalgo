@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 
 const base = process.argv[2] || "http://localhost:3100";
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium"].find(existsSync);
-const ROUTES = ["/", "/arena", "/learn", "/learn/odds-and-monte-carlo", "/history", "/history/r14-t1", "/history/r14-t1/hand/4", "/leaderboard", "/bots/monte", "/settings", "/sign-in"];
+const ROUTES = ["/", "/arena", "/learn", "/learn/odds-and-monte-carlo", "/history", "/history/r14-t1", "/history/r14-t1/hand/4", "/leaderboard", "/bots/monte", "/settings", "/sign-in", "/status", "/privacy"];
 const browser = await chromium.launch({ headless: true, executablePath: exe });
 let bad = 0;
 

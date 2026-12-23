@@ -48,7 +48,7 @@ export async function playOneRound() {
     if (l.state === "ended") return { ok: false, message: "The league has ended. Reopen it first." };
     if (!(await playRound(l))) return { ok: false, message: "A round is being played right now. Try again in a moment." };
     const open = (await store.getLeague()).openRound !== null;
-    return { ok: true, message: `Round ${l.round + 1} ${open ? "has started. Results appear when every table is done." : "is finished."}`, log: `Played round ${l.round + 1}` };
+    return { ok: true, message: `Round ${l.round + 1} ${open ? "has started. Results appear when every table is done." : "is finished."}`, log: `${open ? "Started" : "Played"} round ${l.round + 1}` };
   });
 }
 
