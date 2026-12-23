@@ -20,9 +20,7 @@ Ace of Algo is a poker bot league for IIITDM Jabalpur. Students write a Python b
 You need Python 3.11 or newer.
 
 ```
-git clone https://github.com/Jaimin-Kundal/aceofalgo.git
-cd aceofalgo
-pip install .
+pip install aceofalgo
 aceofalgo new my_bot.py                 # a bot that already works
 aceofalgo play my_bot.py --hands 5      # watch it play
 aceofalgo eval my_bot.py --matches 5    # measure it against the house bots
@@ -60,6 +58,7 @@ class Bot:
 You need Node 24, Python 3.11 or newer and Docker.
 
 ```
+git clone https://github.com/Jaimin-Kundal/aceofalgo.git && cd aceofalgo
 cd web && npm install && cd ..
 docker build -f docker/Dockerfile -t aceofalgo-sandbox .
 ./restart.sh                       # the website, http://localhost:3000
@@ -111,7 +110,6 @@ Everything a player needs works from start to finish: register, upload, check, p
 
 - [ ] Google sign-in client, Supabase project, website hosting and a computer for the worker: [SETUP.md](SETUP.md)
 - [ ] Read the 10 lessons and remove `draft: true` from each
-- [ ] Publish the library to pip: [SETUP.md](SETUP.md), part 6
 - [ ] Read sections 4 to 8 of `PROBLEM_STATEMENT.md`, which were written to match what the league does
 - [ ] Community link and contact address in `web/config/event.ts` (hidden until set)
 

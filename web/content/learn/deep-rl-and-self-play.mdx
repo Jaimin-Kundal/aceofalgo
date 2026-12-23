@@ -63,10 +63,10 @@ Opponents play mostly the average policy, sometimes the best response. Like CFR�
 
 You can train with any tools you like; only the final bot must run on NumPy alone. A sensible plan:
 
-1. Write a simulator loop with the starter kit’s engine, so training uses the exact league rules.
+1. Write a simulator loop with the league library’s engine, so training uses the exact league rules.
 2. Start small: a network with one hidden layer of 64 units, 10 features in, 5 values out.
 3. Train against the house bots first, then add self-play.
-4. Every so often, freeze a copy and test it with the starter kit’s `eval` against all five house bots. Keep the best one, not the latest one.
+4. Every so often, freeze a copy and test it with `aceofalgo eval` against all five house bots. Keep the best one, not the latest one.
 
 A free Colab notebook is plenty for a network this size. Train for hours, not days: a well-chosen feature list beats a bigger network.
 

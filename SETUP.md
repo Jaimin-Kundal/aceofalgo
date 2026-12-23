@@ -66,20 +66,12 @@ If the worker is off, nothing is lost: uploads and rounds wait. `/admin` and `/s
 
 ## 6. Publishing the library
 
-This lets players run `pip install aceofalgo` instead of downloading the starter kit. Publishing is public and a version number can never be used twice. You need this repository on GitHub.
+Players install the library with `pip install aceofalgo`. Version 0.1.0 is on pypi.org/project/aceofalgo. PyPI trusts the workflow `.github/workflows/release.yml`, so there is no password to store. To publish the next version:
 
-Once:
+1. Raise `__version__` in `aceofalgo/__init__.py`, run `python scripts/build_kit.py`, commit, and push to `main`. A version number can never be used twice.
+2. `git tag v0.1.1 && git push origin v0.1.1`, with the same number. GitHub tests, builds and publishes it.
 
-1. Make an account on pypi.org, confirm your mail and turn on two-factor sign-in.
-2. Open pypi.org/manage/account/publishing and, under "Add a new pending publisher" for GitHub, enter: project `aceofalgo`, owner `Jaimin-Kundal`, repository `aceofalgo`, workflow `release.yml`, environment `pypi`.
-3. On GitHub, open the repository's Settings, then Environments, and make one called `pypi`.
-
-For every release:
-
-1. Raise `__version__` in `aceofalgo/__init__.py` (the first one can stay `0.1.0`), run `python scripts/build_kit.py`, commit and push.
-2. `git tag v0.1.0 && git push origin v0.1.0`, with the same number. GitHub tests, builds and publishes it.
-
-After the first release, set `libraryOnPip: true` in `web/config/event.ts`, so the website shows the pip command. If a later release changes the engine, update the website and the match computer too, so players test against the same engine.
+If the engine changed, update the website and the match computer too, so players test against the same engine.
 
 ## Running the league
 

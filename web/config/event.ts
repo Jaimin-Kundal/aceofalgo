@@ -20,8 +20,6 @@ export const event = {
   communityUrl: null as string | null,
   /** Starter kit download or repository. null hides the link. */
   starterKitUrl: "/starter-kit.zip" as string | null,
-  /** Set to true once `pip install aceofalgo` works: see "Publishing the library" in SETUP.md. */
-  libraryOnPip: false as boolean,
   contactEmail: null as string | null,
 
   entry: { rule: "One person, one bot", eligibility: "Any branch, any year" },
