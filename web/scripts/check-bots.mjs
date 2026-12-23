@@ -3,6 +3,7 @@
  *   LEAGUE_DATA_DIR=/tmp/x LOCAL_SIGN_IN_CODE=12345678 ADMIN_EMAILS=boss@example.com PORT=3100 npm start
  *   LEAGUE_DATA_DIR=/tmp/x SITE_URL=http://localhost:3100 python ../worker/worker.py
  *   LEAGUE_DATA_DIR=/tmp/x LOCAL_SIGN_IN_CODE=12345678 ADMIN_EMAILS=boss@example.com node scripts/check-bots.mjs
+ * Build first: a site that was used with other data keeps some of its old pages.
  * It CHANGES the league. SHOTS=folder also saves screenshots there.
  */
 import { chromium } from "playwright";
@@ -43,6 +44,7 @@ async function upload(page, buffer, name = "bot.py") {
 }
 
 const visitor = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" })).newPage();
+visitor.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
 visitor.on("pageerror", (e) => errors.push(e.message));
 visitor.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 if (!(await fetch(base + "/api/league").then((r) => r.json())).lastRoundAt) {
