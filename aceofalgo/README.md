@@ -1,6 +1,6 @@
 # aceofalgo
 
-The league library for Ace of Algo, a poker bot league for IIITDM Jabalpur. Write a Python bot that plays six-player No-Limit Texas Hold'em, test it on your own computer, and upload one file. Chips are points only: no money is involved.
+The league library for Ace of Algo, a poker bot league for IIITDM Jabalpur. Write a Python bot that plays six-player No-Limit Texas Hold'em, test it on your own computer, and upload one file.
 
 ```
 pip install aceofalgo

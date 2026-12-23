@@ -48,9 +48,6 @@ export function Hero() {
             <li>
               <Icon name="stack" size={18} /> {event.entry.rule}
             </li>
-            <li>
-              <Icon name="badge" size={18} /> Free entry
-            </li>
           </ul>
         </div>
 

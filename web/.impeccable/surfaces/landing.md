@@ -10,7 +10,7 @@ OWN-WORLD: Night felt ground #0b1f19, ivory #efe7d4 ink, chip red #c2381f as the
 
 STORY: A visitor sees bots playing, learns a bot sees two cards and has 100 ms, watches one hand street by street, sees what is inside a bot, understands luck is cancelled by seat rotation, learns the path to champion, and registers.
 
-FIRST VIEWPORT: Left 5/12: "Teach a machine to bluff." at clamp(3.5rem, 11vw, 8.5rem), one-line pitch, Register (chip red) and Watch bots play, three facts and the free/points line. Right 7/12: live table, oval, ~640 px wide on desktop; on phones the table sits under the copy at full width.
+FIRST VIEWPORT: Left 5/12: "Teach a machine to bluff." at clamp(3.5rem, 11vw, 8.5rem), one-line pitch, Register (chip red) and Watch bots play, two facts and the free/points line. Right 7/12: live table, oval, ~640 px wide on desktop; on phones the table sits under the copy at full width.
 
 FORM: pinned brief, seed: none (pinned) — "a card room at 2 a.m. where every player is a program… Hero picture: a six-seat table seen from above, with bots really playing a hand."
 

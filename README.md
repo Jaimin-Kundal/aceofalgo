@@ -4,8 +4,6 @@
 
 Ace of Algo is a poker bot league for IIITDM Jabalpur. Students write a Python bot that plays six-player No-Limit Texas Hold’em on its own, upload one file, and climb one leaderboard. It exists to teach reinforcement learning through a game everyone already knows.
 
-No money is involved: entry is free and chips are points only.
-
 ![The home page: “Teach a machine to bluff”, next to a 3D poker table where house bots play a hand](docs/site.jpg)
 
 ## What is in it
