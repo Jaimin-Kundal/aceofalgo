@@ -1,16 +1,22 @@
 [project]
 name = "aceofalgo"
-version = "0.1.0"
+dynamic = ["version"]
 description = "The league library for Ace of Algo: write, test and check a six-player poker bot."
-readme = "README.md"
+readme = "aceofalgo/README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
+[project.urls]
+Repository = "https://github.com/Jaimin-Kundal/aceofalgo"
+
 [project.scripts]
 aceofalgo = "aceofalgo.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "aceofalgo.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["aceofalgo*"]

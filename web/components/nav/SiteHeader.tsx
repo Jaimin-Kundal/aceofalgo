@@ -31,7 +31,7 @@ export function SiteHeader() {
 
   useEffect(() => setOpen(false), [pathname]);
   // Signing in or out moves between pages without a reload: ask again after it.
-  const account = ["/me", "/admin", "/sign-in"].includes(pathname) ? pathname : null;
+  const account = ["/start", "/me", "/admin", "/sign-in"].includes(pathname) ? pathname : null;
   useEffect(() => {
     if (account) refreshMe();
   }, [account]);

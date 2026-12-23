@@ -28,7 +28,10 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 
 ## Capabilities and Constraints
 
-- Pages: Landing, Arena, Learn, History, Leaderboard, Settings, bot profiles, hand replays, sign-in, Your bot (`/me`) and Admin (`/admin`).
+- Pages: Landing, Arena, Learn, History, Leaderboard, Settings, bot profiles, hand replays, sign-in, Your bot (`/me`), Inbox (`/me/inbox`) and Admin (`/admin`).
+- Get started (`/start`): six steps, ticked off from what the player has really done. New players land there after their first sign-in.
+- Rules (`/rules`): `PROBLEM_STATEMENT.md` as it stands. Every build copies it to `content/rules.md`; edit only the original.
+- Results (`/results`): champion, podium, side honours and the final ranking once an organiser ends the league. It is the final leaderboard, not a separate final.
 - Registration: Google sign-in, institute mail only (`mailDomain` in `config/event.ts`). Each player builds an avatar from parts and names one bot. Mail addresses are shown only to organisers.
 - Admin: start and stop matches, play one round, set the pace, take a player out of the pool, end or reopen the league, clear results.
 - Browser TypeScript engine in `lib/poker/` with the league’s rules; house bots Random, Calling Station, Rock, Maniac, Shark (levels 0–4).

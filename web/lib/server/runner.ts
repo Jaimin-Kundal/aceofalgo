@@ -147,7 +147,7 @@ async function saveTables(league: League, jobs: Job[]): Promise<number> {
         notices.push({ id: `first-s${plan.season}-${seat.botId}`, playerId: seat.botId, at: playedAt, tone: "good", text: `Your bot played its first match and finished ${ordinal(place)}.`, read: false });
       }
       if (rep.outAt !== null) {
-        notices.push({ id: `out-${seat.botId}-v${seat.version}`, playerId: seat.botId, at: playedAt, tone: "bad", text: `Version ${seat.version} had too many strikes in round ${round} and folded from hand ${rep.outAt} on. The report below says why.`, read: false });
+        notices.push({ id: `out-${seat.botId}-v${seat.version}`, playerId: seat.botId, at: playedAt, tone: "bad", text: `Version ${seat.version} had too many strikes in round ${round} and folded from hand ${rep.outAt} on. Your match report says why.`, read: false });
       }
     });
   }
@@ -167,6 +167,18 @@ export async function cancelRound(): Promise<boolean> {
   if (!(await store.updateLeague({ openRound: null }, { round: l.round, idleAt: iso() }))) return false;
   await dropTables();
   return true;
+}
+
+/** Tells every ranked player where their bot finished. `ranked` is the leaderboard, best first. */
+export async function tellResults(ranked: { botId: string }[]): Promise<void> {
+  const l = await store.getLeague();
+  const players = ranked.filter((r) => !houseBot(r.botId));
+  await store.addNotices(
+    players.map((r, i): Notice => {
+      const text = i ? `The league has ended. Your bot finished ${ordinal(i + 1)} of ${players.length}.` : "The league has ended and your bot is the champion!";
+      return { id: `end-s${l.season}-r${l.round}-${r.botId}`, playerId: r.botId, at: iso(), tone: "good", text, read: false };
+    }),
+  );
 }
 
 const dropTables = async () => store.removeJobs((await store.listJobs()).filter((j) => j.kind === "match").map((j) => j.id));

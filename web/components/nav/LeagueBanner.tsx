@@ -27,7 +27,7 @@ export async function LeagueBanner() {
   return (
     <p className={`night ${s.banner}`}>
       <span>
-        The league has ended.{champion ? ` Champion: ${bots[champion.botId].name}.` : ""} <Link href="/leaderboard">See the leaderboard</Link>
+        The league has ended.{champion ? ` Champion: ${bots[champion.botId].name}.` : ""} <Link href="/results">See the results</Link>
       </span>
     </p>
   );

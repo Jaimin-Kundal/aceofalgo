@@ -12,6 +12,7 @@ import { RegisterButton } from "@/components/nav/RegisterButton";
 import { event } from "@/config/event";
 import { formatDateTime, ordinal } from "@/lib/format";
 import { cautiousRating } from "@/lib/elo";
+import { Podium } from "./Podium";
 import s from "./leaderboard.module.css";
 
 type SortKey = "cautious" | "rating" | "matches" | "bbPer100" | "name";
@@ -58,7 +59,7 @@ export function Leaderboard({ ratings, bots, meta, players }: { players: Bot[]; 
   }, [ratings, bots, q, sort]);
 
   const waiting = players.filter((p) => !p.version).length;
-  const podium = ratings.filter((r) => !bots[r.botId]?.isHouse).slice(0, 3);
+  const podium = ratings.filter((r) => !bots[r.botId]?.isHouse);
 
   const series = useMemo(
     () => ratings.map((r) => ({ id: r.botId, label: bots[r.botId].name, points: r.history, muted: bots[r.botId].isHouse })),
@@ -105,24 +106,7 @@ export function Leaderboard({ ratings, bots, meta, players }: { players: Bot[]; 
 
       {ratings.length ? (
         <>
-          <ol className={s.podium} aria-label="Top three">
-            {podium.map((r, i) => {
-              const b = bots[r.botId];
-              return (
-                <li key={r.botId} className={s.step} data-place={i + 1}>
-                  <span className={s.podiumBot}>
-                    <Avatar config={b.avatar} seed={b.id} size={72} />
-                    <Link href={`/bots/${b.id}`} className="tap-link">{b.name}</Link>
-                    <span>{b.owner}</span>
-                  </span>
-                  <span className={s.block}>
-                    <span className={s.blockPlace}>{i + 1}</span>
-                    <span className="num">{Math.round(r.cautious)}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          <Podium top={podium} bots={bots} />
 
           <div className={s.tableBar}>
             <label className={s.search}>

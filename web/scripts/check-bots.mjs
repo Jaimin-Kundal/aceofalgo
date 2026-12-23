@@ -33,7 +33,13 @@ async function person(email, viewport = { width: 1280, height: 900 }) {
   await page.getByLabel("Institute mail").fill(email);
   await page.getByLabel("Test code").fill(code);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(/\/(me|admin)$/);
+  await page.waitForURL(/\/(start|me|admin)$/);
+  if (page.url().endsWith("/start")) {
+    check(await page.getByText("1 of 6 steps done").isVisible(), "A new player starts with the guide");
+    check(await page.locator('header a[href="/me"]').first().waitFor({ timeout: 8000 }).then(() => true, () => false), "The header knows they are signed in");
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/start-${viewport.width}.png`, fullPage: true });
+    await page.goto(base + "/me", { waitUntil: "load" });
+  }
   return page;
 }
 const seen = (page, text, timeout = 60000) => page.getByText(text).first().waitFor({ timeout }).then(() => true, () => false);
@@ -108,6 +114,12 @@ await good.goto(base + "/me", { waitUntil: "load" });
 check((await seen(good, /Your last matches/)) && (await seen(good, /strikes? in \d+ decisions/)), "The player sees a report of the match");
 check(await seen(good, /first match and finished/), "The player gets a message about the first match");
 await shot(good, "me-after");
+await good.goto(base + "/me/inbox", { waitUntil: "load" });
+check((await seen(good, /passed its check/)) && (await good.getByRole("link", { name: "See your matches" }).count()) === 1, "The inbox keeps every message, with a link to what it is about");
+await shot(good, "inbox");
+await good.goto(base + "/start", { waitUntil: "load" });
+check(await seen(good, /5 of 6 steps done. Next: name your bot/), "The guide knows which steps are done");
+await shot(good, "start-played");
 let owners = [];
 for (let i = 0; i < 8 && !owners.includes(`a-${stamp}`); i++) {
   await good.goto(base + "/leaderboard", { waitUntil: "load" });

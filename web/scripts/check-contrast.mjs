@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 const base = process.argv[2] || "http://localhost:3100";
 const MATCH = await liveMatch(base);
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium"].find(existsSync);
-const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/your-first-bot", "/learn/odds-and-monte-carlo", "/learn/reading-opponents", "/learn/kuhn-poker-and-cfr", "/learn/rl-from-zero", "/learn/deep-rl-and-self-play", "/learn/test-like-the-arena", "/learn/rules-and-submission", "/history", ...(MATCH ? [MATCH] : []), ...(MATCH ? [`${MATCH}/hand/4`] : []), "/leaderboard", "/bots/house-rock", "/settings", "/sign-in", "/status", "/privacy"];
+const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/your-first-bot", "/learn/odds-and-monte-carlo", "/learn/reading-opponents", "/learn/kuhn-poker-and-cfr", "/learn/rl-from-zero", "/learn/deep-rl-and-self-play", "/learn/test-like-the-arena", "/learn/rules-and-submission", "/history", ...(MATCH ? [MATCH] : []), ...(MATCH ? [`${MATCH}/hand/4`] : []), "/leaderboard", "/bots/house-rock", "/settings", "/sign-in", "/status", "/start", "/rules", "/results", "/privacy"];
 const browser = await chromium.launch({ headless: true, executablePath: exe });
 let bad = 0;
 

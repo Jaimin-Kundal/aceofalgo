@@ -260,6 +260,18 @@ describe("rounds with players", () => {
   });
 });
 
+describe("the end of the league", () => {
+  it("tells every ranked player their place, once", async () => {
+    await player("p-a");
+    await player("p-b");
+    const ranked = [{ botId: "house-shark" }, { botId: "p-b" }, { botId: "p-a" }];
+    await runner.tellResults(ranked);
+    await runner.tellResults(ranked);
+    expect((await store.listNotices("p-b", 5)).map((n) => n.text)).toEqual(["The league has ended and your bot is the champion!"]);
+    expect((await store.listNotices("p-a", 5)).map((n) => n.text)).toEqual(["The league has ended. Your bot finished 2nd of 2."]);
+  });
+});
+
 describe("seating", () => {
   const rng = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   it("shares players out evenly and fills with different house bots", () => {

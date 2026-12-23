@@ -7,9 +7,9 @@ import type { BotVersion, Notice, PlayerReport } from "@/lib/server/types";
 import { event } from "@/config/event";
 import { Icon } from "@/components/icons/Icon";
 import { Button, btnClass, LinkButton, Tag } from "@/components/ui";
-import { refreshMe } from "@/components/nav/useMe";
 import { formatDateTime, ordinal, signed } from "@/lib/format";
-import { playVersion, readMessages, uploadVersion, type SaveResult } from "@/app/me/actions";
+import { playVersion, uploadVersion, type SaveResult } from "@/app/me/actions";
+import { Messages } from "./Messages";
 import s from "./bot.module.css";
 
 type Props = {
@@ -18,7 +18,10 @@ type Props = {
   /** Why uploads are off for this player, or null. */
   closed: string | null;
   nextUploadAt: string | null;
+  /** The newest few; the inbox has the rest. */
   notices: Notice[];
+  /** New messages, also those not listed here. */
+  unread: number;
   reports: PlayerReport[];
 };
 
@@ -33,7 +36,7 @@ function outcome(v: BotVersion): string {
 }
 
 /** Uploading bot.py, its versions, messages from the league and how the last matches went. */
-export function BotPanel({ versions, active, closed, nextUploadAt, notices, reports }: Props) {
+export function BotPanel({ versions, active, closed, nextUploadAt, notices, unread, reports }: Props) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -46,7 +49,6 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
   // "Its check starts in a moment" is old news once the check is over.
   const checked = newest?.checkedAt;
   useEffect(() => setResult(null), [checked]);
-  const unread = notices.some((n) => !n.read);
   const minutes = now !== null && nextUploadAt ? Math.ceil((Date.parse(nextUploadAt) - now) / 60_000) : 0;
 
   useEffect(() => {
@@ -60,9 +62,6 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
     const t = window.setInterval(() => !document.hidden && router.refresh(), 4000);
     return () => window.clearInterval(t);
   }, [pending, router]);
-  useEffect(() => {
-    if (unread) readMessages().then(refreshMe, () => {});
-  }, [unread]);
 
   const run = (action: () => Promise<SaveResult>, after?: () => void) =>
     start(async () => {
@@ -96,15 +95,10 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
           <h2 id="messages-title" className={s.h2}>
             Messages
           </h2>
-          <ul className={s.notices}>
-            {notices.map((n) => (
-              <li key={n.id} data-tone={n.tone}>
-                <Icon name={n.tone === "good" ? "check" : n.tone === "bad" ? "close" : "info"} size={18} />
-                <span>{n.text}</span>
-                <span className={s.muted}>{formatDateTime(n.at)}</span>
-              </li>
-            ))}
-          </ul>
+          <Messages notices={notices} markRead={unread > 0 && unread === notices.filter((n) => !n.read).length} />
+          <p className={s.help}>
+            <Link href="/me/inbox">All messages{unread ? ` (${unread} new)` : ""}</Link>
+          </p>
         </section>
       ) : null}
 
@@ -151,7 +145,7 @@ export function BotPanel({ versions, active, closed, nextUploadAt, notices, repo
                 </a>
               ) : null}
               <Link href="/learn/your-first-bot">Write your first bot</Link>
-              <Link href="/learn/rules-and-submission">Rules</Link>
+              <Link href="/rules">Rules</Link>
             </p>
           </>
         )}

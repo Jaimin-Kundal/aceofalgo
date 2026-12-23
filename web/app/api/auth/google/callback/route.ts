@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { googleReady, safeNext, startSession, unseal } from "@/lib/server/auth";
+import { googleReady, landing, safeNext, startSession, unseal } from "@/lib/server/auth";
 import { siteOrigin } from "@/lib/server/origin";
 
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
   const jar = await unseal(req.cookies.get("aoa_oauth")?.value, "oauth");
   if (!googleReady() || !jar || !q.get("code") || q.get("state") !== jar.state) return back("again");
 
+  let isNew = false;
   try {
     const reply = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -32,13 +33,14 @@ export async function GET(req: NextRequest) {
     const { id_token } = (await reply.json()) as { id_token: string };
     const { payload } = await jwtVerify(id_token, googleKeys, { issuer: ["https://accounts.google.com", "accounts.google.com"], audience: process.env.GOOGLE_CLIENT_ID });
     if (payload.nonce !== jar.nonce || payload.email_verified !== true) return back("again");
-    const allowed = await startSession(String(payload.email), String(payload.name ?? ""), origin.startsWith("https:"));
-    if (!allowed) return back("domain");
+    const session = await startSession(String(payload.email), String(payload.name ?? ""), origin.startsWith("https:"));
+    if (!session) return back("domain");
+    isNew = session.isNew;
   } catch (e) {
     console.error("Google sign-in failed:", e instanceof Error ? e.message : e);
     return back("again");
   }
-  const res = NextResponse.redirect(new URL(safeNext(jar.next), origin));
+  const res = NextResponse.redirect(new URL(landing(safeNext(jar.next), isNew), origin));
   res.cookies.delete({ name: "aoa_oauth", path: "/api/auth" });
   return res;
 }

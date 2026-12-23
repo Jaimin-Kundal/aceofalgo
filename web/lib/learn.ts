@@ -75,6 +75,10 @@ export function getLessonSource(slug: string): { meta: LessonMeta; body: string;
     return null;
   }
   const { data, body } = parseFrontMatter(src);
+  return { meta: metaFrom(slug, data), body, headings: headingsOf(body) };
+}
+
+function headingsOf(body: string): Heading[] {
   const headings: Heading[] = [];
   let inCode = false;
   for (const line of body.split("\n")) {
@@ -86,5 +90,11 @@ export function getLessonSource(slug: string): { meta: LessonMeta; body: string;
       headings.push({ id: slugify(text), text, level: h[1].length as 2 | 3 });
     }
   }
-  return { meta: metaFrom(slug, data), body, headings };
+  return headings;
+}
+
+/** The league's rules: a copy of PROBLEM_STATEMENT.md, kept by scripts/sync-rules.mjs. */
+export function getRules(): { meta: LessonMeta; body: string; headings: Heading[] } {
+  const body = readFileSync(path.join(DIR, "..", "rules.md"), "utf8").replace(/^# .*\n/, "");
+  return { meta: { slug: "rules", title: "Rules", part: "Reference", order: 0, minutes: Math.round(body.split(/\s+/).length / 200), summary: "Everything the league enforces, from the first upload to the champion.", draft: false }, body, headings: headingsOf(body) };
 }

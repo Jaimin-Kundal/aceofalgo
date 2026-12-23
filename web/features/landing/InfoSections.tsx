@@ -38,7 +38,7 @@ export function RulesAtAGlance() {
           </tbody>
         </table>
         <p className={s.rulesMore}>
-          <Link href="/learn/rules-and-submission">Full rules and the submission checklist</Link>
+          <Link href="/rules">Full rules</Link>
         </p>
       </div>
     </Reveal>

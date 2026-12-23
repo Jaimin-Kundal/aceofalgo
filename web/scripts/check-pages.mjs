@@ -15,7 +15,7 @@ const MATCH = await liveMatch(base);
 const routesArg = process.argv.indexOf("--routes");
 const ROUTES = routesArg > 0 ? process.argv[routesArg + 1].split(",") : [
   "/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/your-first-bot", "/learn/odds-and-monte-carlo", "/learn/reading-opponents", "/learn/kuhn-poker-and-cfr", "/learn/rl-from-zero", "/learn/deep-rl-and-self-play", "/learn/test-like-the-arena", "/learn/glossary", "/history", ...(MATCH ? [MATCH] : []),
-  ...(MATCH ? [`${MATCH}/hand/5`] : []), "/leaderboard", "/status", "/privacy", "/learn/rules-and-submission", "/bots/house-rock", "/bots/house-shark", "/settings", "/sign-in",
+  ...(MATCH ? [`${MATCH}/hand/5`] : []), "/leaderboard", "/status", "/start", "/rules", "/results", "/privacy", "/learn/rules-and-submission", "/bots/house-rock", "/bots/house-shark", "/settings", "/sign-in",
 ];
 const WIDTHS = [360, 768, 1440];
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);

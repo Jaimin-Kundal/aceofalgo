@@ -28,6 +28,12 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
+              <Link href="/start">Get started</Link>
+            </li>
+            <li>
+              <Link href="/rules">Rules</Link>
+            </li>
+            <li>
               <Link href="/learn/glossary">Glossary</Link>
             </li>
             <li>

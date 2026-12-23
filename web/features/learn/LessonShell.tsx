@@ -14,11 +14,13 @@ type Props = {
   prev: LessonMeta | null;
   next: LessonMeta | null;
   children: React.ReactNode;
+  /** A reference page: not part of the course, so never ticked off. */
   glossary?: boolean;
+  back?: { href: string; label: string };
 };
 
 /** Lesson layout: sticky contents with the current heading, a reading-progress bar, prev and next. */
-export function LessonShell({ meta, headings, prev, next, children, glossary }: Props) {
+export function LessonShell({ meta, headings, prev, next, children, glossary, back = { href: "/learn", label: "All lessons" } }: Props) {
   const [active, setActive] = useState(headings[0]?.id ?? "");
   const bar = useRef<HTMLSpanElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -69,8 +71,8 @@ export function LessonShell({ meta, headings, prev, next, children, glossary }: 
       </span>
       <div className={`wrap ${s.lessonGrid}`}>
         <aside className={s.toc} aria-label="On this page">
-          <Link href="/learn" className={s.back}>
-            <Icon name="prev" size={16} /> All lessons
+          <Link href={back.href} className={s.back}>
+            <Icon name="prev" size={16} /> {back.label}
           </Link>
           {toc.length ? (
             <nav aria-label="Contents">

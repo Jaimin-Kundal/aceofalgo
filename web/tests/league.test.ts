@@ -92,6 +92,12 @@ describe("players", () => {
     for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", null]) expect(auth.safeNext(bad)).toBe("/me");
   });
 
+  it("shows new players the guide, unless they were going somewhere else", () => {
+    expect(auth.landing("/me", true)).toBe("/start");
+    expect(auth.landing("/me", false)).toBe("/me");
+    expect(auth.landing("/learn", true)).toBe("/learn");
+  });
+
   it("keeps one bot per address", async () => {
     const p = (id: string): Player => ({ id, email: "x@iiitdmj.ac.in", name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past(), activeVersion: null });
     await store.addPlayer(p("p-1"));

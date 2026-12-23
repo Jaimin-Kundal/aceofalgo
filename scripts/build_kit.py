@@ -25,7 +25,7 @@ def files():
     """What goes into the kit: name inside the zip, then the file's bytes."""
     out = {"README.md": ROOT / "starter-kit/README.md", "pyproject.toml": ROOT / "pyproject.toml",
            "my_bot.py": ROOT / "examples/my_bot.py", "nn_bot.py": ROOT / "examples/nn_bot.py"}
-    for p in sorted((ROOT / "aceofalgo").rglob("*.py")):
+    for p in [ROOT / "aceofalgo/README.md", *sorted((ROOT / "aceofalgo").rglob("*.py"))]:
         out[p.relative_to(ROOT).as_posix()] = p
     return {f"{TOP}/{name}": p.read_bytes() for name, p in out.items()}
 

@@ -64,10 +64,27 @@ A table of six players' bots takes about 10 seconds, so one worker plays roughly
 
 If the worker is off, nothing is lost: uploads and rounds wait. `/admin` and `/status` show whether it is online. If the website and the worker have different versions of the library, the worker waits and `/admin` says so.
 
+## 6. Publishing the library
+
+This lets players run `pip install aceofalgo` instead of downloading the starter kit. Publishing is public and a version number can never be used twice. You need this repository on GitHub.
+
+Once:
+
+1. Make an account on pypi.org, confirm your mail and turn on two-factor sign-in.
+2. Open pypi.org/manage/account/publishing and, under "Add a new pending publisher" for GitHub, enter: project `aceofalgo`, owner `Jaimin-Kundal`, repository `aceofalgo`, workflow `release.yml`, environment `pypi`.
+3. On GitHub, open the repository's Settings, then Environments, and make one called `pypi`.
+
+For every release:
+
+1. Raise `__version__` in `aceofalgo/__init__.py` (the first one can stay `0.1.0`), run `python scripts/build_kit.py`, commit and push.
+2. `git tag v0.1.0 && git push origin v0.1.0`, with the same number. GitHub tests, builds and publishes it.
+
+After the first release, set `libraryOnPip: true` in `web/config/event.ts`, so the website shows the pip command. If a later release changes the engine, update the website and the match computer too, so players test against the same engine.
+
 ## Running the league
 
 1. Open `/admin` and press "Start matches". A new round starts every 15 minutes, or at the pace you pick.
 2. If a round is stuck, `/admin` says why and lets you cancel it. A cancelled round does not count.
-3. To finish fairly, close uploads, let the bots play on for a day or so, then press "End the league".
+3. To finish fairly, close uploads, let the bots play on for a day or so, then press "End the league". The champion and the final ranking appear on `/results`, and every ranked player gets a message.
 
 Until the first player’s bot passes its check there is nothing to play, so a started league waits and begins its first round at that moment. The worker’s questions keep rounds on time, also on hosting that sleeps between visits, such as Vercel.

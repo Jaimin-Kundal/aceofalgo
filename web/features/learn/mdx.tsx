@@ -9,6 +9,7 @@ import { SubmissionChecklist } from "./demos/SubmissionChecklist";
 import { RulesFromConfig } from "./RulesFromConfig";
 import * as pokerFigures from "./figures/poker";
 import * as trainingFigures from "./figures/training";
+import { GetLibrary } from "@/features/start/GetLibrary";
 import { event } from "@/config/event";
 import s from "./learn.module.css";
 
@@ -114,6 +115,7 @@ export const mdxComponents = {
   CfrDemo,
   SubmissionChecklist,
   RulesFromConfig,
+  GetLibrary,
   ...pokerFigures,
   ...trainingFigures,
 };

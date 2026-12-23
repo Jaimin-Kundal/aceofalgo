@@ -1,8 +1,9 @@
 "use server";
 
+import { getRatings } from "@/lib/data";
 import { currentAdmin } from "@/lib/server/auth";
 import { refreshSite } from "@/lib/server/refresh";
-import { canPlay, cancelRound, playRound, tick, wakeLeague } from "@/lib/server/runner";
+import { canPlay, cancelRound, playRound, tellResults, tick, wakeLeague } from "@/lib/server/runner";
 import { retryFailed } from "@/lib/server/jobs";
 import { store } from "@/lib/server/store";
 import { ROUND_MINUTES } from "@/features/admin/options";
@@ -67,6 +68,7 @@ export async function endLeague() {
     // A round finishing later would change a leaderboard that is already final.
     if ((await store.getLeague()).openRound !== null) return { ok: false, message: "A round is being played. Wait until it finishes, or cancel it first." };
     await store.updateLeague({ state: "ended", nextRoundAt: null });
+    await tellResults(await getRatings());
     return { ok: true, message: "The league has ended. The leaderboard is final.", log: "Ended the league" };
   });
 }
@@ -116,6 +118,8 @@ export async function setInPool(playerId: string, inPool: boolean) {
     const p = (await store.listPlayers()).find((x) => x.id === playerId);
     if (!p) return { ok: false, message: "That player no longer exists." };
     await store.updatePlayer(p.id, { inPool: Boolean(inPool) });
+    const at = new Date().toISOString();
+    await store.addNotices([{ id: `pool-${p.id}-${at}`, playerId: p.id, at, tone: inPool ? "good" : "bad", text: inPool ? "An organiser put your bot back in the pool." : "An organiser took your bot out of the pool, so it no longer plays. Ask them why.", read: false }]);
     await wakeLeague();
     return { ok: true, message: `${p.botName} is ${inPool ? "back in" : "out of"} the pool.`, log: `${inPool ? "Returned" : "Removed"} ${p.botName} ${inPool ? "to" : "from"} the pool` };
   });

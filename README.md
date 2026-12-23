@@ -28,6 +28,7 @@ The website also runs without the worker. Uploads and rounds with players’ bot
 | `web/` | The website: Next.js, TypeScript, Three.js, GSAP |
 | `web/config/event.ts` | Event details and rules shown on the site |
 | `web/content/learn/` | Lessons |
+| `PROBLEM_STATEMENT.md` | The rules, also shown on the site at `/rules` |
 | `web/lib/server/` | Sign-in, storage, uploads, the job queue and rounds |
 | `aceofalgo/` | The league library in Python: engine, house bots, tools and sandbox |
 | `worker/` | The program that runs players’ bots |
@@ -57,5 +58,6 @@ Everything a player needs works from start to finish: register, upload, check, p
 
 - [ ] Google sign-in client, Supabase project, website hosting and a computer for the worker: [SETUP.md](SETUP.md)
 - [ ] Read the 10 lessons and remove `draft: true` from each
+- [ ] Choose a licence, then publish the library to pip: [SETUP.md](SETUP.md), part 6
 - [ ] Read sections 4 to 8 of `PROBLEM_STATEMENT.md`, which were written to match what the league does
 - [ ] Community link and contact address in `web/config/event.ts` (hidden until set)

@@ -317,7 +317,8 @@ check(/institute/.test(await alert(page)), "Other mail addresses are turned away
 await signIn(page, mail, "wrong-code");
 check(/not right/.test(await alert(page)), "A wrong test code is turned away");
 await signIn(page, mail);
-await page.waitForURL("**/me");
+await page.waitForURL("**/start");
+await page.goto(base + "/me", { waitUntil: "load" });
 await page.getByRole("radio", { name: "Hat", exact: true }).click();
 await page.getByRole("radio", { name: "crown" }).click();
 await page.getByLabel("Bot name").fill("Shark");
@@ -371,6 +372,8 @@ await page.getByRole("button", { name: "End the league" }).click();
 await page.getByRole("button", { name: "Yes, end it" }).click();
 check(await status(page, /ended/), "Ending the league works");
 check(await shows(page, "/", async () => await page.locator("text=/Champion: /").count() > 0), "The banner names the champion");
+check(await shows(page, "/results", async () => /is champion$/.test(await page.locator("h1").textContent())), "The results page names the champion", await page.locator("h1").textContent());
+if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/results.png`, fullPage: true });
 await page.goto(base + "/admin", { waitUntil: "load" });
 await page.getByRole("button", { name: "Reopen the league" }).click();
 check(await status(page, /open again/), "Reopening works");
