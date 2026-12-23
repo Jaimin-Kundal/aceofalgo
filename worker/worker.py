@@ -155,7 +155,20 @@ def loop(site, backend, stop, once=False):
             stop.wait(RETRY_S)
 
 
-def find_token():
+def find_token(url, local):
+    """The secret from the settings, or on one computer from the file the website makes when first asked."""
+    token = read_token()
+    if not token and local:
+        try:
+            Site(url, "", "new").ask("claim")
+        except Refused:
+            token = read_token()
+        except (OSError, ValueError) as e:
+            sys.exit(f"The website at {url} does not answer ({e}). Start it first, then run this again.")
+    return token
+
+
+def read_token():
     token = os.environ.get("WORKER_TOKEN")
     file = pathlib.Path(os.environ.get("LEAGUE_DATA_DIR") or ROOT / "web/.data") / "worker-token"
     if not token and file.exists():
@@ -201,9 +214,9 @@ def main():
         sys.exit("Without Docker, bots could read everything on this computer. That is only allowed with a website on this computer.")
     if not url.startswith("https://") and host not in ("localhost", "127.0.0.1"):
         sys.exit("SITE_URL must start with https://, or the secret could be read on the way.")
-    token = find_token()
+    token = find_token(url, host in ("localhost", "127.0.0.1"))
     if not token:
-        sys.exit("Set WORKER_TOKEN to the same secret as on the website. On one computer, open the site once and it is made for you.")
+        sys.exit("Set WORKER_TOKEN to the same secret, 32 or more characters, here and on the website.")
     try:
         check_sandbox(args.backend)
     except (SandboxError, OSError) as e:

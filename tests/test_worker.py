@@ -115,3 +115,18 @@ def test_a_broken_sandbox_is_not_the_bots_fault(site, monkeypatch):
     site.jobs = [{"id": "c2", "kind": "check", "version": "b-v1"}]
     [said] = work(site)
     assert said["do"] == "failed" and "Docker stopped" in said["error"]
+
+
+def test_the_first_start_on_one_computer_finds_the_secret(site, monkeypatch, tmp_path):
+    monkeypatch.delenv("WORKER_TOKEN", raising=False)
+    monkeypatch.setenv("LEAGUE_DATA_DIR", str(tmp_path / "data"))
+    with pytest.raises(SystemExit, match="Start it first"):
+        worker.find_token("http://127.0.0.1:9", True)
+    ask = worker.Site.ask
+
+    def first_question(self, do, **more):       # the real website makes the file when a worker first asks
+        (tmp_path / "data").mkdir()
+        (tmp_path / "data/worker-token").write_text(TOKEN)
+        return ask(self, do, **more)
+    monkeypatch.setattr(worker.Site, "ask", first_question)
+    assert worker.find_token(site.url, True) == TOKEN
