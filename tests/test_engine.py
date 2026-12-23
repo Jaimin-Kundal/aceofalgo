@@ -14,7 +14,7 @@ from aceofalgo.engine import Deal, Hand, make_deals
 from aceofalgo.match import encode
 
 WEB = pathlib.Path(__file__).parent.parent / "web"
-FILES = sorted((WEB / "data/hands").glob("*.json"))
+FILES = sorted((pathlib.Path(__file__).parent / "hands").glob("*.json"))
 KINDS = {"f": 0, "x": 1, "c": 1, "a": 4}
 
 

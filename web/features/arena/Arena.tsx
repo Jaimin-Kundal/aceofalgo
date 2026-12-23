@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Bot, Hand, Match } from "@/lib/types";
 import { PokerTable } from "@/components/table/PokerTable";
-import { Button, SampleTag, Segmented, Switch, uiStyles } from "@/components/ui";
+import { Button, Segmented, Switch, uiStyles } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { useSettings } from "@/components/settings/SettingsProvider";
 import { SPEED_MS, type Speed } from "@/lib/settings";
 import { playExhibitionHand, sessionBots } from "@/lib/poker/exhibition";
+import { HOUSE_BOTS, HOUSE_LINEUP, houseBot, numbered } from "@/lib/poker/roster";
 import { buildFrames, handLog } from "@/lib/poker/replay";
 import { decodeHand, type CompactHand } from "@/lib/poker/encode";
 import { botAtSeat } from "@/lib/poker/match";
@@ -27,8 +28,6 @@ const SPEEDS: { value: Speed; label: string }[] = [
   { value: "fast", label: "Fast" },
   { value: "instant", label: "Instant" },
 ];
-
-const DEFAULT_LINEUP = ["house-shark", "bluff-stack", "monte", "house-rock", "tight-lines", "house-maniac"];
 
 /** The opening hand of a session. With a fixed seed the server and browser deal the same one. */
 const firstHand = (seed: number, players: ReturnType<typeof sessionBots>) => playExhibitionHand(`ex-${seed}`, players, seed * 7 + 104729, 2, 1);
@@ -53,10 +52,10 @@ function winnerText(hand: Hand, nameOf: (seat: number) => string) {
     .join(" · ");
 }
 
-export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boolean; bots: Bot[]; leagueMatches: Match[] }) {
+const seated = (ids: string[], seed: number) => sessionBots(ids.map((id) => houseBot(id)!), seed);
+
+export function Arena({ bots, leagueMatches }: { bots: Record<string, Bot>; leagueMatches: Match[] }) {
   const { settings, ready } = useSettings();
-  const botMap = useMemo(() => Object.fromEntries(bots.map((b) => [b.id, b])), [bots]);
-  const playable = useMemo(() => bots, [bots]);
 
   const [mode, setMode] = useState<Mode>("exhibition");
   const [speed, setSpeed] = useState<Speed>("normal");
@@ -75,11 +74,11 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
   }, [ready]);
 
   /* ---------- Exhibition ---------- */
-  const [lineup, setLineup] = useState<string[]>(DEFAULT_LINEUP);
+  const [lineup, setLineup] = useState<string[]>(HOUSE_LINEUP);
   const [sessionSeed, setSessionSeed] = useState(() => 1);
   const [sessionStart, setSessionStart] = useState<string>("");
   // Dealt during the server render, so the table is on the page before any script runs.
-  const [hands, setHands] = useState<Hand[]>(() => [firstHand(1, sessionBots(DEFAULT_LINEUP.map((id) => botMap[id]), 1))]);
+  const [hands, setHands] = useState<Hand[]>(() => [firstHand(1, seated(HOUSE_LINEUP, 1))]);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -87,7 +86,7 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
     setSessionStart(new Date().toISOString());
   }, []);
 
-  const players = useMemo(() => sessionBots(lineup.map((id) => botMap[id]), sessionSeed), [lineup, sessionSeed, botMap]);
+  const players = useMemo(() => seated(lineup, sessionSeed), [lineup, sessionSeed]);
 
   const dealNext = useCallback(() => {
     setHands((prev) => {
@@ -110,8 +109,9 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
     setSessionStart(new Date().toISOString());
   };
   const randomTable = () => {
-    const pick = shuffle(playable.map((b) => b.id), makeRng(Math.floor(Math.random() * 1e9))).slice(0, 6);
-    setLineup(pick);
+    // Every house bot, and one of them twice.
+    const ids = HOUSE_BOTS.map((b) => b.id);
+    setLineup(shuffle([...ids, ids[Math.floor(Math.random() * ids.length)]], makeRng(Math.floor(Math.random() * 1e9))));
     setSessionSeed(Math.floor(Math.random() * 1e9));
     setSessionStart(new Date().toISOString());
   };
@@ -147,7 +147,8 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
     if (!league || !hand) return lineup;
     return Array.from({ length: 6 }, (_, seat) => league.match.seats[botAtSeat(seat, hand.session)].botId);
   }, [mode, lineup, league, hand]);
-  const nameOf = useCallback((seat: number) => botMap[seatIds[seat]]?.name ?? `Seat ${seat + 1}`, [botMap, seatIds]);
+  const seatBots = useMemo(() => numbered(seatIds.map((id) => bots[id])), [seatIds, bots]);
+  const nameOf = useCallback((seat: number) => seatBots[seat]?.name ?? `Seat ${seat + 1}`, [seatBots]);
 
   const nextHand = useCallback(() => {
     if (mode === "exhibition") dealNext();
@@ -156,19 +157,22 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
 
   const continueTimer = useRef<number | null>(null);
   const onEnd = useCallback(() => {
-    if (!autoContinue) {
+    const lastReplay = mode === "league" && league !== null && leagueIdx >= league.hands.length - 1;
+    if (!autoContinue || lastReplay) {
       setWantPlay(false);
       return;
     }
     const wait = speed === "instant" ? 220 : speed === "fast" ? 900 : 1800;
     continueTimer.current = window.setTimeout(() => nextHand(), wait);
-  }, [autoContinue, speed, nextHand]);
+  }, [autoContinue, speed, nextHand, mode, league, leagueIdx]);
   useEffect(() => () => {
     if (continueTimer.current) window.clearTimeout(continueTimer.current);
   }, []);
 
   const pb = usePlayback(hand, { stepMs: SPEED_MS[speed], autoplay: wantPlay, onEnd: wantPlay ? onEnd : undefined });
   const frame = pb.frame;
+  // Between two hands nothing moves, but the table is still playing.
+  const running = pb.playing || wantPlay;
 
   const play = () => {
     setWantPlay(true);
@@ -249,14 +253,16 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
   const status = !frame || !hand
     ? loadState === "loading"
       ? "Loading hands…"
-      : "Dealing…"
+      : mode === "league" && !leagueMatches.length
+        ? "No league matches yet"
+        : "Dealing…"
     : frame.done
       ? winnerText(hand, nameOf)
       : `${nameOf(frame.toAct)} to act · ${frame.street} · pot ${frame.potTotal}`;
 
   /* ---------- Keyboard ---------- */
-  const keyRef = useRef({ play, pause, step, finishAndDeal, playing: pb.playing });
-  keyRef.current = { play, pause, step, finishAndDeal, playing: pb.playing };
+  const keyRef = useRef({ play, pause, step, finishAndDeal, playing: running });
+  keyRef.current = { play, pause, step, finishAndDeal, playing: running };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -278,7 +284,7 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
 
   const handsPlayed = mode === "exhibition" ? finished.length : league ? (frame?.done ? leagueIdx + 1 : leagueIdx) : 0;
   const maxAbs = Math.max(1, ...sessionNet.map(Math.abs));
-  const statNames = mode === "exhibition" ? lineup : league?.match.seats.map((x) => x.botId) ?? lineup;
+  const statBots = mode === "exhibition" ? seatBots : (league?.match.seats ?? []).map((x) => bots[x.botId]);
   const leagueMatch = league?.match;
 
   return (
@@ -297,7 +303,6 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
             { value: "league", label: "League replays" },
           ]}
         />
-        <SampleTag>{mode === "exhibition" ? "Demo bots alongside the house bots" : sampleLeague ? "Sample league matches" : "League matches played live"}</SampleTag>
       </header>
 
       <div className={s.stage}>
@@ -311,13 +316,13 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
               handKey={`${mode}-${hand.matchId}-${hand.index}`}
               frame={frame}
               holeCards={hand.holeCards}
-              seats={seatIds.map((id) => seatInfo(botMap[id]))}
+              seats={seatBots.map(seatInfo)}
               reveal={showAll}
               odds={odds}
               label="Arena table"
             />
           ) : (
-            <div className={s.tablePlaceholder}>{loadState === "error" ? "Could not load this match. Try another one." : "Shuffling…"}</div>
+            <div className={s.tablePlaceholder}>{loadState === "error" ? "Could not load this match. Try another one." : mode === "league" && !leagueMatches.length ? "The first league round has not been played yet. Its hands will be here to replay." : "Shuffling…"}</div>
           )}
           <div className={s.live} aria-live="polite" aria-atomic="true">
             {latest}
@@ -326,19 +331,19 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
 
         <aside className={s.panel} aria-label="Controls">
           <div className={s.transport}>
-            {pb.playing ? (
+            {running ? (
               <Button variant="primary" icon="pause" onClick={pause}>
                 Pause
               </Button>
             ) : (
-              <Button variant="primary" icon="play" onClick={play}>
+              <Button variant="primary" icon="play" onClick={play} disabled={!hand}>
                 Play
               </Button>
             )}
-            <Button icon="step" onClick={step}>
+            <Button icon="step" onClick={step} disabled={!hand}>
               Step
             </Button>
-            <Button icon="next-hand" onClick={finishAndDeal}>
+            <Button icon="next-hand" onClick={finishAndDeal} disabled={!hand}>
               Next hand
             </Button>
           </div>
@@ -365,24 +370,11 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
                   <label key={seat} className={s.seatPick}>
                     <span>Seat {seat + 1}</span>
                     <select className={uiStyles.select} value={id} onChange={(e) => changeSeat(seat, e.target.value)}>
-                      <optgroup label="House bots">
-                        {playable
-                          .filter((b) => b.isHouse)
-                          .map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {b.name} (level {b.houseLevel})
-                            </option>
-                          ))}
-                      </optgroup>
-                      <optgroup label="Sample bots">
-                        {playable
-                          .filter((b) => !b.isHouse)
-                          .map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {b.name}
-                            </option>
-                          ))}
-                      </optgroup>
+                      {HOUSE_BOTS.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name} (level {b.houseLevel})
+                        </option>
+                      ))}
                     </select>
                   </label>
                 ))}
@@ -394,7 +386,7 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
                 {saveToHistory ? savedNote || "Finished hands are saved to History in this browser." : "This session is not being saved."}
               </p>
             </fieldset>
-          ) : (
+          ) : !leagueMatches.length ? null : (
             <div className={s.field}>
               <label className={s.fieldLabel} htmlFor="match-pick">
                 Match
@@ -461,11 +453,11 @@ export function Arena({ bots, leagueMatches, sampleLeague }: { sampleLeague: boo
             </span>
           </h2>
           <ul className={s.bars}>
-            {statNames.map((id, i) => {
+            {statBots.map((b, i) => {
               const v = sessionNet[i];
               return (
-                <li key={`${id}-${i}`}>
-                  <span className={s.barName}>{botMap[id]?.name}</span>
+                <li key={i}>
+                  <span className={s.barName}>{b?.name}</span>
                   <span className={s.barTrack} aria-hidden="true">
                     <span className={s.barFill} data-neg={v < 0 || undefined} style={{ transform: `scaleX(${Math.abs(v) / maxAbs})` }} />
                   </span>

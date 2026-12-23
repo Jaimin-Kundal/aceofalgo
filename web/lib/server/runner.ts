@@ -1,56 +1,65 @@
 import type { Match } from "@/lib/types";
-import { encodeHand, type CompactHand } from "@/lib/poker/encode";
-import { playMatch } from "@/lib/poker/match";
-import { botById, PLAYABLE_BOTS } from "@/lib/poker/roster";
+import type { CompactHand } from "@/lib/poker/encode";
+import { houseBot } from "@/lib/poker/roster";
 import { ordinal } from "@/lib/format";
 import { event } from "@/config/event";
 import { store } from "./store";
 import { newRating, scoreMatch } from "./ratings";
-import { drawTables, recentGroups, REPEAT_ROUNDS, seatPlayers } from "./seating";
+import { recentGroups, REPEAT_ROUNDS, seatPlayers } from "./seating";
 import { requeueLost } from "./jobs";
 import type { Job, League, LiveRating, Notice, Player, PlayerReport } from "./types";
 
 /** Longest a step may hold the league before another server may take over. */
 const LEASE_MS = 120_000;
-const breathe = () => new Promise((r) => setImmediate(r));
 const iso = (t = Date.now()) => new Date(t).toISOString();
 
 export const matchId = (l: League, table: number) => `s${l.season}-r${l.round}-t${table}`;
-const isReady = (p: Player) => p.inPool && p.activeVersion !== null;
+export const canPlay = (p: Player) => p.inPool && p.activeVersion !== null;
 
 async function logProblem(text: string) {
   await store.addLog({ at: iso(), who: "League", text });
 }
 
+const readyPlayers = async () => (await store.listPlayers()).filter(canPlay);
+
 /**
- * Starts the next round now. Once a player's bot has passed its check, every
- * such bot is seated and the tables go to the match worker; until then the
- * built-in bots play right here. Returns false when a round is already on.
+ * A running league without any player's bot waits: it has no next round. Call this
+ * after a bot became able to play; the first round is then due at once.
+ */
+export async function wakeLeague(): Promise<void> {
+  const l = await store.getLeague();
+  if (l.state !== "running" || l.nextRoundAt !== null || l.openRound !== null) return;
+  if ((await readyPlayers()).length) await store.updateLeague({ nextRoundAt: iso() }, { round: l.round, state: "running" });
+}
+
+/**
+ * Starts the next round now: every player's bot that has passed its check is
+ * seated and the tables go to the match worker. Returns false when a round is
+ * already on, or when there is no such bot yet.
  */
 export async function playRound(league: League): Promise<boolean> {
   if (league.openRound !== null) return false;
   const now = Date.now();
-  const ready = (await store.listPlayers()).filter(isReady);
+  const ready = await readyPlayers();
+  if (!ready.length) {
+    if (league.state === "running" && (await store.updateLeague({ nextRoundAt: null }, { round: league.round, state: "running" }))) await wakeLeague();
+    return false;
+  }
   const round = league.round + 1;
   const claimed = await store.updateLeague(
     {
       round,
       busyUntil: iso(now + LEASE_MS),
       nextRoundAt: league.state === "running" ? iso(now + league.roundMinutes * 60_000) : null,
-      openRound: ready.length ? round : null,
+      openRound: round,
     },
     { round: league.round, state: league.state, idleAt: iso(now) },
   );
   if (!claimed) return false;
 
   try {
-    if (ready.length) {
-      await sendToWorker(claimed, ready);
-      await store.updateLeague({ busyUntil: null }, { round });
-    } else {
-      await playBuiltIn(claimed, now);
-      await store.updateLeague({ busyUntil: null, lastRoundAt: iso() }, { round });
-    }
+    await sendToWorker(claimed, ready);
+    await store.updateLeague({ busyUntil: null }, { round });
   } catch (e) {
     await store.updateLeague({ busyUntil: null, openRound: null }, { round });
     await dropTables();
@@ -60,31 +69,14 @@ export async function playRound(league: League): Promise<boolean> {
   return true;
 }
 
-async function playBuiltIn(league: League, now: number) {
-  const ratings = new Map((await store.listRatings()).map((r) => [r.botId, r]));
-  const matches: Match[] = [];
-  const hands: Record<string, CompactHand[]> = {};
-  const seated = new Set<string>();
-  for (const [t, seats] of drawTables(PLAYABLE_BOTS, (id) => ratings.get(id)?.matches ?? 0).entries()) {
-    const id = matchId(league, t + 1);
-    const run = playMatch(id, seats, Math.floor(Math.random() * 2 ** 31), event.rules.dealsPerMatch, event.rules.sessionsPerMatch);
-    hands[id] = run.hands.map(encodeHand);
-    const botIds = seats.map((b) => b.id);
-    botIds.forEach((b) => seated.add(b));
-    matches.push(scoreMatch({ id, round: league.round, table: t + 1, playedAt: iso(now + t), botIds, bbBySession: run.bbBySession, handCount: run.hands.length, totalPot: run.totalPot }, ratings));
-    await breathe();
-  }
-  await store.saveRound({ season: league.season, matches, hands, ratings: [...seated].map((id) => ratings.get(id)!) });
-}
-
 async function sendToWorker(league: League, ready: Player[]) {
   const [ratings, recent] = await Promise.all([store.listRatings(), store.listMatches(Math.ceil(ready.length / event.rules.seats) * REPEAT_ROUNDS)]);
   const byId = new Map(ready.map((p) => [p.id, p]));
   const at = new Map(ratings.map((r) => [r.botId, r.rating]));
-  const tables = seatPlayers([...byId.keys()], (id) => at.get(id) ?? newRating(id).rating, recentGroups(recent, league.round, (id) => !botById(id)));
+  const tables = seatPlayers([...byId.keys()], (id) => at.get(id) ?? newRating(id).rating, recentGroups(recent, league.round, (id) => !houseBot(id)));
   await store.addJobs(
     tables.map((ids, t): Job => {
-      const seats = ids.map((botId) => (byId.has(botId) ? { botId, version: byId.get(botId)!.activeVersion! } : { botId, house: botById(botId)!.base }));
+      const seats = ids.map((botId) => (byId.has(botId) ? { botId, version: byId.get(botId)!.activeVersion! } : { botId, house: houseBot(botId)!.base }));
       const id = matchId(league, t + 1);
       return { id: `m-${id}`, kind: "match", versionId: null, plan: { matchId: id, season: league.season, round: league.round, table: t + 1, seats }, status: "waiting", attempts: 0, worker: null, leaseUntil: null, error: null, createdAt: iso() };
     }),

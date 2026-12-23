@@ -1,10 +1,9 @@
 import Link from "next/link";
-import type { BenchmarkRow, Bot, Match, Rating } from "@/lib/types";
+import type { Bot, Match, Rating } from "@/lib/types";
 import { Icon } from "@/components/icons/Icon";
-import { SampleTag, Tag } from "@/components/ui";
+import { Tag } from "@/components/ui";
 import { Avatar } from "@/components/avatar/Avatar";
 import { RatingChart } from "@/components/charts/RatingChart";
-import { HOUSE_LEVELS } from "@/lib/poker/bots";
 import { formatDateTime, ordinal, signed } from "@/lib/format";
 import s from "./bot.module.css";
 
@@ -26,7 +25,7 @@ function headToHead(botId: string, matches: Match[]): H2H[] {
   return [...map.values()].sort((a, b) => b.met - a.met || b.above / b.met - a.above / a.met);
 }
 
-export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: Bot; rating: Rating | null; rank: number | null; matches: Match[]; bots: Record<string, Bot>; bench: BenchmarkRow | null }) {
+export function BotProfile({ bot, rating, rank, matches, bots }: { bot: Bot; rating: Rating | null; rank: number | null; matches: Match[]; bots: Record<string, Bot> }) {
   const h2h = headToHead(bot.id, matches);
   const recent = matches.slice(0, 10);
   return (
@@ -43,7 +42,6 @@ export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: B
           <p className={s.owner}>
             {bot.owner}
             {bot.isHouse ? <Tag>House · level {bot.houseLevel}</Tag> : null}
-            {bot.isSample ? <SampleTag>Built-in demo bot</SampleTag> : null}
             {bot.version ? <Tag>Version {bot.version}</Tag> : null}
           </p>
           <p className={s.style}>{bot.style}</p>
@@ -92,31 +90,6 @@ export function BotProfile({ bot, rating, rank, matches, bots, bench }: { bot: B
                 height={260}
                 label={`${bot.name}'s rating over ${rating.history.length} rounds, from ${rating.history[0].rating} to ${rating.history[rating.history.length - 1].rating}.`}
               />
-            </section>
-          ) : null}
-
-          {bench ? (
-            <section className={s.block} aria-labelledby="badge-title">
-              <h2 id="badge-title" className={s.h2}>
-                Badges
-              </h2>
-              <ul className={s.badgeList}>
-                {HOUSE_LEVELS.map((h) => {
-                  const won = rating?.badges.includes(h.level);
-                  const v = bench?.byLevel[h.level];
-                  return (
-                    <li key={h.level} data-won={won || undefined}>
-                      <Icon name={won ? "badge" : "minus"} size={20} />
-                      <span>
-                        <strong>
-                          Level {h.level}: {h.name}
-                        </strong>
-                        <span>{v === undefined ? "Not benchmarked" : `${signed(v)} bb/100 on the benchmark deals${won ? ": beaten" : ""}`}</span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
             </section>
           ) : null}
 

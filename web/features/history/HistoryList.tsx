@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bot, LeagueMeta, Match } from "@/lib/types";
-import { Button, LinkButton, SampleTag, Segmented, Tag, uiStyles } from "@/components/ui";
+import { Button, LinkButton, Segmented, Tag, uiStyles } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { dayKey, formatDateTime, formatDay, signed } from "@/lib/format";
 import { LeagueClock } from "@/features/league/LeagueClock";
@@ -63,7 +63,9 @@ export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches
       <header className={s.pageHead}>
         <h1 className={s.title}>History</h1>
         <p className={s.lede}>Every match played, and a replay of every hand.</p>
-        {meta.sample ? <SampleTag>League matches are sample data</SampleTag> : <p className={s.lede}><LeagueClock meta={meta} /></p>}
+        <p className={s.lede}>
+          <LeagueClock meta={meta} />
+        </p>
       </header>
 
       <div className={s.filters} role="search">
@@ -137,6 +139,13 @@ export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches
             Play one in the Arena
           </LinkButton>
         </div>
+      ) : !matches.length && (kind === "league" || !all.length) ? (
+        <div className={s.empty}>
+          <p>No league match has been played yet. Meanwhile, watch the house bots play.</p>
+          <LinkButton href="/arena" variant="primary" arrow>
+            Open the Arena
+          </LinkButton>
+        </div>
       ) : filtered.length === 0 ? (
         <div className={s.empty}>
           <p>No matches match these filters.</p>
@@ -155,10 +164,10 @@ export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches
                       <span>{formatDateTime(m.playedAt)}</span>
                     </span>
                     <ol className={s.results}>
-                      {order.map((x) => (
-                        <li key={x.botId} data-house={bots[x.botId]?.isHouse || undefined}>
+                      {order.map((x, i) => (
+                        <li key={i} data-house={bots[x.botId]?.isHouse || undefined}>
                           <span className={s.place}>{x.place}</span>
-                          <span className={s.botName}>{bots[x.botId]?.name ?? x.botId}</span>
+                          <span className={s.botName}>{bots[x.botId]?.name ?? "Removed bot"}</span>
                           <span className={`num ${s.bb}`} data-neg={x.bbWon < 0 || undefined}>
                             {signed(x.bbWon)} bb
                           </span>

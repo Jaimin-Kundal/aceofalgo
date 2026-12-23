@@ -6,9 +6,12 @@
  * server and this script.
  */
 import { chromium } from "playwright";
+import { liveMatch } from "./live-match.mjs";
 import { existsSync } from "node:fs";
 
 const base = process.argv[2] || "http://localhost:3100";
+const MATCH = await liveMatch(base);
+if (!MATCH) throw new Error("Play a round first: run check-bots.mjs on this site, and keep the worker running.");
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
 const browser = await chromium.launch({ headless: true, executablePath: exe, args: ["--no-sandbox", "--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] });
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
@@ -154,7 +157,7 @@ const live = await page.locator('[aria-live="polite"][aria-atomic="true"]').text
 check((live || "").length > 0, "Screen-reader live region announces actions", live?.slice(0, 50));
 await page.getByRole("radio", { name: "League replays" }).click();
 await page.waitForTimeout(2500);
-check(await page.locator("text=/Hand 1 of 600/").count() > 0, "League replays load a sample match");
+check(await page.locator("text=/Hand 1 of 600/").count() > 0, "League replays load a match");
 
 // History: the saved exhibition is listed and replays.
 await page.goto(base + "/history", { waitUntil: "load" });
@@ -173,7 +176,7 @@ const slider = await page.locator('input[type="range"]').inputValue();
 check(Number(slider) === 2, "Arrow keys step through a replay", `slider at ${slider}`);
 
 // League hand replay.
-await page.goto(base + "/history/r14-t1/hand/3", { waitUntil: "load" });
+await page.goto(base + MATCH + "/hand/3", { waitUntil: "load" });
 await page.getByRole("button", { name: "Last action" }).click();
 await page.waitForTimeout(400);
 check(await page.locator("text=/wins \\d+/").count() > 0, "League hand replays to its result");
@@ -201,7 +204,7 @@ group(async (page) => {
 await page.goto(base + "/", { waitUntil: "load" });
 const t1 = await page.locator("text=/^Hand \\d+ · /").first().textContent();
 await page.waitForTimeout(3500);
-const bubbles = await page.locator('[role="group"][aria-label^="Demo table"] li').allTextContents();
+const bubbles = await page.locator('[role="group"][aria-label^="Live table"] li').allTextContents();
 check(bubbles.join("").length > 0, "Hero table renders six seats", t1);
 const walkTop = await page.evaluate(() => document.getElementById("walk-title").closest("section").getBoundingClientRect().top + window.scrollY);
 await page.evaluate((y) => window.scrollTo(0, y + window.innerHeight * 2), walkTop);
@@ -239,12 +242,9 @@ group(async (page) => {
 await page.goto(base + "/leaderboard", { waitUntil: "load" });
 await page.waitForTimeout(1200);
 check(await page.locator("text=/Next round in|not started yet|paused|has ended/").count() > 0, "Leaderboard says whether matches are running");
-const first = await page.locator("tbody tr th a").first().textContent();
 await page.getByRole("button", { name: "Bot and player" }).click();
-const firstAfter = await page.locator("tbody tr th a").first().textContent();
-check(first !== firstAfter, "Column headers sort the table", `${first} → ${firstAfter}`);
-await page.getByRole("radio", { name: "Benchmark" }).click();
-check(await page.locator("tbody tr").count() > 5, "Benchmark view lists the bots");
+const names = await page.locator("tbody tr th a").allTextContents();
+check(names.length > 5 && names.join() === [...names].sort((a, b) => a.localeCompare(b)).join(), "Column headers sort the table", names.join(", "));
 }),
 group(pageChanges),
 group(async (page) => {
@@ -320,7 +320,7 @@ await signIn(page, mail);
 await page.waitForURL("**/me");
 await page.getByRole("radio", { name: "Hat", exact: true }).click();
 await page.getByRole("radio", { name: "crown" }).click();
-await page.getByLabel("Bot name").fill("Monte");
+await page.getByLabel("Bot name").fill("Shark");
 await page.getByRole("button", { name: "Save changes" }).click();
 check(await status(page, /already called/), "A taken bot name is refused");
 await page.getByLabel("Bot name").fill(botName);
@@ -343,7 +343,11 @@ await page.waitForURL("**/admin");
 const league = () => page.evaluate(() => fetch("/api/league").then((r) => r.json()));
 await page.getByRole("button", { name: "Start matches" }).click();
 check(await status(page, "Matches are running."), "Start plays a round and keeps going");
-const on = await league();
+let on = await league();
+for (let i = 0; i < 40 && on.playing; i++) {
+  await page.waitForTimeout(1000);
+  on = await league();
+}
 check(on.state === "running" && on.round >= 1 && on.lastRoundAt, "The league is live", `round ${on.round}`);
 await page.goto(base + "/leaderboard", { waitUntil: "load" });
 await page.waitForTimeout(1200);

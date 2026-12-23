@@ -10,6 +10,7 @@ export type League = {
   season: number;
   round: number;
   roundMinutes: number;
+  /** While running, null means: waiting for a player's bot. */
   nextRoundAt: string | null;
   lastRoundAt: string | null;
   /** Set while a round is being played, so two servers never play the same one. */

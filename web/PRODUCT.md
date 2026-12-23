@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js (App Router) with TypeScript, CSS Modules with design tokens as CSS variables, GSAP (ScrollTrigger, SplitText), Lenis and Three.js for motion, MDX for Learn, hand-drawn SVG charts. Deployed on Vercel. Pages read league data through `lib/data.ts` only: the sample league in `data/` until the first live round, then real results from Supabase, or from a file in `.data/` when no Supabase keys are set. Setup: `SETUP.md`.
+Next.js (App Router) with TypeScript, CSS Modules with design tokens as CSS variables, GSAP (ScrollTrigger, SplitText), Lenis and Three.js for motion, MDX for Learn, hand-drawn SVG charts. Deployed on Vercel. Pages read league data through `lib/data.ts` only, from Supabase, or from a file in `.data/` when no Supabase keys are set. Setup: `SETUP.md`.
 
 ## Users
 
@@ -33,7 +33,7 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 - Admin: start and stop matches, play one round, set the pace, take a player out of the pool, end or reopen the league, clear results.
 - Browser TypeScript engine in `lib/poker/` with the league’s rules; house bots Random, Calling Station, Rock, Maniac, Shark (levels 0–4).
 - Uploads: `bot.py` up to 1 MB on `/me`. Every version is checked in the sandbox before it plays; a rejected one shows the line and reason and the old version keeps playing. Players see their own strikes, errors and messages; nobody else does except organisers.
-- Player bots run only in the Docker sandbox, on a separate computer (`worker/`), never on the website’s server. Until the first player bot is accepted, live rounds are played by the built-in bots; the site says so.
+- Player bots run only in the Docker sandbox, on a separate computer (`worker/`), never on the website’s server. Rounds need at least one accepted player bot; until then a running league waits and the site says so.
 - Admin also opens and closes uploads, cancels a stuck round and shows whether the match computer is online. `/status` shows the public part of that; `/privacy` says what is stored.
 - No dates or prizes are shown.
 
@@ -45,7 +45,7 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 
 ## Evidence on Hand
 
-No player-written bots or photographs yet. Demo bots are ours and labelled as such. The sample league is labelled as sample; live rounds are real matches. Demo bots leave the ranking once a player’s bot is rated.
+No player-written bots or photographs yet. The site shows no made-up results or players: before the first round, pages say there is nothing yet. The five house bots are the league’s own and labelled as such.
 
 ## Product Principles
 

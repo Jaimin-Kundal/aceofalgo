@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // A bot.py may be 1 MB, plus a little for the form around it.
   experimental: { serverActions: { bodySizeLimit: "1200kb" } },
-  // Lessons and sample league data are read from disk when pages refresh.
-  outputFileTracingIncludes: { "/**": ["./data/**/*.json", "./content/**/*"] },
+  // Lessons are read from disk when pages refresh.
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
 };
 
 export default nextConfig;

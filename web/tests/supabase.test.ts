@@ -2,8 +2,9 @@
 import { expect, it } from "vitest";
 import { supabaseStore as st } from "@/lib/server/supabaseStore";
 import { usingSupabase } from "@/lib/server/store";
-import { tick, playRound } from "@/lib/server/runner";
+import { tick, playRound, wakeLeague } from "@/lib/server/runner";
 import { claimJob, finishCheck, finishMatch, keepJob } from "@/lib/server/jobs";
+import type { CompactHand } from "@/lib/poker/encode";
 import { avatarFromSeed } from "@/lib/avatar";
 import { createClient } from "@supabase/supabase-js";
 it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () => {
@@ -15,16 +16,8 @@ it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () =>
   await st.updatePlayer("p-1", { botName: "New", inPool: false });
   expect((await st.listPlayers())[0]).toMatchObject({ botName: "New", inPool: false });
   await st.updateLeague({ state: "running", nextRoundAt: past });
-  const r = await Promise.all([tick(), tick(), tick()]);
-  expect(r.filter(Boolean)).toHaveLength(1);
-  const l = await st.getLeague();
-  expect(l).toMatchObject({ round: 1, busyUntil: null, state: "running" });
-  await playRound(l);
-  const ms = await st.listMatches(10);
-  expect(ms).toHaveLength(4); expect(ms[0].round).toBe(2);
-  expect(await st.getHands(ms[0].id)).toHaveLength(600);
-  expect((await st.listRatings()).length).toBeGreaterThan(11);
-  expect((await st.getMatch(ms[0].id))!.id).toBe(ms[0].id); expect(await st.getMatch("nope")).toBeNull();
+  expect((await Promise.all([tick(), tick()])).some(Boolean)).toBe(false); // no player's bot yet
+  expect(await st.getLeague()).toMatchObject({ round: 0, state: "running", nextRoundAt: null, openRound: null });
   await st.addLog({ at: past, who: "a", text: "t" }); expect(await st.listLog(5)).toEqual([{ at: past, who: "a", text: "t" }]);
 
   // Uploads, the job queue and a round for the match worker.
@@ -45,11 +38,12 @@ it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () =>
   expect((await st.listNotices("p-1", 5)).map((n) => [n.read, n.tone])).toEqual([[false, "good"]]);
   await st.readNotices("p-1"); expect((await st.listNotices("p-1", 5))[0].read).toBe(true);
   await st.updatePlayer("p-1", { inPool: true });
-  expect(await playRound(await st.getLeague())).toBe(true);
-  const open = await st.getLeague(); expect(open.openRound).toBe(open.round);
+  await wakeLeague();
+  expect((await Promise.all([tick(), tick(), tick()])).filter(Boolean).length).toBeGreaterThan(0);
+  const open = await st.getLeague(); expect(open).toMatchObject({ round: 1, openRound: 1 });
   expect(await playRound(open)).toBe(false);
   const m = (await claimJob("a"))!; expect(m.plan!.seats).toHaveLength(6);
-  const hands = await st.getHands(ms[0].id);
+  const hands = Array.from({ length: 600 }, (_, i): CompactHand => [1, i + 1, 0, "AsKdQhQc2s2d3s3d4s4d5s5d", "", "0p1 1p2", "0:3"]);
   const report = { decisions: 9, strikes: 0, slowestMs: 1, lostSessions: 0, outAt: null, errors: [] };
   const done = { bbBySession: [5, 3, 1, -1, -3, -5].map((x) => Array(6).fill(x)), hands, totalPot: 9, reports: Array(6).fill(report) };
   expect(await finishMatch(m.id, "a", done)).toBe(true);
@@ -57,12 +51,14 @@ it.skipIf(!process.env.SUPABASE_TEST)("runs the league on supabase", async () =>
   expect(await st.getLeague()).toMatchObject({ openRound: null, busyUntil: null, uploadsOpen: true });
   expect(await st.listJobs()).toHaveLength(0); expect(await st.listReports("p-1", 5)).toHaveLength(1);
   expect((await st.listRatings()).find((x) => x.botId === "p-1")!.matches).toBe(1);
+  const [saved] = await st.listMatches(10); expect(saved.round).toBe(1);
+  expect(await st.getHands(saved.id)).toEqual(hands); expect((await st.getMatch(saved.id))!.id).toBe(saved.id); expect(await st.getMatch("nope")).toBeNull();
   await st.dropSource("p-1-v1"); expect(await st.getSource("p-1-v1")).toBeNull(); expect((await st.getVersion("p-1-v1"))!.hasFile).toBe(false);
   const seen = { id: "w", engine: "e", seenAt: past, jobId: null }; await st.seeWorker(seen); await st.seeWorker(seen); expect(await st.listWorkers()).toEqual([seen]);
   for (const t of ["versions", "bot_files", "jobs", "job_results", "workers", "reports", "notices"]) {
     expect((await createClient(process.env.SUPABASE_URL!, process.env.ANON!).from(t).select("*")).error?.message, t).toMatch(/permission denied/);
   }
-  await st.clearResults(); expect(await st.listMatches(5)).toHaveLength(0); expect(await st.getHands(ms[0].id)).toHaveLength(0);
+  await st.clearResults(); expect(await st.listMatches(5)).toHaveLength(0); expect(await st.getHands(saved.id)).toHaveLength(0);
   const anon = await createClient(process.env.SUPABASE_URL!, process.env.ANON!).from("players").select("*");
   expect(anon.error?.message).toMatch(/permission denied/);
 }, 30000);

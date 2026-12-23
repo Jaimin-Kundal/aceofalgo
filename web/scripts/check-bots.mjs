@@ -42,6 +42,21 @@ async function upload(page, buffer, name = "bot.py") {
   await page.getByRole("button", { name: "Upload", exact: true }).click();
 }
 
+const visitor = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" })).newPage();
+visitor.on("pageerror", (e) => errors.push(e.message));
+visitor.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+if (!(await fetch(base + "/api/league").then((r) => r.json())).lastRoundAt) {
+  for (const [path, text] of [["/leaderboard", /No results yet/], ["/history", /No league match has been played yet/], ["/", /played by house bots/]]) {
+    await visitor.goto(base + path, { waitUntil: "load" });
+    check(await seen(visitor, text, 5000), `${path} is honest before the first round`);
+    await shot(visitor, `empty-${path.slice(1) || "home"}`);
+  }
+  await visitor.goto(base + "/arena", { waitUntil: "load" });
+  await shot(visitor, "empty-arena");
+  await visitor.getByRole("radio", { name: "League replays" }).click();
+  check(await seen(visitor, /first league round has not been played/, 5000), "The Arena says there is nothing to replay yet");
+  await shot(visitor, "empty-replays");
+}
 const players = await Promise.all(["a", "b", "c"].map((x) => person(`${x}-${stamp}@iiitdmj.ac.in`, x === "b" ? { width: 360, height: 780 } : undefined)));
 const [good, small, bad] = players;
 await shot(good, "me-before");
@@ -100,6 +115,12 @@ for (let i = 0; i < 8 && !owners.includes(`a-${stamp}`); i++) {
 check(owners.includes(`a-${stamp}`) && owners.includes("House") && !owners.includes("Demo"), "The leaderboard lists players and house bots, and no demo bots", `${owners.length} rows`);
 await shot(good, "leaderboard");
 await good.goto(base + "/me", { waitUntil: "load" });
+const name = await good.getByLabel("Bot name").inputValue();
+await visitor.goto(base + "/arena", { waitUntil: "load" });
+await visitor.getByRole("radio", { name: "League replays" }).click();
+await visitor.getByText(/Hand 1 of 600/).waitFor();
+check((await visitor.getByText(name).count()) > 0, "League replays in the Arena show players' bots by name");
+await shot(visitor, "replays");
 await good.getByRole("link", { name: /Round \d+, table \d+/ }).first().click();
 await good.waitForURL(/\/history\/s\d/);
 check(await good.locator('a[href*="/hand/"]').first().isVisible(), "The match opens with its hands");

@@ -40,7 +40,7 @@ Table styles in Settings: house felt, night blue, oxblood, slate. Cards are crea
 
 `features/landing/three/tableScene.ts` owns the scene; `features/landing/Stage.tsx` connects it to the page. One canvas stays on screen while the first sections scroll over it, and the camera follows:
 
-1. **Hero:** from the rail; a real hand plays between demo bots.
+1. **Hero:** from the rail; a real hand plays between house bots.
 2. **The bot's view:** the camera sits in the winner's chair, behind its two cards.
 3. **How a hand is played:** from above; each scroll step deals a street.
 4. **Luck, cancelled:** overhead; cards stay, six tokens move one seat per session.

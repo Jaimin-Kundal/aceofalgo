@@ -7,11 +7,11 @@ import type { LeagueMeta } from "@/lib/types";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * "Next round in 07:32", "Matches are paused" or "The league has ended". Checks
+ * "Next round in 07:32", "Waiting for a player’s bot", "Matches are paused" or "The league has ended". Checks
  * the server every 20 seconds and refreshes the page when a round finishes or
  * an organiser starts or stops the league.
  */
-export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season" | "nextRoundAt" | "updatedAt" | "sample"> }) {
+export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season" | "nextRoundAt" | "updatedAt"> }) {
   const router = useRouter();
   const [now, setNow] = useState<number | null>(null);
   const [live, setLive] = useState({ playing: false, waiting: false });
@@ -23,7 +23,7 @@ export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season
     return () => window.clearInterval(t);
   }, [meta.state]);
 
-  const seen = `${meta.state}|${meta.season}|${meta.sample ? null : meta.updatedAt}|${meta.nextRoundAt}`;
+  const seen = `${meta.state}|${meta.season}|${meta.updatedAt}|${meta.nextRoundAt}`;
   useEffect(() => {
     const check = async () => {
       if (document.hidden) return;
@@ -41,8 +41,9 @@ export function LeagueClock({ meta }: { meta: Pick<LeagueMeta, "state" | "season
   if (live.waiting) return <>This round is waiting for the match computer</>;
   if (live.playing) return <>Playing a round now</>;
   if (meta.state === "ended") return <>The league has ended</>;
-  if (meta.state === "stopped") return <>{meta.sample ? "The league has not started yet" : "Matches are paused"}</>;
-  const left = now !== null && meta.nextRoundAt ? Math.floor((Date.parse(meta.nextRoundAt) - now) / 1000) : null;
+  if (meta.state === "stopped") return <>{meta.updatedAt ? "Matches are paused" : "The league has not started yet"}</>;
+  if (!meta.nextRoundAt) return <>Waiting for a player’s bot</>;
+  const left = now !== null ? Math.floor((Date.parse(meta.nextRoundAt) - now) / 1000) : null;
   if (left !== null && left <= 0) return <>Playing a round now</>;
   return (
     <>

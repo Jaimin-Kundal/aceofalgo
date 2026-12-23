@@ -1,4 +1,4 @@
-import { getBotMap, getMatches, getMeta, getRatings } from "@/lib/data";
+import { getBotMap, getMatches, getRatings } from "@/lib/data";
 import { SmoothScroll } from "@/features/landing/motion";
 import { LiveHandProvider } from "@/features/landing/LiveHand";
 import { Stage } from "@/features/landing/Stage";
@@ -14,7 +14,7 @@ import { RulesAtAGlance, LadderPreview, Closing } from "@/features/landing/InfoS
 import { Faq } from "@/features/landing/Faq";
 
 export default async function Home() {
-  const [ratings, matches, bots, meta] = await Promise.all([getRatings(), getMatches(5), getBotMap(), getMeta()]);
+  const [ratings, matches, bots] = await Promise.all([getRatings(), getMatches(5), getBotMap()]);
   return (
     <SmoothScroll>
       <Stage>
@@ -29,7 +29,7 @@ export default async function Home() {
       </Stage>
       <Roadmap />
       <RulesAtAGlance />
-      <LadderPreview ratings={ratings} matches={matches} bots={bots} sample={meta.sample} />
+      {matches.length ? <LadderPreview ratings={ratings} matches={matches} bots={bots} /> : null}
       <Faq />
       <Closing fan={<RoyalFan />} />
     </SmoothScroll>

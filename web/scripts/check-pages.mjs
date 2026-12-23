@@ -7,13 +7,15 @@
  * Uses Playwright with a local Chromium-family browser (CHROME_PATH or Brave).
  */
 import { chromium } from "playwright";
+import { liveMatch } from "./live-match.mjs";
 import { existsSync } from "node:fs";
 
 const base = process.argv[2]?.startsWith("http") ? process.argv[2] : "http://localhost:3100";
+const MATCH = await liveMatch(base);
 const routesArg = process.argv.indexOf("--routes");
 const ROUTES = routesArg > 0 ? process.argv[routesArg + 1].split(",") : [
-  "/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/glossary", "/history", "/history/r14-t1",
-  "/history/r14-t1/hand/5", "/leaderboard", "/status", "/privacy", "/learn/rules-and-submission", "/bots/monte", "/bots/house-shark", "/settings", "/sign-in",
+  "/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/glossary", "/history", ...(MATCH ? [MATCH] : []),
+  ...(MATCH ? [`${MATCH}/hand/5`] : []), "/leaderboard", "/status", "/privacy", "/learn/rules-and-submission", "/bots/house-rock", "/bots/house-shark", "/settings", "/sign-in",
 ];
 const WIDTHS = [360, 768, 1440];
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);

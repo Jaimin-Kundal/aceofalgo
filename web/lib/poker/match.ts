@@ -28,7 +28,7 @@ export function botAtSeat(seat: number, session: number): number {
 }
 
 export function botFromRoster(bot: Bot, rng: Rng): PokerBot {
-  return makeBot(bot.base ?? "station", rng, bot.params ?? {});
+  return makeBot(bot.base ?? "station", rng);
 }
 
 /** Play one hand with a bot object per seat. */

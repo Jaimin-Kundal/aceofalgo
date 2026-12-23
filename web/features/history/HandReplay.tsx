@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import type { Bot, Hand } from "@/lib/types";
 import { PokerTable } from "@/components/table/PokerTable";
-import { Button, LinkButton, SampleTag, Tag } from "@/components/ui";
+import { Button, LinkButton, Tag } from "@/components/ui";
 import { CopyButton } from "@/components/code/CopyButton";
 import { Icon } from "@/components/icons/Icon";
 import { handHistoryText, handLog } from "@/lib/poker/replay";
@@ -21,11 +21,10 @@ type Props = {
   matchTitle: string;
   matchHref: string;
   total: number;
-  sample: boolean;
 };
 
 /** Replay one hand: all cards shown, action by action, with a slider and arrow keys. */
-export function HandReplay({ hand, seatBots, title, matchTitle, matchHref, total, sample }: Props) {
+export function HandReplay({ hand, seatBots, title, matchTitle, matchHref, total }: Props) {
   const { settings } = useSettings();
   const pb = usePlayback(hand, { stepMs: Math.max(SPEED_MS[settings.arenaSpeed], 300) });
   const nameOf = (seat: number) => seatBots[seat]?.name ?? `Seat ${seat + 1}`;
@@ -88,7 +87,7 @@ export function HandReplay({ hand, seatBots, title, matchTitle, matchHref, total
         <span className={s.lede}>
           Session {hand.session} · button: {nameOf(hand.button)}
         </span>
-        {sample ? <SampleTag>Sample match</SampleTag> : hand.matchId.startsWith("ex-") ? <Tag accent>Exhibition</Tag> : <SampleTag>Built-in bots</SampleTag>}
+        {hand.matchId.startsWith("ex-") ? <Tag accent>Exhibition</Tag> : null}
       </header>
 
       <div className={s.replay}>

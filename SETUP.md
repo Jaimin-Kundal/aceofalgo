@@ -70,4 +70,4 @@ If the worker is off, nothing is lost: uploads and rounds wait. `/admin` and `/s
 2. If a round is stuck, `/admin` says why and lets you cancel it. A cancelled round does not count.
 3. To finish fairly, close uploads, let the bots play on for a day or so, then press "End the league".
 
-When no worker is connected and no player has an accepted bot, the built-in bots play. A website that sleeps between visits, as on Vercel, then starts a due round with the next visit. With the worker on, rounds start on time by themselves.
+Until the first player’s bot passes its check there is nothing to play, so a started league waits and begins its first round at that moment. The worker’s questions keep rounds on time, also on hosting that sleeps between visits, such as Vercel.

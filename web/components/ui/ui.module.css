@@ -201,8 +201,8 @@
   opacity: 1;
 }
 
-/* Sample data label */
-.sample {
+/* A short note about what is shown */
+.info {
   display: inline-flex;
   align-items: center;
   gap: 6px;

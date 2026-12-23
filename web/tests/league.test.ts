@@ -9,7 +9,6 @@ const dir = mkdtempSync(path.join(tmpdir(), "aoa-test-"));
 let store: Store;
 let runner: typeof import("@/lib/server/runner");
 let auth: typeof import("@/lib/server/auth");
-let seating: typeof import("@/lib/server/seating");
 
 beforeAll(async () => {
   process.env.LEAGUE_DATA_DIR = dir;
@@ -18,14 +17,15 @@ beforeAll(async () => {
   store = (await import("@/lib/server/store")).store;
   runner = await import("@/lib/server/runner");
   auth = await import("@/lib/server/auth");
-  seating = await import("@/lib/server/seating");
 });
-beforeEach(async () => {
-  await store.clearResults();
-  await store.updateLeague({ state: "stopped", season: 1, round: 0, nextRoundAt: null, lastRoundAt: null, busyUntil: null, openRound: null, uploadsOpen: true });
+beforeEach(() => {
+  rmSync(dir, { recursive: true, force: true });
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
+async function bot(id: string, activeVersion: number | null) {
+  await store.addPlayer({ id, email: `${id}@iiitdmj.ac.in`, name: "X", botName: id, style: "", avatar: avatarFromSeed(id), inPool: true, createdAt: past(), activeVersion });
+}
 const past = () => new Date(Date.now() - 1000).toISOString();
 
 describe("league runner", () => {
@@ -38,48 +38,42 @@ describe("league runner", () => {
     expect(await store.listMatches(10)).toHaveLength(0);
   });
 
-  it("plays a due round once, even when asked twice at the same time", async () => {
+  it("waits for a player's bot, then starts at once", async () => {
+    await bot("p-w", null);
     await store.updateLeague({ state: "running", nextRoundAt: past() });
-    const played = await Promise.all([runner.tick(), runner.tick()]);
-    expect(played.filter(Boolean)).toHaveLength(1);
-    const league = await store.getLeague();
-    expect(league.round).toBe(1);
-    expect(league.busyUntil).toBeNull();
-    expect(Date.parse(league.nextRoundAt!)).toBeGreaterThan(Date.now());
-    const matches = await store.listMatches(10);
-    expect(matches.length).toBeGreaterThan(0);
-    expect(await store.getHands(matches[0].id)).toHaveLength(matches[0].handCount);
-    // Chips only move between seats, and so do rating points.
-    for (const m of matches) {
-      expect(Math.abs(m.seats.reduce((a, s) => a + s.bbWon, 0))).toBeLessThan(1);
-      expect(Math.abs(m.seats.reduce((a, s) => a + (s.ratingChange ?? 0), 0))).toBeLessThan(1);
-    }
+    expect(await runner.tick()).toBe(false);
+    expect(await store.getLeague()).toMatchObject({ round: 0, openRound: null, nextRoundAt: null });
+    await runner.wakeLeague(); // still nobody
+    expect((await store.getLeague()).nextRoundAt).toBeNull();
+    await store.updatePlayer("p-w", { activeVersion: 1 });
+    await runner.wakeLeague();
+    expect(await runner.tick()).toBe(true);
+    expect(await store.getLeague()).toMatchObject({ round: 1, openRound: 1 });
   });
 
-  it("stays stopped when an organiser stops matches during a round", async () => {
+  it("starts a due round once, even when asked twice at the same time", async () => {
+    await bot("p-r", 1);
     await store.updateLeague({ state: "running", nextRoundAt: past() });
-    const round = runner.tick();
-    while (!(await store.getLeague()).busyUntil) await new Promise((r) => setImmediate(r));
-    await store.updateLeague({ state: "stopped", nextRoundAt: null });
-    await round;
-    expect(await store.getLeague()).toMatchObject({ state: "stopped", nextRoundAt: null, round: 1 });
+    const l = await store.getLeague();
+    const started = await Promise.all([runner.playRound(l), runner.playRound(l)]);
+    expect(started.filter(Boolean)).toHaveLength(1);
+    const league = await store.getLeague();
+    expect(league).toMatchObject({ round: 1, openRound: 1, busyUntil: null });
+    expect(Date.parse(league.nextRoundAt!)).toBeGreaterThan(Date.now());
+    const jobs = await store.listJobs();
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].plan!.seats.filter((s) => s.house)).toHaveLength(5);
   });
 
   it("does not start a round when Stop lands just before it", async () => {
+    await bot("p-r", 1);
     await store.updateLeague({ state: "running", nextRoundAt: past() });
     const before = await store.getLeague();
     await store.updateLeague({ state: "stopped", nextRoundAt: null });
     expect(await runner.playRound(before)).toBe(false);
     expect(await store.getLeague()).toMatchObject({ state: "stopped", nextRoundAt: null, round: 0 });
-  });
-
-  it("seats each bot at most once a round, fewest matches first", () => {
-    const bots = Array.from({ length: 17 }, (_, i) => ({ id: `b${i}` }) as never);
-    const tables = seating.drawTables(bots, (id) => (id === "b0" || id === "b1" ? 5 : 0));
-    const ids = tables.flat().map((b) => b.id);
-    expect(tables).toHaveLength(2);
-    expect(new Set(ids).size).toBe(12);
-    expect(ids).not.toContain("b0");
+    await runner.wakeLeague();
+    expect((await store.getLeague()).nextRoundAt).toBeNull();
   });
 });
 

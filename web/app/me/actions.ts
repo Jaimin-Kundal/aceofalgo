@@ -1,7 +1,7 @@
 "use server";
 
 import { cleanAvatar } from "@/lib/avatar";
-import { ALL_BOTS } from "@/lib/poker/roster";
+import { HOUSE_BOTS } from "@/lib/poker/roster";
 import { currentPlayer } from "@/lib/server/auth";
 import { uploadBot, useVersion } from "@/lib/server/bots";
 import { refreshSite } from "@/lib/server/refresh";
@@ -50,7 +50,7 @@ export async function savePlayer(input: { name: string; botName: string; style: 
   if (name.length < 2) return { ok: false, message: "Your name needs at least 2 letters." };
   if (botName.length < 2) return { ok: false, message: "Your bot’s name needs at least 2 letters." };
   const same = (x: string) => x.toLowerCase() === botName.toLowerCase();
-  if (ALL_BOTS.some((b) => same(b.name)) || (await store.listPlayers()).some((p) => p.id !== player.id && same(p.botName))) {
+  if (HOUSE_BOTS.some((b) => same(b.name)) || (await store.listPlayers()).some((p) => p.id !== player.id && same(p.botName))) {
     return { ok: false, message: `Another bot is already called ${botName}. Pick a different name.` };
   }
   await store.updatePlayer(player.id, { name, botName, style: tidy(input.style, 90), avatar: cleanAvatar(input.avatar, player.id) });

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bot, HandSummary, Match } from "@/lib/types";
-import { Button, SampleTag, Switch, Tag, uiStyles } from "@/components/ui";
+import { Button, Switch, Tag, uiStyles } from "@/components/ui";
 import { Avatar } from "@/components/avatar/Avatar";
 import { Icon } from "@/components/icons/Icon";
 import { formatDateTime, ordinal, signed } from "@/lib/format";
@@ -11,7 +11,7 @@ import s from "./history.module.css";
 
 const PAGE = 60;
 
-export function MatchView({ match, bots, summaries, sample }: { sample?: boolean; match: Match; bots: Record<string, Bot>; summaries: HandSummary[] }) {
+export function MatchView({ match, bots, summaries }: { match: Match; bots: Record<string, Bot>; summaries: HandSummary[] }) {
   const [session, setSession] = useState("all");
   const [showdownOnly, setShowdownOnly] = useState(false);
   const [byPot, setByPot] = useState(false);
@@ -26,7 +26,7 @@ export function MatchView({ match, bots, summaries, sample }: { sample?: boolean
     return l;
   }, [summaries, session, showdownOnly, byPot]);
 
-  const name = (id: string) => bots[id]?.name ?? id;
+  const name = (id: string) => bots[id]?.name ?? "Removed bot";
   const title = match.kind === "league" ? `Round ${match.round}, table ${match.table}` : "Exhibition session";
 
   return (
@@ -42,7 +42,7 @@ export function MatchView({ match, bots, summaries, sample }: { sample?: boolean
           {formatDateTime(match.playedAt)} · {match.handCount} hands
           {match.kind === "league" ? ` · ${sessions} sessions, every bot one seat along each time` : ""}
         </p>
-        {match.kind === "league" ? <SampleTag>{sample ? "Sample match" : "Built-in bots"}</SampleTag> : <Tag accent>Exhibition · saved in this browser</Tag>}
+        {match.kind === "exhibition" ? <Tag accent>Exhibition · saved in this browser</Tag> : null}
       </header>
 
       <section aria-labelledby="results-title" className={s.block}>
@@ -76,8 +76,8 @@ export function MatchView({ match, bots, summaries, sample }: { sample?: boolean
               </tr>
             </thead>
             <tbody>
-              {order.map((x) => (
-                <tr key={x.botId}>
+              {order.map((x, i) => (
+                <tr key={i}>
                   <td>{ordinal(x.place)}</td>
                   <th scope="row" className={s.stickyCol}>
                     <span className={s.botWith}>

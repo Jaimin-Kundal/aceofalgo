@@ -1,4 +1,5 @@
 import { store } from "./store";
+import { wakeLeague } from "./runner";
 import type { Job, MatchResult, CheckReport, WorkerInfo } from "./types";
 
 /** A worker that goes silent for this long loses its job to another try. */
@@ -63,6 +64,7 @@ export async function finishCheck(id: string, worker: string, ok: boolean, repor
   await store.updateVersion(v.id, { status: ok ? "passed" : "rejected", checkedAt: iso(), report });
   const current = player?.activeVersion ?? null;
   if (ok && v.number > (current ?? 0)) await store.updatePlayer(v.playerId, { activeVersion: v.number });
+  if (ok) await wakeLeague();
   const text = ok ? `Version ${v.number} passed its check and plays from the next round.` : `Version ${v.number} did not pass its check.${current ? ` Version ${current} keeps playing.` : ""}`;
   await store.addNotices([{ id: `check-${v.id}`, playerId: v.playerId, at: iso(), tone: ok ? "good" : "bad", text, read: false }]);
   await store.removeJobs([id]);

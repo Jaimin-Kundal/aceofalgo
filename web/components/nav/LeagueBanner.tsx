@@ -13,7 +13,7 @@ export async function LeagueBanner() {
       </p>
     );
   }
-  if (meta.sample || meta.state === "running") return null;
+  if (!meta.updatedAt || meta.state === "running") return null;
   if (meta.state === "stopped") {
     return (
       <p className={`night ${s.banner}`}>

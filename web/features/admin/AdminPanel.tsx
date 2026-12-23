@@ -8,7 +8,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { Button, Segmented, Switch, uiStyles } from "@/components/ui";
 import { LeagueClock } from "@/features/league/LeagueClock";
 import { formatDateTime } from "@/lib/format";
-import { ALL_BOTS } from "@/lib/poker/roster";
+import { HOUSE_BOTS } from "@/lib/poker/roster";
 import { cancelOpenRound, clearResults, endLeague, playOneRound, reopenLeague, retryChecks, setInPool, setRoundMinutes, setUploadsOpen, startMatches, stopMatches, type AdminResult } from "@/app/admin/actions";
 import { ROUND_MINUTES } from "./options";
 import s from "./admin.module.css";
@@ -31,7 +31,7 @@ function warnings({ workers, tables, checks, failed }: AdminWork): string[] {
 type Props = { work: AdminWork; league: League; players: Player[]; matches: Match[]; log: LogEntry[]; meta: LeagueMeta; storage: string };
 
 export function AdminPanel({ league, players, matches, log, meta, storage, work }: Props) {
-  const botName = (id: string) => ALL_BOTS.find((b) => b.id === id)?.name ?? players.find((p) => p.id === id)?.botName ?? id;
+  const botName = (id: string) => HOUSE_BOTS.find((b) => b.id === id)?.name ?? players.find((p) => p.id === id)?.botName ?? id;
   const problems = warnings(work);
   const playing = players.filter((p) => p.inPool && p.activeVersion).length;
   const [busy, start] = useTransition();
@@ -126,7 +126,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage, work 
         </div>
         <div>
           <dt>Players’ bots playing</dt>
-          <dd>{playing || `None yet, so ${ALL_BOTS.length} built-in bots play`}</dd>
+          <dd>{playing || "None yet. Rounds start with the first one"}</dd>
         </div>
       </dl>
 
@@ -236,7 +236,7 @@ export function AdminPanel({ league, players, matches, log, meta, storage, work 
                 ))}
               </ul>
             ) : (
-              <p className={s.muted}>No live matches yet. The site shows sample results until the first round.</p>
+              <p className={s.muted}>No matches yet.</p>
             )}
           </section>
 

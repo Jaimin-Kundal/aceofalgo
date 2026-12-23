@@ -1,4 +1,4 @@
-import type { Bot, Match } from "@/lib/types";
+import type { Match } from "@/lib/types";
 import { HOUSE_BOTS } from "@/lib/poker/roster";
 import { event } from "@/config/event";
 
@@ -14,17 +14,6 @@ function shuffled<T>(list: T[], random: () => number): T[] {
     .map((x) => ({ x, r: random() }))
     .sort((a, b) => a.r - b.r)
     .map((e) => e.x);
-}
-
-/**
- * Built-in bots only: bots with the fewest matches play first, ties at random,
- * then everyone drawn is shuffled across full tables.
- */
-export function drawTables(bots: Bot[], played: (id: string) => number, random: () => number = Math.random): Bot[][] {
-  const keyed = shuffled(bots, random).sort((x, y) => played(x.id) - played(y.id));
-  const count = Math.floor(bots.length / SEATS);
-  const field = shuffled(keyed.slice(0, count * SEATS), random);
-  return Array.from({ length: count }, (_, t) => field.slice(t * SEATS, (t + 1) * SEATS));
 }
 
 /**

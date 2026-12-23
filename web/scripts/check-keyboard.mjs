@@ -4,11 +4,13 @@
  *   node scripts/check-keyboard.mjs [baseUrl]
  */
 import { chromium } from "playwright";
+import { liveMatch } from "./live-match.mjs";
 import { existsSync } from "node:fs";
 
 const base = process.argv[2] || "http://localhost:3100";
+const MATCH = await liveMatch(base);
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
-const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/odds-and-monte-carlo", "/learn/rules-and-submission", "/history", "/history/r14-t1", "/history/r14-t1/hand/4", "/leaderboard", "/bots/monte", "/settings", "/sign-in"];
+const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/learn/odds-and-monte-carlo", "/learn/rules-and-submission", "/history", ...(MATCH ? [MATCH] : []), ...(MATCH ? [`${MATCH}/hand/4`] : []), "/leaderboard", "/bots/house-rock", "/settings", "/sign-in"];
 const jobs = [1440, 360].flatMap((width) => ROUTES.map((route) => ({ width, route })));
 const browser = await chromium.launch({ headless: true, executablePath: exe });
 let bad = 0;

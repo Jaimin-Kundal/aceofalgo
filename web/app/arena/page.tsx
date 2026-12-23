@@ -1,4 +1,4 @@
-import { getBuiltInBots, getMatches, getMeta } from "@/lib/data";
+import { getBotMap, getMatches } from "@/lib/data";
 import { Arena } from "@/features/arena/Arena";
 
 export const metadata = {
@@ -7,5 +7,5 @@ export const metadata = {
 };
 
 export default async function ArenaPage() {
-  return <Arena bots={getBuiltInBots()} leagueMatches={await getMatches(8)} sampleLeague={(await getMeta()).sample} />;
+  return <Arena bots={await getBotMap()} leagueMatches={await getMatches(8)} />;
 }

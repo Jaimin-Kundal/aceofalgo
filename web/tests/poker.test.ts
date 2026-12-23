@@ -3,7 +3,8 @@ import { evaluate, describe as describeHand, categoryOf, CATEGORY } from "@/lib/
 import { act, legalActions, minRaiseTo, newHand, netChips, potRaiseTo, toCall, type Deal } from "@/lib/poker/game";
 import { eloDeltas, cautiousRating } from "@/lib/elo";
 import { playMatch, placements, seatInSession, botAtSeat } from "@/lib/poker/match";
-import { HOUSE_BOTS, SAMPLE_BOTS } from "@/lib/poker/roster";
+import { findShowcaseHand } from "@/lib/poker/exhibition";
+import { HOUSE_BOTS, HOUSE_LINEUP, houseBot, numbered } from "@/lib/poker/roster";
 import { decodeHand, encodeHand } from "@/lib/poker/encode";
 import { buildFrames, verifyHand, handLog } from "@/lib/poker/replay";
 import { tableEquity } from "@/lib/poker/equity";
@@ -163,6 +164,19 @@ describe("elo", () => {
   });
 });
 
+const SIX = [...HOUSE_BOTS, HOUSE_BOTS[4]];
+
+describe("the site's own tables", () => {
+  it("tells two copies of a bot apart and always finds a hand to show", () => {
+    const line = numbered(HOUSE_LINEUP.map(houseBot));
+    expect(line.map((b) => b!.name)).toEqual(["Shark", "Maniac", "Rock", "Shark 2", "Calling Station", "Random"]);
+    expect(numbered([undefined, undefined])).toEqual([undefined, undefined]);
+    const start = performance.now();
+    expect(findShowcaseHand(HOUSE_LINEUP.map((id) => houseBot(id)!)).board).toHaveLength(5);
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+});
+
 describe("matches", () => {
   it("moves every bot one seat along per session", () => {
     expect(seatInSession(0, 1)).toBe(0);
@@ -172,7 +186,7 @@ describe("matches", () => {
   });
 
   it("plays a match whose every hand replays to its recorded chips", () => {
-    const bots = [...HOUSE_BOTS.slice(0, 5), SAMPLE_BOTS[0]];
+    const bots = SIX;
     const run = playMatch("test-match", bots, 1234, 20, 6);
     expect(run.hands).toHaveLength(120);
     // Chips are zero-sum across the table.
@@ -187,7 +201,7 @@ describe("matches", () => {
   });
 
   it("deals the same cards in every session", () => {
-    const run = playMatch("same-deals", HOUSE_BOTS.slice(0, 5).concat(SAMPLE_BOTS[1]), 99, 10, 6);
+    const run = playMatch("same-deals", SIX, 99, 10, 6);
     for (let i = 0; i < 10; i++) {
       for (let s = 1; s < 6; s++) {
         expect(run.hands[s * 10 + i].holeCards).toEqual(run.hands[i].holeCards);
@@ -197,7 +211,7 @@ describe("matches", () => {
   });
 
   it("builds frames and a readable log", () => {
-    const run = playMatch("frames", HOUSE_BOTS.slice(0, 5).concat(SAMPLE_BOTS[2]), 7, 5, 1);
+    const run = playMatch("frames", SIX, 7, 5, 1);
     const h = run.hands[0];
     const frames = buildFrames(h);
     expect(frames[0].seats[1].bet).toBe(1);

@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { BenchmarkRow, Bot, LeagueMeta, Rating } from "@/lib/types";
+import type { Bot, LeagueMeta, Rating } from "@/lib/types";
 import { Icon } from "@/components/icons/Icon";
-import { SampleTag, Segmented, Tag, uiStyles } from "@/components/ui";
+import { Tag, uiStyles } from "@/components/ui";
 import { Avatar } from "@/components/avatar/Avatar";
 import { LeagueClock } from "@/features/league/LeagueClock";
 import { RatingChart } from "@/components/charts/RatingChart";
@@ -12,10 +12,8 @@ import { RegisterButton } from "@/components/nav/RegisterButton";
 import { event } from "@/config/event";
 import { formatDateTime, ordinal } from "@/lib/format";
 import { cautiousRating } from "@/lib/elo";
-import { HOUSE_LEVELS } from "@/lib/poker/bots";
 import s from "./leaderboard.module.css";
 
-type View = "ladder" | "benchmark";
 type SortKey = "cautious" | "rating" | "matches" | "bbPer100" | "name";
 
 function Placements({ last5 }: { last5: number[] }) {
@@ -30,21 +28,7 @@ function Placements({ last5 }: { last5: number[] }) {
   );
 }
 
-function Badges({ levels }: { levels: number[] }) {
-  if (!levels.length) return <span className={s.muted}>–</span>;
-  return (
-    <span className={s.badges} aria-label={`Beats house levels ${levels.join(", ")}`}>
-      {levels.map((l) => (
-        <span key={l} className={s.badge} title={`Beats ${HOUSE_LEVELS[l].name} (level ${l})`} aria-hidden="true">
-          L{l}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-export function Leaderboard({ ratings, bots, benchmark, meta, players }: { players: Bot[]; ratings: Rating[]; bots: Record<string, Bot>; benchmark: BenchmarkRow[]; meta: LeagueMeta }) {
-  const [view, setView] = useState<View>("ladder");
+export function Leaderboard({ ratings, bots, meta, players }: { players: Bot[]; ratings: Rating[]; bots: Record<string, Bot>; meta: LeagueMeta }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "cautious", dir: -1 });
   const [q, setQ] = useState("");
   const leader = ratings.find((r) => !bots[r.botId]?.isHouse)?.botId ?? null;
@@ -73,7 +57,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
     return list;
   }, [ratings, bots, q, sort]);
 
-  const playersRated = ratings.some((r) => bots[r.botId]?.isPlayer);
   const waiting = players.filter((p) => !p.version).length;
   const podium = ratings.filter((r) => !bots[r.botId]?.isHouse).slice(0, 3);
 
@@ -109,24 +92,18 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
     );
   };
 
-  const views = [
-    { value: "ladder" as View, label: "Ladder" },
-    { value: "benchmark" as View, label: "Benchmark" },
-  ];
-
   return (
     <div className="wrap">
       <header className={s.head}>
         <h1 className={s.title}>Leaderboard</h1>
         <p className={s.updated}>
           <Icon name="clock" size={16} />
-          Updated {formatDateTime(meta.updatedAt)} · <LeagueClock meta={meta} />
+          {meta.updatedAt ? `Updated ${formatDateTime(meta.updatedAt)} · ` : null}
+          <LeagueClock meta={meta} />
         </p>
-        {meta.sample || !playersRated ? <SampleTag>{meta.sample ? "Sample results from demo bots" : "Built-in bots play until the first player’s bot is accepted"}</SampleTag> : null}
       </header>
-      <Segmented<View> label="View" value={view} onChange={setView} options={views} className={s.viewSwitch} />
 
-      {view === "ladder" ? (
+      {ratings.length ? (
         <>
           <ol className={s.podium} aria-label="Top three">
             {podium.map((r, i) => {
@@ -169,7 +146,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
                   {header("matches", "Matches")}
                   {header("bbPer100", "bb/100")}
                   <th scope="col">Last 5</th>
-                  <th scope="col">Beats</th>
                 </tr>
               </thead>
               <tbody>
@@ -204,7 +180,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
                       <td>
                         <Placements last5={r.last5} />
                       </td>
-                      <td>{b.isHouse ? <span className={s.muted}>–</span> : <Badges levels={r.badges} />}</td>
                     </tr>
                   );
                 })}
@@ -212,6 +187,11 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
             </table>
             {rows.length === 0 ? <p className={s.emptyRow}>No bot or player matches “{q}”.</p> : null}
           </div>
+
+        </>
+      ) : (
+        <p className={s.lede}>No results yet. The table fills in after the first round.</p>
+      )}
 
           <section className={s.poolBox} aria-labelledby="pool-title">
             <h2 id="pool-title" className={s.h2}>
@@ -238,6 +218,7 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
             <RegisterButton />
           </section>
 
+      {ratings.length ? (
           <section className={s.chartBox} aria-labelledby="chart-title">
             <div className={s.chartHead}>
               <h2 id="chart-title" className={s.h2}>
@@ -253,59 +234,6 @@ export function Leaderboard({ ratings, bots, benchmark, meta, players }: { playe
               label={`Ratings of ${ratings.length} bots over ${meta.rounds} rounds. Highlighted: ${hl ? bots[hl].name : "none"}. The table above lists every bot's current rating.`}
             />
           </section>
-        </>
-      ) : null}
-
-      {view === "benchmark" ? (
-        <section aria-labelledby="bench-title" className={s.bench}>
-          <h2 id="bench-title" className={s.h2}>
-            Benchmark against the house
-          </h2>
-          <p className={s.lede}>
-            Each bot plays 600 fixed benchmark hands against five copies of each house bot. Cells show big blinds won per 100 hands; a badge marks a level the bot beats.
-          </p>
-          <div className={s.tableScroll} data-lenis-prevent>
-            <table className={s.table}>
-              <thead>
-                <tr>
-                  <th scope="col" className={s.botCell}>
-                    Bot
-                  </th>
-                  {HOUSE_LEVELS.map((h) => (
-                    <th key={h.level} scope="col" className={s.numCol}>
-                      <span className={s.levelHead}>
-                        <span>L{h.level}</span>
-                        {h.name}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {benchmark.map((row) => {
-                  const b = bots[row.botId];
-                  return (
-                    <tr key={row.botId}>
-                      <th scope="row" className={s.botCell}>
-                        <span className={s.botInner}>
-                          <Avatar config={b.avatar} seed={b.id} size={32} />
-                          <Link href={`/bots/${b.id}`} className="tap-link">{b.name}</Link>
-                        </span>
-                      </th>
-                      {row.byLevel.map((v, lvl) => (
-                        <td key={lvl} className={`num ${s.numCol} ${s.benchCell}`} data-win={v > 0 || undefined}>
-                          {v > 0 ? <Icon name="badge" size={14} /> : null}
-                          {v > 0 ? "+" : ""}
-                          {v}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
       ) : null}
 
     </div>

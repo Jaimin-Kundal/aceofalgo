@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { PokerTable } from "@/components/table/PokerTable";
-import { LinkButton, SampleTag } from "@/components/ui";
+import { LinkButton, InfoTag } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { RegisterButton } from "@/components/nav/RegisterButton";
 import { seatInfo } from "@/features/table/seatInfo";
@@ -66,14 +66,14 @@ export function Hero() {
               seats={SEATS}
               reveal
               still={still}
-              label="Demo table: six bots playing a hand"
+              label="Live table: six house bots playing a hand"
             />
           ) : null}
           <div className={s.heroTableBar}>
             <span className={s.handNo}>
               Hand {handNo + 1} · {playback.frame?.done ? "finished" : playback.frame?.street ?? "preflop"}
             </span>
-            <SampleTag>The hands on this page are played by demo bots</SampleTag>
+            <InfoTag>The hands on this page are played by house bots</InfoTag>
             {!still ? (
               <button type="button" className={s.pauseBtn} onClick={() => setPaused(!paused)} aria-pressed={paused}>
                 <Icon name={paused ? "play" : "pause"} size={16} />

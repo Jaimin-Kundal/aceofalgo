@@ -3,10 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Bot, Hand, HandSummary, Match } from "@/lib/types";
 import { LinkButton } from "@/components/ui";
+import { numbered } from "@/lib/poker/roster";
 import { getExhibition } from "./exhibitions";
 import { MatchView } from "./MatchView";
 import { HandReplay } from "./HandReplay";
 import s from "./history.module.css";
+
+/** Sessions saved a while ago may hold bots the site no longer has. */
+const REMOVED: Bot = { id: "removed", name: "Removed bot", owner: "", style: "", isHouse: false, icon: "hex" };
 
 function useSaved(id: string) {
   const [data, setData] = useState<{ match: Match; hands: Hand[] } | null | undefined>(undefined);
@@ -54,12 +58,11 @@ export function ExhibitionHand({ id, n, bots }: { id: string; n: number; bots: R
   return (
     <HandReplay
       hand={hand}
-      seatBots={data.match.seats.map((x) => bots[x.botId])}
+      seatBots={numbered(data.match.seats.map((x) => bots[x.botId] ?? REMOVED)) as Bot[]}
       title={`Hand ${n}`}
       matchTitle="Exhibition session"
       matchHref={`/history/${id}`}
       total={data.hands.length}
-      sample={false}
     />
   );
 }

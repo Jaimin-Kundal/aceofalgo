@@ -163,7 +163,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
           <div className={s.track}>
             <div className={s.stage} data-ready={mode === "3d" || undefined}>
               <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
-              <div role="group" aria-label="Demo table: six bots playing a hand">
+              <div role="group" aria-label="Live table: six house bots playing a hand">
                 <ol className={s.labels}>
                   {SEATS.map((seat, i) => {
                     const st = f?.seats[i];

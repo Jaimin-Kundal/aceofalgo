@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getBotMap, getHand, getMatch, isSampleMatch, seatBots } from "@/lib/data";
+import { getBotMap, getHand, getMatch, seatBots } from "@/lib/data";
 import { HandReplay } from "@/features/history/HandReplay";
 import { ExhibitionHand } from "@/features/history/ExhibitionPages";
 
@@ -29,7 +29,6 @@ export default async function HandPage({ params }: Params) {
       matchTitle={`Round ${match.round}, table ${match.table}`}
       matchHref={`/history/${match.id}`}
       total={match.handCount}
-      sample={isSampleMatch(match.id)}
     />
   );
 }

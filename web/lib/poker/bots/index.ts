@@ -4,9 +4,8 @@ import type { Rng } from "../rng";
 import type { HouseStyle } from "@/lib/types";
 
 /**
- * The league's house bots, levels 0-4. Sample bots are the same styles with
- * their own settings. Each bot is a small object with act(obs), like the
- * Python Bot class.
+ * The league's house bots, levels 0-4. Each bot is a small object with
+ * act(obs), like the Python Bot class.
  */
 
 export type BotParams = {

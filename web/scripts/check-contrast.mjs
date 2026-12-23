@@ -5,15 +5,17 @@
  *   node scripts/check-contrast.mjs [baseUrl]
  */
 import { chromium } from "playwright";
+import { liveMatch } from "./live-match.mjs";
 import { existsSync } from "node:fs";
 
 const base = process.argv[2] || "http://localhost:3100";
+const MATCH = await liveMatch(base);
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium"].find(existsSync);
-const ROUTES = ["/", "/arena", "/learn", "/learn/odds-and-monte-carlo", "/history", "/history/r14-t1", "/history/r14-t1/hand/4", "/leaderboard", "/bots/monte", "/settings", "/sign-in", "/status", "/privacy"];
+const ROUTES = ["/", "/arena", "/learn", "/learn/odds-and-monte-carlo", "/history", ...(MATCH ? [MATCH] : []), ...(MATCH ? [`${MATCH}/hand/4`] : []), "/leaderboard", "/bots/house-rock", "/settings", "/sign-in", "/status", "/privacy"];
 const browser = await chromium.launch({ headless: true, executablePath: exe });
 let bad = 0;
 
-const HAND = "/history/r14-t1/hand/4";
+const HAND = MATCH ? `${MATCH}/hand/4` : "/arena";
 const jobs = ["dark", "light"].flatMap((theme) => [
   ...ROUTES.map((route) => ({ theme, route, table: "house" })),
   ...["blue", "oxblood", "slate"].map((table) => ({ theme, route: HAND, table })),

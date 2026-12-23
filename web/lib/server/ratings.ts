@@ -1,14 +1,13 @@
 import type { Match, MatchSeat } from "@/lib/types";
 import { cautiousRating, eloDeltas, ELO_START } from "@/lib/elo";
 import { placements } from "@/lib/poker/match";
-import { getBenchmarkBadges } from "@/lib/benchmark";
 import type { LiveRating } from "./types";
 
 const HISTORY = 300;
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 export function newRating(botId: string): LiveRating {
-  return { botId, rating: ELO_START, matches: 0, cautious: 0, bbPer100: 0, last5: [], history: [], badges: getBenchmarkBadges(botId), peak: ELO_START, bb: 0, hands: 0 };
+  return { botId, rating: ELO_START, matches: 0, cautious: 0, bbPer100: 0, last5: [], history: [], peak: ELO_START, bb: 0, hands: 0 };
 }
 
 type Played = { id: string; round: number; table: number; playedAt: string; botIds: string[]; bbBySession: number[][]; handCount: number; totalPot: number };

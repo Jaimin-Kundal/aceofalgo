@@ -132,6 +132,19 @@ describe("uploads", () => {
   });
 });
 
+describe("a running league without bots", () => {
+  it("starts its first round when the first upload passes", async () => {
+    await store.updateLeague({ state: "running", nextRoundAt: new Date(0).toISOString() });
+    expect(await runner.tick()).toBe(false);
+    expect((await data.getMeta()).nextRoundAt).toBeNull();
+    expect(await data.getRatings()).toEqual([]);
+    expect(await data.getMatches()).toEqual([]);
+    await accepted("p-a");
+    expect(await runner.tick()).toBe(true);
+    expect((await store.getLeague()).openRound).toBe(1);
+  });
+});
+
 describe("the job queue", () => {
   it("gives each job to one worker and takes it back when the worker vanishes", async () => {
     const p = await player("p-a");

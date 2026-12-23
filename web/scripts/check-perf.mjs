@@ -5,11 +5,13 @@
  *   node scripts/check-perf.mjs [baseUrl]
  */
 import { chromium } from "playwright";
+import { liveMatch } from "./live-match.mjs";
 import { existsSync } from "node:fs";
 
 const base = process.argv[2] || "http://localhost:3100";
+const MATCH = await liveMatch(base);
 const exe = process.env.CHROME_PATH || ["/opt/brave.com/brave/brave", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
-const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/history", "/history/r14-t1/hand/4", "/leaderboard", "/settings"];
+const ROUTES = ["/", "/arena", "/learn", "/learn/poker-in-10-minutes", "/history", ...(MATCH ? [`${MATCH}/hand/4`] : []), "/leaderboard", "/settings"];
 const browser = await chromium.launch({ headless: true, executablePath: exe, args: ["--no-sandbox", "--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=gl"] });
 let bad = 0;
 // Warm up the browser and server once, uncounted.

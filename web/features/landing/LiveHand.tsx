@@ -1,16 +1,16 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Hand } from "@/lib/types";
-import { botById } from "@/lib/poker/roster";
+import type { Bot, Hand } from "@/lib/types";
+import { HOUSE_LINEUP, houseBot, numbered } from "@/lib/poker/roster";
 import { playExhibitionHand, sessionBots, findShowcaseHand } from "@/lib/poker/exhibition";
 import { handLog, type LogLine } from "@/lib/poker/replay";
 import { usePlayback } from "@/features/table/usePlayback";
 import { useReducedMotion } from "@/components/settings/SettingsProvider";
 import { usePageVisible } from "./motion";
 
-/** The demo bots at the landing page's table: house bots and sample bots. */
-export const LANDING_LINEUP = ["house-shark", "bluff-stack", "house-rock", "monte", "house-maniac", "tight-lines"].map((id) => botById(id)!);
+/** The house bots at the landing page's table. */
+export const LANDING_LINEUP = numbered(HOUSE_LINEUP.map(houseBot)) as Bot[];
 
 type LiveHandValue = {
   hand: Hand;
@@ -32,7 +32,7 @@ export const useLiveHand = () => {
 
 const names = (seat: number) => LANDING_LINEUP[seat].name;
 
-/** Loops real hands between the demo bots, pausing off screen or when asked. */
+/** Loops real hands between the house bots, pausing off screen or when asked. */
 export function LiveHandProvider({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   const visible = usePageVisible();

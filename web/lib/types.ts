@@ -1,6 +1,5 @@
 /**
- * League data shapes. Phase 1 reads them from JSON in data/; later the same
- * shapes come from Supabase tables with the same names.
+ * League data shapes, as pages use them.
  *
  * Cards are two-character strings: rank (2-9, T, J, Q, K, A) then suit
  * (s, h, d, c), e.g. "As", "Td".
@@ -11,22 +10,19 @@ import type { AvatarConfig } from "./avatar";
 export type Bot = {
   id: string;
   name: string;
-  /** Who runs it: a player's name, "House" or "Demo". */
+  /** Who runs it: a player's name, or "House". */
   owner: string;
   style: string; // one-line description
   isHouse: boolean;
   houseLevel?: number;
   icon: string; // id of one of our own SVG icons
-  /** Built-in demo entries that play until the first player's bot is accepted. */
-  isSample?: boolean;
   /** A registered player's bot. */
   isPlayer?: boolean;
   /** Version of the player's bot that plays; missing until one passes its check. */
   version?: number;
   avatar?: AvatarConfig;
-  /** Which house style a sample bot is built on, and its tuned settings. */
+  /** How a house bot plays. */
   base?: HouseStyle;
-  params?: Record<string, number>;
 };
 
 export type HouseStyle = "random" | "station" | "rock" | "maniac" | "shark";
@@ -39,7 +35,6 @@ export type Rating = {
   bbPer100: number;
   last5: number[]; // placements 1-6
   history: { round: number; rating: number }[];
-  badges: number[]; // house levels beaten
   peak: number;
 };
 
@@ -99,19 +94,13 @@ export type HandSummary = {
   showdown: boolean;
 };
 
-export type BenchmarkRow = {
-  botId: string;
-  /** bb/100 against house levels 0-4, by level. */
-  byLevel: number[];
-};
-
 export type LeagueMeta = {
-  updatedAt: string;
+  /** When the last round finished; null before the first one. */
+  updatedAt: string | null;
   rounds: number;
-  /** True until the first live round has been played. */
-  sample: boolean;
   state: "stopped" | "running" | "ended";
   season: number;
+  /** While running, null means: waiting for a player's bot. */
   nextRoundAt: string | null;
   roundMinutes: number;
   uploadsOpen: boolean;

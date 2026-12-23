@@ -111,9 +111,9 @@ export function Switch({ label, checked, onChange, hideLabel }: { label: string;
   );
 }
 
-export function SampleTag({ children = "Sample data" }: { children?: ReactNode }) {
+export function InfoTag({ children }: { children: ReactNode }) {
   return (
-    <span className={s.sample}>
+    <span className={s.info}>
       <Icon name="info" size={14} />
       {children}
     </span>

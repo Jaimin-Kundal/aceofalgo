@@ -2,7 +2,7 @@
 
 import { currentAdmin } from "@/lib/server/auth";
 import { refreshSite } from "@/lib/server/refresh";
-import { cancelRound, playRound, tick } from "@/lib/server/runner";
+import { canPlay, cancelRound, playRound, tick, wakeLeague } from "@/lib/server/runner";
 import { retryFailed } from "@/lib/server/jobs";
 import { store } from "@/lib/server/store";
 import { ROUND_MINUTES } from "@/features/admin/options";
@@ -31,7 +31,8 @@ export async function startMatches() {
     if (l.state === "running") return { ok: true, message: "Matches are already running." };
     await store.updateLeague({ state: "running", nextRoundAt: new Date().toISOString() });
     await tick();
-    return { ok: true, message: "Matches are running.", log: "Started matches" };
+    const waiting = (await store.getLeague()).nextRoundAt === null;
+    return { ok: true, message: waiting ? "Matches are on. The first round starts as soon as a player’s bot passes its check." : "Matches are running.", log: "Started matches" };
   });
 }
 
@@ -46,9 +47,9 @@ export async function playOneRound() {
   return asAdmin(async () => {
     const l = await store.getLeague();
     if (l.state === "ended") return { ok: false, message: "The league has ended. Reopen it first." };
+    if (!(await store.listPlayers()).some(canPlay)) return { ok: false, message: "No player’s bot has passed its check yet, so nobody can play." };
     if (!(await playRound(l))) return { ok: false, message: "A round is being played right now. Try again in a moment." };
-    const open = (await store.getLeague()).openRound !== null;
-    return { ok: true, message: `Round ${l.round + 1} ${open ? "has started. Results appear when every table is done." : "is finished."}`, log: `${open ? "Started" : "Played"} round ${l.round + 1}` };
+    return { ok: true, message: `Round ${l.round + 1} has started. Results appear when every table is done.`, log: `Started round ${l.round + 1}` };
   });
 }
 
@@ -56,7 +57,7 @@ export async function setRoundMinutes(minutes: number) {
   return asAdmin(async () => {
     if (!ROUND_MINUTES.includes(minutes)) return { ok: false, message: "Choose one of the listed times." };
     const l = await store.getLeague();
-    await store.updateLeague({ roundMinutes: minutes, ...(l.state === "running" ? { nextRoundAt: new Date(Date.now() + minutes * 60_000).toISOString() } : {}) });
+    await store.updateLeague({ roundMinutes: minutes, ...(l.nextRoundAt ? { nextRoundAt: new Date(Date.now() + minutes * 60_000).toISOString() } : {}) });
     return { ok: true, message: `A round every ${minutes} min.`, log: `Set a round every ${minutes} min` };
   });
 }
@@ -115,6 +116,7 @@ export async function setInPool(playerId: string, inPool: boolean) {
     const p = (await store.listPlayers()).find((x) => x.id === playerId);
     if (!p) return { ok: false, message: "That player no longer exists." };
     await store.updatePlayer(p.id, { inPool: Boolean(inPool) });
+    await wakeLeague();
     return { ok: true, message: `${p.botName} is ${inPool ? "back in" : "out of"} the pool.`, log: `${inPool ? "Returned" : "Removed"} ${p.botName} ${inPool ? "to" : "from"} the pool` };
   });
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { event } from "@/config/event";
 import type { Bot, Match, Rating } from "@/lib/types";
 import { Icon } from "@/components/icons/Icon";
-import { LinkButton, SampleTag } from "@/components/ui";
+import { LinkButton } from "@/components/ui";
 import { RegisterButton } from "@/components/nav/RegisterButton";
 import { Avatar } from "@/components/avatar/Avatar";
 import { Reveal } from "./Reveal";
@@ -49,8 +49,7 @@ function placeLabel(p: number) {
   return ["1st", "2nd", "3rd", "4th", "5th", "6th"][p - 1] ?? `${p}th`;
 }
 
-export function LadderPreview({ ratings, matches, bots, sample }: { sample: boolean; ratings: Rating[]; matches: Match[]; bots: Record<string, Bot> }) {
-  const playersRated = ratings.some((r) => bots[r.botId]?.isPlayer);
+export function LadderPreview({ ratings, matches, bots }: { ratings: Rating[]; matches: Match[]; bots: Record<string, Bot> }) {
   const top = ratings.filter((r) => !bots[r.botId]?.isHouse).slice(0, 5);
   return (
     <Reveal as="section" className={`night ${s.ladder}`} aria-labelledby="ladder-title">
@@ -59,7 +58,6 @@ export function LadderPreview({ ratings, matches, bots, sample }: { sample: bool
           <h2 id="ladder-title" className={s.h2}>
             The ladder right now
           </h2>
-          {sample || !playersRated ? <SampleTag>{sample ? "Sample results from demo bots" : "Played live by the built-in bots"}</SampleTag> : null}
         </div>
         <div className={s.ladderGrid}>
           <div>
