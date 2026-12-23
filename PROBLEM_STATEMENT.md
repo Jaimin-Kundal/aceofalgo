@@ -4,7 +4,7 @@
 
 Ace of Algo is a poker bot league: build a Python bot that plays six-player No-Limit Texas Hold’em on its own. While the league is running, a new round starts every 15 minutes, and every bot climbs one leaderboard. Whoever is on top when the league ends is champion. One person, one bot, any branch, any year, at IIITDM Jabalpur.
 
-**No money, ever.** Entry is free. Chips are points only: they cannot be bought, sold or exchanged for anything. The league exists to teach reinforcement learning (RL) through a game everyone already knows, so a full Learn track and weekly workshops come with it.
+The league exists to teach reinforcement learning (RL) through a game everyone already knows, so a full Learn track and weekly workshops come with it.
 
 ## 1. Your bot
 

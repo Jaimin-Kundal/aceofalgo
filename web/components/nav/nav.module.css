@@ -155,10 +155,6 @@
   gap: 12px;
   margin-top: 32px;
 }
-.sheetRegister p {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
 
 @media (max-width: 900px) {
   .desktopNav {

@@ -17,7 +17,6 @@ const RULE_ROWS = [
   { k: "Scoring", v: `${R.dealsPerMatch} deals × ${R.sessionsPerMatch} sessions = ${R.handsPerMatch} hands a match, counted in big blinds won. Ladder order: cautious Elo rating.` },
   { k: "Pool", v: `${R.pool}. ${R.champion}` },
   { k: "Fair play", v: `${R.hardware}. ${R.submission}` },
-  { k: "Money", v: R.money },
 ];
 
 export function RulesAtAGlance() {
@@ -141,7 +140,6 @@ export function Closing({ fan }: { fan: React.ReactNode }) {
               Open the Arena
             </LinkButton>
           </div>
-          <p className={s.closingFree}>Free entry. Chips are points only.</p>
         </div>
       </div>
     </Reveal>

@@ -43,7 +43,7 @@ Hand histories (“Seat 3 raises to 6”), replays, ratings, a starter kit with 
 ## Brand Commitments
 
 - Name: Ace of Algo. Institute: IIITDM Jabalpur.
-- No money, ever. Entry is free; chips are points only. The look is inspired by casinos, but nothing may suggest playing for money.
+- No money is involved, and the organiser chose not to say so on the site: do not add such a line back. The look is inspired by casinos, but nothing may suggest playing for money.
 - Cards, chips and icons are the league’s own designs: no copied decks, casino brands or logos.
 
 ## Evidence on Hand

@@ -18,7 +18,6 @@ export function SiteFooter() {
           <p>
             {event.name} {event.edition} · {event.institute}
           </p>
-          <p className={s.free}>No money, ever. Entry is free and chips are points only.</p>
         </div>
         <nav aria-label="Footer" className={s.links}>
           <ul>

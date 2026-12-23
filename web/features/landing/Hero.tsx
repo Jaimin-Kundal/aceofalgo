@@ -52,9 +52,6 @@ export function Hero() {
               <Icon name="badge" size={18} /> Free entry
             </li>
           </ul>
-          <p className={s.noMoney}>
-            <strong>No money, ever.</strong> Chips are points: they can’t be bought, sold or exchanged for anything.
-          </p>
         </div>
 
         <div className={s.heroTable} data-slot data-flat={mode === "2d" || undefined} ref={ref}>

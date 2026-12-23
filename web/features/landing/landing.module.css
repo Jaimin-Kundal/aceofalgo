@@ -77,16 +77,6 @@
 .facts svg {
   color: var(--accent-text);
 }
-.noMoney {
-  max-width: 46ch;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-.noMoney strong {
-  color: var(--ink);
-}
 .heroTable {
   display: grid;
   gap: 12px;
@@ -142,9 +132,6 @@
   }
   .facts {
     order: 2;
-  }
-  .noMoney {
-    order: 3;
   }
   .hero {
     align-items: start;
@@ -1058,7 +1045,4 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-.closingFree {
-  font-size: var(--text-sm) !important;
 }

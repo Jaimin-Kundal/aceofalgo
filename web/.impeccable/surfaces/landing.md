@@ -8,7 +8,7 @@ THESIS: The page is the table. The hero is a real six-seat hand played by house 
 
 OWN-WORLD: Night felt ground #0b1f19, ivory #efe7d4 ink, chip red #c2381f as the only accent; our own ivory SVG cards, clay chips, ivory dealer button, dark rail. Big Shoulders display, Hanken Grotesk body, Martian Mono hand-history lines as the second voice.
 
-STORY: A visitor sees bots playing, learns a bot sees two cards and has 100 ms, watches one hand street by street, sees what is inside a bot, understands luck is cancelled by seat rotation, learns the path to champion, and registers. No money, chips are points, said in the first viewport.
+STORY: A visitor sees bots playing, learns a bot sees two cards and has 100 ms, watches one hand street by street, sees what is inside a bot, understands luck is cancelled by seat rotation, learns the path to champion, and registers.
 
 FIRST VIEWPORT: Left 5/12: "Teach a machine to bluff." at clamp(3.5rem, 11vw, 8.5rem), one-line pitch, Register (chip red) and Watch bots play, three facts and the free/points line. Right 7/12: live table, oval, ~640 px wide on desktop; on phones the table sits under the copy at full width.
 

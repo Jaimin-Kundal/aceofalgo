@@ -77,7 +77,6 @@ export const event = {
     leaderboardOrder: "Cautious rating = rating − 2 × 350 / √(1 + matches played)",
     pool: "One pool: every bot can meet every other bot, from the first round to the last",
     champion: "There is no separate final. Whoever tops the leaderboard when the organisers end the league is champion.",
-    money: "None. Entry is free and chips are points only: they cannot be bought, sold or exchanged for anything.",
   },
 
   faqs: [
@@ -88,10 +87,6 @@ export const event = {
     {
       q: "Can first-years join?",
       a: "Yes. Any branch, any year. A rule-based bot that folds weak hands and raises strong ones already beats two of the house bots.",
-    },
-    {
-      q: "Is any money involved?",
-      a: "No, never. Entry is free and chips are points only. They cannot be bought, sold or exchanged for anything.",
     },
     {
       q: "Can I use neural networks?",

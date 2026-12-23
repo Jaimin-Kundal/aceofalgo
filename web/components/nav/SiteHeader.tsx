@@ -127,7 +127,6 @@ export function SiteHeader() {
           ) : null}
           <div className={s.sheetRegister}>
             <RegisterButton size="lg" onClick={() => setOpen(false)} />
-            <p>Free entry. Chips are points only.</p>
           </div>
         </nav>
       </div>

@@ -19,9 +19,6 @@
 .brand p {
   color: var(--ink-muted);
 }
-.free {
-  max-width: 40ch;
-}
 .links ul {
   display: flex;
   flex-wrap: wrap;

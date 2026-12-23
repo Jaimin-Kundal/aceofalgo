@@ -15,7 +15,7 @@ const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--ff-
 
 export const metadata: Metadata = {
   title: { default: `${event.name}: a poker bot league at ${event.institute}`, template: `%s · ${event.name}` },
-  description: `${event.pitch} Free entry; chips are points only. ${event.entry.rule} at ${event.institute}.`,
+  description: `${event.pitch} ${event.entry.rule} at ${event.institute}.`,
   openGraph: { title: event.name, description: event.tagline, type: "website" },
   icons: { icon: "/icon.svg" },
 };

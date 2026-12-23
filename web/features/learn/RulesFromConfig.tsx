@@ -18,7 +18,6 @@ export function RulesFromConfig() {
     ["Leaderboard order", R.leaderboardOrder],
     ["Pool", `${R.pool}.`],
     ["Champion", R.champion],
-    ["Money", R.money],
   ];
   return (
     <div className={s.tableScroll}>
