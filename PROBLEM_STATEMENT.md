@@ -184,13 +184,14 @@ The organisers can remove a bot that breaks these rules.
 
 ## 8. Getting started
 
-Download the starter kit from the website and install it with Python 3.11 or newer:
+Install the league library with Python 3.11 or newer:
 
 ```
-pip install .
+pip install aceofalgo
+aceofalgo new my_bot.py                # writes a bot that already works
 aceofalgo play my_bot.py --hands 5     # watch it play
 aceofalgo eval my_bot.py --matches 5   # measure it against the house bots
 aceofalgo validate my_bot.py           # the check it gets when you upload it
 ```
 
-`my_bot.py` already works, so change one thing and run it again. The Learn track goes from the rules of poker to training your own network.
+Change one thing in `my_bot.py` and run it again. The Learn track goes from the rules of poker to training your own network.

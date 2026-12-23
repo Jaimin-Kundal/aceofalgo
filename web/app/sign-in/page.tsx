@@ -37,7 +37,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         ) : localCodeReady() ? (
           <LocalSignIn next={target} domain={event.mailDomain} />
         ) : (
-          <p className={s.error}>Sign-in is not set up on this server yet. Organisers: see SETUP.md.</p>
+          <p className={s.error}>Sign-in is not set up on this server yet. Organisers: see deploy/SETUP.md.</p>
         )}
         <p className={s.small}>We store your name, institute mail and avatar. Your mail is shown only to the organisers.</p>
       </div>

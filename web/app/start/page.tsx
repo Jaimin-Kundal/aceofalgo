@@ -5,7 +5,6 @@ import { CodeBlock } from "@/components/code/CodeBlock";
 import { Icon } from "@/components/icons/Icon";
 import { LinkButton } from "@/components/ui";
 import { event } from "@/config/event";
-import { GetLibrary } from "@/features/start/GetLibrary";
 import { progress, STEP_TITLES, type StepId } from "@/features/start/steps";
 import { currentPlayer } from "@/lib/server/auth";
 import { whyClosed } from "@/lib/server/bots";
@@ -49,7 +48,7 @@ export default async function StartPage() {
     library: (
       <>
         <p>It holds the same game engine the league runs, five house bots to play against, and the upload check. You need Python 3.11 or newer.</p>
-        <GetLibrary />
+        <CodeBlock lang="bash" code="pip install aceofalgo" />
       </>
     ),
     test: (

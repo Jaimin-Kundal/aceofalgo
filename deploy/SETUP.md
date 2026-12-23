@@ -1,6 +1,23 @@
 # Setting up Ace of Algo
 
-The league has two parts: the **website**, and the **worker** that runs players’ bots. On one computer both work without any accounts; see [README.md](README.md). Players and results are then saved in `web/.data/`.
+The league has two parts: the **website**, and the **worker** that runs players’ bots. This page is for organisers; players only need the [README](../README.md).
+
+## On one computer
+
+This needs no accounts. Players and results are saved in `web/.data/`.
+
+You need Node 24, Python 3.11 or newer and Docker.
+
+```
+git clone https://github.com/Jaimin-Kundal/aceofalgo.git && cd aceofalgo
+cd web && npm install && cd ..
+docker build -f docker/Dockerfile -t aceofalgo-sandbox .
+./restart.sh                       # the website, http://localhost:3000
+python worker/worker.py            # in a second terminal: checks uploads, plays matches
+```
+
+The website also runs without the worker. Uploads and rounds with players’ bots then wait until it is started.
+
 
 To try sign-in and the admin panel before Google is connected, make a file called `web/.env.local` with these two lines, then restart:
 
@@ -11,7 +28,9 @@ LOCAL_SIGN_IN_CODE=any-8-or-more-characters
 
 Open `/admin` and sign in with that address and code. Any made-up `@iiitdmj.ac.in` address works for trying the player side.
 
-To open it to students you need the five things below. 1 to 3 have free plans.
+## Online
+
+To open it to students you need parts 1 to 5 below. The first three have free plans.
 
 ## 1. Google sign-in
 
@@ -66,20 +85,12 @@ If the worker is off, nothing is lost: uploads and rounds wait. `/admin` and `/s
 
 ## 6. Publishing the library
 
-This lets players run `pip install aceofalgo` instead of downloading the starter kit. Publishing is public and a version number can never be used twice. You need this repository on GitHub.
+Players install the library with `pip install aceofalgo`. Version 0.1.0 is on pypi.org/project/aceofalgo. PyPI trusts the workflow `.github/workflows/release.yml`, so there is no password to store. To publish the next version:
 
-Once:
+1. Raise `__version__` in `aceofalgo/__init__.py`, run `python scripts/build_kit.py`, commit, and push to `main`. A version number can never be used twice.
+2. `git tag v0.1.1 && git push origin v0.1.1`, with the same number. GitHub tests, builds and publishes it.
 
-1. Make an account on pypi.org, confirm your mail and turn on two-factor sign-in.
-2. Open pypi.org/manage/account/publishing and, under "Add a new pending publisher" for GitHub, enter: project `aceofalgo`, owner `Jaimin-Kundal`, repository `aceofalgo`, workflow `release.yml`, environment `pypi`.
-3. On GitHub, open the repository's Settings, then Environments, and make one called `pypi`.
-
-For every release:
-
-1. Raise `__version__` in `aceofalgo/__init__.py` (the first one can stay `0.1.0`), run `python scripts/build_kit.py`, commit and push.
-2. `git tag v0.1.0 && git push origin v0.1.0`, with the same number. GitHub tests, builds and publishes it.
-
-After the first release, set `libraryOnPip: true` in `web/config/event.ts`, so the website shows the pip command. If a later release changes the engine, update the website and the match computer too, so players test against the same engine.
+If the engine changed, update the website and the match computer too, so players test against the same engine.
 
 ## Running the league
 
@@ -88,3 +99,47 @@ After the first release, set `libraryOnPip: true` in `web/config/event.ts`, so t
 3. To finish fairly, close uploads, let the bots play on for a day or so, then press "End the league". The champion and the final ranking appear on `/results`, and every ranked player gets a message.
 
 Until the first player’s bot passes its check there is nothing to play, so a started league waits and begins its first round at that moment. The worker’s questions keep rounds on time, also on hosting that sleeps between visits, such as Vercel.
+
+## How it fits together
+
+1. A player uploads `bot.py` on the website, which stores it and queues a check.
+2. The **worker** asks the website for work, runs the bot in a locked Docker container and reports the result. It can run on any computer: it only makes outgoing calls, and never gets the database keys.
+3. When a round is due, the website draws the tables. The worker plays them, and the website saves ratings, hands and reports once the whole round is in.
+
+| Path | What it holds |
+| --- | --- |
+| `web/` | The website: Next.js, TypeScript, Three.js, GSAP |
+| `web/config/event.ts` | Event details and rules shown on the site |
+| `web/content/learn/` | Lessons |
+| `PROBLEM_STATEMENT.md` | The rules, also shown on the site at `/rules` |
+| `web/lib/server/` | Sign-in, storage, uploads, the job queue and rounds |
+| `aceofalgo/` | The league library in Python: engine, house bots, tools and sandbox |
+| `worker/` | The program that runs players’ bots |
+| `docker/` | The sandbox image |
+| `starter-kit/`, `examples/` | What players download. `python scripts/build_kit.py` rebuilds it after a change to the library |
+| `supabase/` | Database tables and their test |
+| `deploy/` | Setup for the computer that runs the worker |
+| [web/PRODUCT.md](../web/PRODUCT.md), [web/DESIGN.md](../web/DESIGN.md) | Product and design decisions |
+
+## Tests
+
+```
+pip install -e ".[dev]"
+python -m pytest                                 # library, worker, lessons, starter kit
+ACEOFALGO_DOCKER_TESTS=1 python -m pytest tests/test_sandbox.py
+cd web && npm test && npm run typecheck
+./supabase/test.sh                               # database, on throwaway containers
+```
+
+GitHub runs all of these on every pull request. `web/scripts/check-*.mjs` test the site in a real browser; each file says how to start it.
+
+## Status on 23 December 2026
+
+Everything a player needs works from start to finish: register, upload, check, play, climb.
+
+**Left before opening it to students**
+
+- [ ] Google sign-in client, Supabase project, website hosting and a computer for the worker: parts 1 to 5 above
+- [ ] Read the 10 lessons and remove `draft: true` from each
+- [ ] Read sections 4 to 8 of `PROBLEM_STATEMENT.md`, which were written to match what the league does
+- [ ] Community link and contact address in `web/config/event.ts` (hidden until set)
