@@ -49,8 +49,12 @@ List the organisers' addresses in `ADMIN_EMAILS`, separated by commas, and resta
 ## 3. Database (needed when hosted)
 
 1. Make a project on supabase.com.
-2. Open SQL Editor, paste `supabase/schema.sql`, press Run. Do this again after an update that changes the file; it keeps your data.
+2. Create the tables: `supabase link --project-ref YOUR-PROJECT`, then `supabase db push --remote`. Do the push again after an update, before updating the website; it keeps your data. [supabase/README.md](../supabase/README.md) has the details, a way without the command line, and how to make backups.
 3. Put the project URL and the **secret** key in `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Never put the secret key in a `NEXT_PUBLIC_` variable.
+
+Room: the newest 1,000 matches keep their hands, about 50 MB in all. Results are kept for good, about 2 KB per match. With 50 bots that is under 2 MB a day; with 300 bots about 10 MB a day, so the free plan's 500 MB lasts around five weeks. Longer rounds slow this down.
+
+To delete a player's account, delete their row in the `players` table. Their uploads, reports and messages go with it.
 
 Supabase pauses free projects after about a week with little activity. The worker's questions keep it awake while it runs. Press "Restore" in its dashboard if it happens anyway.
 
@@ -72,6 +76,15 @@ sudo /opt/aceofalgo/deploy/setup.sh
 sudo nano /etc/aceofalgo.env          # SITE_URL, and the same WORKER_TOKEN as on the website
 sudo systemctl start aceofalgo-worker
 ```
+
+**No spare computer?** Rent one on Google Cloud. From your own computer, with the [gcloud tool](https://cloud.google.com/sdk/docs/install) and a project that has billing:
+
+```
+gcloud auth login
+PROJECT=your-project ./deploy/gcp/create.sh
+```
+
+It says what it will create, asks first, installs the worker, and prints the last steps. The machine (2 CPU cores, 8 GB, Mumbai) is billed for as long as it runs, so stop it between events and run `./deploy/gcp/delete.sh` when the league is over. Check the price in Google's [calculator](https://cloud.google.com/products/calculator) and set a budget alert in the billing page first.
 
 | To | Run |
 | --- | --- |
@@ -117,8 +130,8 @@ Until the first player’s bot passes its check there is nothing to play, so a s
 | `worker/` | The program that runs players’ bots |
 | `docker/` | The sandbox image |
 | `starter-kit/`, `examples/` | What players download. `python scripts/build_kit.py` rebuilds it after a change to the library |
-| `supabase/` | Database tables and their test |
-| `deploy/` | Setup for the computer that runs the worker |
+| [supabase/](../supabase/README.md) | Database design, migrations and their test |
+| `deploy/` | Setup for the computer that runs the worker; `deploy/gcp/` rents one on Google Cloud |
 | [web/PRODUCT.md](../web/PRODUCT.md), [web/DESIGN.md](../web/DESIGN.md) | Product and design decisions |
 
 ## Tests

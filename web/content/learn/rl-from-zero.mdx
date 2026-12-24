@@ -3,28 +3,28 @@ title: RL from zero
 part: Learning
 order: 1
 minutes: 15
-summary: Rewards, states and Q-learning, explained with poker examples and small numbers before any formula.
+summary: Let your bot learn from its own results. States, rewards and Q-learning, explained with poker and small numbers.
 draft: true
 ---
 
-So far, you wrote the strategy yourself. In <Term id="reinforcement-learning">reinforcement learning</Term> (RL), the bot writes it: it plays, sees what happens, and slowly learns which choices pay.
+So far you have written the strategy yourself. In <Term id="reinforcement-learning">reinforcement learning</Term>, or RL, the bot works it out. It plays, sees what each choice earned, and does more of what paid. You don’t need any machine learning for this lesson.
 
 ## The loop
 
-Every RL problem has the same loop:
+RL has its own words for things you already know:
 
-1. The **agent** (your bot) looks at the **state** (what it can see).
+1. The **agent** is your bot. It looks at the **state**, which is what it can see.
 2. It picks an **action**.
-3. The **environment** (the table) responds and gives a **reward** (chips won or lost).
-4. Repeat.
+3. The **environment**, here the poker table, answers with a **reward**: chips won or lost.
+4. Then it starts again.
 
-The agent’s job is to pick actions that make the total reward as large as possible over time.
+The bot is trying to collect as much reward as it can over time, rather than on any single move.
 
 <RlLoopFigure />
 
 ## States and actions in poker
 
-A **state** is everything your bot knows at a decision. For a first RL bot, keep it tiny:
+A real poker hand has too many details to learn at once, so describe it with just three:
 
 | Part of the state | Possible values |
 | --- | --- |
@@ -32,49 +32,59 @@ A **state** is everything your bot knows at a decision. For a first RL bot, keep
 | Street | preflop, flop, turn, river |
 | Facing a bet? | yes, no |
 
-That is 3 × 4 × 2 = 24 states. The **actions** are the league’s five: fold, check/call, half pot, pot, all-in.
+That makes 3 × 4 × 2 = 24 possible states. In each one the bot can pick from the league’s five actions: fold, check or call, half pot, pot, all-in.
 
 ## Rewards come late
 
-You only find out if a decision was good when the hand ends. If you raise on the flop and win 40 chips on the river, which decision earned them? RL handles this by passing credit backwards through the decisions of the hand.
+Say you raise on the flop, bet again on the turn, and win 40 chips on the river. Which decision earned them?
 
-The total reward from a decision to the end of the hand is called the **return**. For one hand of poker it is simply the chips you won or lost from that point on.
+You can’t really tell from one hand, so RL shares the credit. Each decision is judged by everything that came after it. The total reward from a decision to the end of the hand is called its **return**. In poker, that is the chips you won or lost from that point on.
 
 ## Q-values: how good is an action?
 
-A <Term id="q-value">Q-value</Term> is the bot’s guess of the return it will get if it takes action *a* in state *s*. Store one number per state and action: 24 states × 5 actions = 120 numbers. That table is your whole strategy: in each state, pick the action with the highest Q.
+A <Term id="q-value">Q-value</Term> is the bot’s guess at the return for one action in one state. In other words: “if I do this here, how many chips do I expect to end up with?”
 
-<Example title="A Q-table row">
-State: *strong hand, flop, facing a bet*. Current guesses: fold −3, call +4, half pot +6, pot +7, all-in +2. The bot raises the pot.
+With 24 states and 5 actions, there are 120 guesses. Put them in a table and that table is the strategy. To play, find the row for your state and take the action with the highest number.
+
+<Example title="One row of the table">
+State: *strong hand, flop, facing a bet*. The guesses are fold −3, call +4, half pot +6, pot +7, all-in +2.
+
+Pot is the highest, so the bot raises the pot.
 </Example>
 
 <QRowFigure />
 
 ## Learning from one hand
 
-At first every Q is 0. After each hand, nudge each Q you used toward what actually happened.
+Every guess starts at 0. After each hand, move the guesses you used a little closer to what happened.
 
 <Example title="One update">
-In state *medium, turn, no bet* the bot checked, and from there it went on to lose 6 chips. Its old guess was Q = 2. The surprise is −6 − 2 = −8. With a learning rate of 0.1, the new guess is 2 + 0.1 × (−8) = 1.2.
+The state was *medium hand, turn, no bet*. The bot guessed that checking was worth 2 chips, but it went on to lose 6.
+
+It was off by −6 − 2 = −8. Move one tenth of the way: 2 + 0.1 × (−8) = 1.2. That is the new guess.
 </Example>
 
 <QUpdateFigure />
 
-Small steps matter. One hand is noisy: you can play perfectly and lose. A learning rate of 0.1 means each hand moves the guess only a little, so the table ends up close to the average return.
+The 0.1 is the **learning rate**. Why not jump straight to −6? Because one hand is mostly luck, and you can play perfectly and still lose. Small steps let the luck cancel out, and the guess ends up near the average result.
 
-That update, written generally, is:
+As a formula:
 
 ```text
 new Q(s, a) = old Q(s, a) + learning_rate × (target − old Q(s, a))
 ```
 
-In **Q-learning**, the target is the reward plus the best Q of the next state. For the last decision of a hand, it is just the chips won or lost.
+Here *s* is the state, *a* is the action, and the target is what you are moving towards. In **Q-learning**, the target is the reward plus the best Q-value in the next state. For the last decision of a hand there is no next state, so it is just the chips won or lost.
 
 ## Explore, then exploit
 
-If the bot always picks the best-looking action, it never tries the others, and it can get stuck. The fix is **ε-greedy**: with a small chance ε (say 10%), pick a random action instead. Start with more exploring, then lower ε as the table improves.
+A bot that always picks its current favourite never finds out whether something else is better. Suppose calling happens to win the first time. It might then call forever.
+
+So make it try things. With a small chance, say 10%, it picks a random action. That chance is written ε (epsilon), and the method is called **ε-greedy**. Start with a high ε while the bot knows nothing, then lower it as the table gets better.
 
 ## A tabular Q-learner
+
+“Tabular” means the guesses live in a table. This version keeps things simple: it uses the final chips as the target for every decision in the hand.
 
 ```python
 import random
@@ -103,8 +113,12 @@ class QLearner:
         self.trail = []
 ```
 
-Train it offline, on your laptop, against the house bots for many thousands of hands. Then copy the finished table into `bot.py` as a dictionary and set ε to 0 so it only uses what it learned. Remember that in the arena your bot forgets everything between sessions, so all the learning must happen before you submit.
+Train it on your laptop against the house bots for many thousands of hands. Then copy the finished table into `bot.py` as a dictionary and set ε to 0, so it stops experimenting.
+
+All the learning has to happen before you upload. In the arena, your bot forgets everything between sessions.
 
 ## Why tables run out
 
-24 states is a cartoon of poker. Add position, pot size and the number of opponents and the table explodes, and most states are visited too rarely to learn anything. The next lesson replaces the table with a small neural network that can generalise between similar states.
+24 states is a very rough picture of poker. Add position, pot size and the number of opponents, and the table gets huge. Most rows are then visited so rarely that their guesses never get good.
+
+In the next lesson, a small neural network replaces the table. It can make a sensible guess for a state it has never seen, based on similar ones.

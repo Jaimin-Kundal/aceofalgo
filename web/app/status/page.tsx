@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import { getMeta } from "@/lib/data";
 import { isOnline } from "@/lib/server/jobs";
@@ -26,7 +27,9 @@ export default async function StatusPage() {
   ];
   return (
     <div className="wrap">
-      <h1 className={s.title}>Status</h1>
+      <PageBand tone="lilac">
+        <h1 className={s.title}>Status</h1>
+      </PageBand>
       <table className={s.table}>
         <tbody>
           {rows.map(([k, v]) => (

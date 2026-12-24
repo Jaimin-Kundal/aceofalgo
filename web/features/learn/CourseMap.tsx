@@ -24,8 +24,10 @@ export function CourseMap({ parts }: { parts: { name: string; lessons: LessonMet
         {parts.map((part, pi) => (
           <li key={part.name} className={s.part}>
             <h2 className={s.partTitle}>
-              <span className={s.partNo}>Part {pi + 1}</span>
               {part.name}
+              <span className={s.partNo}>
+                Part {pi + 1} · {part.lessons.reduce((a, l) => a + l.minutes, 0)} min
+              </span>
             </h2>
             <ol className={s.lessonList}>
               {part.lessons.map((l) => {
@@ -42,7 +44,7 @@ export function CourseMap({ parts }: { parts: { name: string; lessons: LessonMet
                         </span>
                         {l.draft ? <Tag>Draft</Tag> : null}
                         <span className={s.tick} aria-label={finished ? "Finished" : "Not finished yet"} role="img">
-                          <Icon name={finished ? "check" : "minus"} size={16} strokeWidth={finished ? 2.4 : 1.75} />
+                          {finished ? <Icon name="check" size={16} strokeWidth={2.4} /> : null}
                         </span>
                       </span>
                       <span className={s.lessonTitle}>{l.title}</span>

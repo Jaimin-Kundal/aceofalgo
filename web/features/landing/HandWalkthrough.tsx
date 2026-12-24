@@ -57,7 +57,7 @@ export function HandWalkthrough() {
     ScrollTrigger.create({
       trigger: pin,
       start: "top top",
-      end: () => `+=${window.innerHeight * 3.6}`,
+      end: () => `+=${window.innerHeight * 1.8}`,
       pin: true,
       anticipatePin: 1,
       onUpdate(self) {

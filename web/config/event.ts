@@ -108,12 +108,24 @@ export const event = {
     },
   ] satisfies Faq[],
 
-  footerLinks: [
-    { label: "Arena", href: "/arena" },
-    { label: "Learn", href: "/learn" },
-    { label: "History", href: "/history" },
-    { label: "Leaderboard", href: "/leaderboard" },
-    { label: "Settings", href: "/settings" },
+  footerGroups: [
+    {
+      title: "Play",
+      links: [
+        { label: "Arena", href: "/arena" },
+        { label: "Leaderboard", href: "/leaderboard" },
+        { label: "History", href: "/history" },
+      ],
+    },
+    {
+      title: "Build",
+      links: [
+        { label: "Get started", href: "/start" },
+        { label: "Learn", href: "/learn" },
+        { label: "Glossary", href: "/learn/glossary" },
+        { label: "Rules", href: "/rules" },
+      ],
+    },
   ],
 } as const;
 

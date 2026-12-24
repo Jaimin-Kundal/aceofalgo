@@ -5,6 +5,8 @@ import { PokerTable } from "@/components/table/PokerTable";
 import { LinkButton, InfoTag } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { RegisterButton } from "@/components/nav/RegisterButton";
+import { CopyButton } from "@/components/code/CopyButton";
+import { INSTALL } from "@/components/terminal/runs";
 import { seatInfo } from "@/features/table/seatInfo";
 import { event } from "@/config/event";
 import { LANDING_LINEUP, useLiveHand } from "./LiveHand";
@@ -41,14 +43,10 @@ export function Hero() {
               Watch bots play
             </LinkButton>
           </div>
-          <ul className={s.facts}>
-            <li>
-              <Icon name="spiral" size={18} /> Python bots
-            </li>
-            <li>
-              <Icon name="stack" size={18} /> {event.entry.rule}
-            </li>
-          </ul>
+          <div className={s.install}>
+            <code>{INSTALL.cmd}</code>
+            <CopyButton text={INSTALL.cmd} />
+          </div>
         </div>
 
         <div className={s.heroTable} data-slot data-flat={mode === "2d" || undefined} ref={ref}>

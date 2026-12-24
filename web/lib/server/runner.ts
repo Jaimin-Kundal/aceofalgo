@@ -20,6 +20,7 @@ async function logProblem(text: string) {
   await store.addLog({ at: iso(), who: "League", text });
 }
 
+const playerIds = async () => new Set((await store.listPlayers()).map((p) => p.id));
 const readyPlayers = async () => (await store.listPlayers()).filter(canPlay);
 
 /**
@@ -124,6 +125,8 @@ async function saveTables(league: League, jobs: Job[]): Promise<number> {
   const reports: PlayerReport[] = [];
   const notices: Notice[] = [];
   const seated = new Set<string>();
+  // An account may be deleted while its match is played; there is nobody left to report to.
+  const here = await playerIds();
   // Ratings are saved in one step, so one that already has this round means the save went through before.
   const savedBefore = jobs.some((j) => j.status === "done" && j.plan!.seats.some((s) => ratings.get(s.botId)?.history.at(-1)?.round === round));
 
@@ -139,7 +142,7 @@ async function saveTables(league: League, jobs: Job[]): Promise<number> {
     hands[plan.matchId] = result.hands;
     plan.seats.forEach((seat, j) => {
       seated.add(seat.botId);
-      if (!seat.version) return;
+      if (!seat.version || !here.has(seat.botId)) return;
       const rep = result.reports[j];
       const { place, bbWon } = m.seats[j];
       reports.push({ ...rep, id: `${plan.matchId}-${seat.botId}`, playerId: seat.botId, matchId: plan.matchId, round, table: plan.table, version: seat.version, place, bb: bbWon, playedAt });
@@ -172,7 +175,8 @@ export async function cancelRound(): Promise<boolean> {
 /** Tells every ranked player where their bot finished. `ranked` is the leaderboard, best first. */
 export async function tellResults(ranked: { botId: string }[]): Promise<void> {
   const l = await store.getLeague();
-  const players = ranked.filter((r) => !houseBot(r.botId));
+  const here = await playerIds();
+  const players = ranked.filter((r) => here.has(r.botId));
   await store.addNotices(
     players.map((r, i): Notice => {
       const text = i ? `The league has ended. Your bot finished ${ordinal(i + 1)} of ${players.length}.` : "The league has ended and your bot is the champion!";
@@ -190,4 +194,14 @@ export async function tick(): Promise<boolean> {
   const l = await store.getLeague();
   if (l.openRound !== null) return settleRound();
   return isDue(l) ? playRound(l) : false;
+}
+
+/** For the worker's calls: a round that cannot be saved must not keep it from checking uploads. The next call tries again. */
+export async function tryTick(): Promise<boolean> {
+  try {
+    return await tick();
+  } catch (e) {
+    console.error("The round could not move on:", e);
+    return false;
+  }
 }

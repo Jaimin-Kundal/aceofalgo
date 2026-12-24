@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Rozha_One, Hanken_Grotesk, Martian_Mono } from "next/font/google";
+import { Dela_Gothic_One, Figtree, Martian_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { SiteHeader } from "@/components/nav/SiteHeader";
@@ -9,8 +9,8 @@ import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SETTINGS_BOOT_SCRIPT } from "@/lib/settings";
 import { event } from "@/config/event";
 
-const display = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--ff-display", display: "swap", adjustFontFallback: false });
-const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
+const display = Dela_Gothic_One({ subsets: ["latin"], weight: "400", variable: "--ff-display", display: "swap", adjustFontFallback: false });
+const body = Figtree({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
 const mono = Martian_Mono({ subsets: ["latin"], axes: ["wdth"], variable: "--ff-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#16060a" },
-    { media: "(prefers-color-scheme: light)", color: "#fbf3e4" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1124" },
+    { media: "(prefers-color-scheme: light)", color: "#fff6e4" },
   ],
   width: "device-width",
   initialScale: 1,

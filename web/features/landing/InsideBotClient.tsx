@@ -40,7 +40,7 @@ export function InsideBotClient({ parts }: { parts: Part[] }) {
   });
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} className={s.inside} data-cover data-still={still || undefined} aria-labelledby="inside-title">
+    <section ref={ref as React.RefObject<HTMLElement>} className={`night ${s.inside}`} data-cover data-still={still || undefined} aria-labelledby="inside-title">
       <div className={`wrap ${s.insideGrid}`}>
         <div className={s.insideSticky}>
           <h2 id="inside-title" className={s.h2}>

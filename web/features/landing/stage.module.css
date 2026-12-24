@@ -1,7 +1,7 @@
-/* The room is always lit for night, in both themes: it is a place, not a surface. */
+/* The room is lilac in both themes: it is a place, not a surface. */
 .zone {
   position: relative;
-  background: radial-gradient(120% 90% at 65% 40%, #3b0b16 0%, #1d070c 55%, #14050a 100%) fixed, #14050a;
+  background: radial-gradient(90% 80% at 68% 42%, #d3bcff 0%, var(--lilac) 70%) fixed, var(--lilac);
 }
 /* As tall as the zone, so the pinned table stops where the zone does. */
 .track {
@@ -39,12 +39,14 @@
   left: 0;
   top: 0;
   display: grid;
-  justify-items: center;
-  padding: 5px 12px 6px;
-  border-radius: 8px;
-  background: #1d070c;
-  box-shadow: inset 0 0 0 1px rgb(229 181 75 / 0.4), 0 6px 16px rgb(0 0 0 / 0.45);
-  color: #fff3dc;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 12px;
+  background: #1b1124;
+  box-shadow: inset 0 0 0 1px rgb(255 201 61 / 0.4), 0 6px 16px rgb(0 0 0 / 0.45);
+  color: #fff6e4;
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.25;
@@ -53,6 +55,12 @@
   transition: opacity 300ms var(--ease-out), background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
   will-change: transform;
 }
+.face {
+  grid-row: 1 / span 2;
+}
+.name:last-child {
+  grid-row: 1 / span 2;
+}
 .label[data-on="true"] {
   opacity: 1;
 }
@@ -60,21 +68,21 @@
   opacity: 0.55;
 }
 .label[data-turn] {
-  box-shadow: inset 0 0 0 2px #e5b54b, 0 6px 16px rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 0 0 2px #ffc93d, 0 6px 16px rgb(0 0 0 / 0.45);
 }
 .label[data-win] {
-  background: #e5b54b;
-  color: #240b11;
+  background: #ffc93d;
+  color: #1f1230;
 }
 .action {
   font-family: var(--font-mono);
   font-variation-settings: "wdth" 87.5;
   font-size: 0.75rem;
   font-weight: 500;
-  color: #f0c565;
+  color: #ffc93d;
 }
 .label[data-win] .action {
-  color: #240b11;
+  color: #1f1230;
 }
 @media (max-width: 700px) {
   .label {

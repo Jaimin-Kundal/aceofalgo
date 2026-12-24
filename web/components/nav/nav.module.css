@@ -96,6 +96,22 @@
   gap: 8px;
 }
 
+.settings {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r-md);
+  color: var(--ink-muted);
+  transition: color var(--t-fast) var(--ease-out);
+}
+.settings:hover,
+.settings[aria-current="page"] {
+  color: var(--ink);
+}
+.settings[aria-current="page"] {
+  background: var(--surface-2);
+}
 .menuToggle {
   display: none;
   align-items: center;
@@ -157,7 +173,8 @@
 }
 
 @media (max-width: 900px) {
-  .desktopNav {
+  .desktopNav,
+  .settings {
     display: none;
   }
   .menuToggle {

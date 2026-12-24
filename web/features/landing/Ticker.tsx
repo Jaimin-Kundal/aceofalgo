@@ -63,7 +63,7 @@ export function Ticker() {
     ));
 
   return (
-    <section ref={ref as React.RefObject<HTMLElement>} className={s.ticker} aria-hidden="true">
+    <section ref={ref as React.RefObject<HTMLElement>} className={`night ${s.ticker}`} aria-hidden="true">
       {still ? (
         <p className={s.tickerStill}>{lines.slice(0, 7).map((l) => l.text).join(" · ")}</p>
       ) : (

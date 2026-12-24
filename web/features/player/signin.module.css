@@ -62,7 +62,7 @@
   aspect-ratio: 5 / 7;
   border-radius: 18px;
   background: var(--card-face);
-  box-shadow: inset 0 0 0 1px var(--card-edge), inset 0 0 0 8px var(--card-face), inset 0 0 0 9px #dcae55, var(--shadow-lift);
+  box-shadow: inset 0 0 0 1px var(--card-edge), inset 0 0 0 8px var(--card-face), inset 0 0 0 9px #ffc93d, var(--shadow-lift);
   transform-origin: 50% 100%;
   transform: translateX(calc(var(--i) * 74%)) rotate(calc(var(--i) * 9deg));
   animation: fanOut 900ms var(--ease-out) backwards;

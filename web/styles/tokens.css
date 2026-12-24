@@ -1,7 +1,7 @@
 /*
- * Ace of Algo design tokens. One file for both themes:
- * night (dark) is burgundy lacquer and brass, day (light) is cream and crimson.
- * light-dark() picks the value from the active color-scheme.
+ * Ace of Algo design tokens. The palette is the mascots' own: lilac, sun, sky,
+ * cherry and emerald on plum ink and cream, turned up for large areas.
+ * Bands keep their colour in both themes; only the page between them changes.
  */
 
 /*
@@ -11,23 +11,48 @@
  */
 :root,
 .night {
-  /* Room */
-  --ground: light-dark(#fbf3e4, #16060a);
-  --surface: light-dark(#f4e7cf, #260b12);
-  --surface-2: light-dark(#ead8b8, #38121b);
-  --ink: light-dark(#2b0a10, #fff3dc);
-  --ink-muted: light-dark(#6d4740, #d3b3a6);
-  --line: light-dark(rgb(94 20 32 / 0.18), rgb(229 181 75 / 0.2));
-  --line-strong: light-dark(rgb(94 20 32 / 0.42), rgb(229 181 75 / 0.48));
-  --accent: light-dark(#a5122b, #e5b54b);
-  --accent-press: light-dark(#860c20, #f3cd74);
-  --on-accent: light-dark(#fff3dc, #240b11);
-  --accent-text: light-dark(#a01028, #f0c565);
-  --positive: light-dark(#0b6643, #6fd3a2);
-  --negative: light-dark(#a01028, #ff9c93);
-  --focus: light-dark(#0b6643, #fff3dc);
-  --selection: light-dark(rgb(165 18 43 / 0.2), rgb(229 181 75 / 0.34));
-  --scrim: light-dark(rgb(43 10 16 / 0.5), rgb(10 2 4 / 0.72));
+  --ground: light-dark(#fff6e4, #1b1124);
+  --surface: light-dark(#f1e8ff, #2a1c3a);
+  --surface-2: light-dark(#e2d2ff, #3b2950);
+  --ink: light-dark(#1f1230, #fff6e4);
+  --ink-muted: light-dark(#5b4872, #cdbbe2);
+  --line: light-dark(rgb(31 18 48 / 0.16), rgb(183 148 255 / 0.26));
+  --line-strong: light-dark(rgb(31 18 48 / 0.42), rgb(183 148 255 / 0.6));
+  --accent: light-dark(#d11f47, #ffc93d);
+  --accent-press: light-dark(#ab1236, #ffdc7d);
+  --on-accent: light-dark(#fff6e4, #1f1230);
+  --accent-text: light-dark(#bb1540, #ffc93d);
+  --positive: light-dark(#08694a, #5fe0a8);
+  --negative: light-dark(#bb1540, #ff9db1);
+  --focus: light-dark(#5a2fc2, #fff6e4);
+  --selection: light-dark(rgb(183 148 255 / 0.5), rgb(255 201 61 / 0.38));
+  --scrim: light-dark(rgb(31 18 48 / 0.5), rgb(10 4 18 / 0.72));
+}
+/* Ink on a bright band: lilac, sky or sun, the same in both themes. */
+.pop {
+  color-scheme: light;
+  color: var(--ink);
+  --ground: #fff6e4;
+  --surface: rgb(255 255 255 / 0.42);
+  --surface-2: rgb(255 255 255 / 0.55);
+  --ink: #1f1230;
+  --ink-muted: #3c2a55;
+  --line: rgb(31 18 48 / 0.2);
+  --line-strong: rgb(31 18 48 / 0.6);
+  --accent: #ffc93d;
+  --accent-press: #ffdc7d;
+  --on-accent: #1f1230;
+  --accent-text: #1f1230;
+  --positive: #0a4a34;
+  --negative: #8d1030;
+  --focus: #1f1230;
+  --selection: rgb(255 255 255 / 0.6);
+}
+/* A sun button would vanish on a sun band. */
+.pop[data-tone="sun"] {
+  --accent: #1f1230;
+  --accent-press: #402a5e;
+  --on-accent: #fff6e4;
 }
 .night {
   color-scheme: dark;
@@ -37,41 +62,46 @@
 :root {
   color-scheme: dark light;
 
-  /* Lacquer bands on the landing page, same in both themes */
-  --lacquer: #7d0f22;
-  --brass: #e5b54b;
+  /* The mascots' colours as bands, same in both themes */
+  --lilac: #b794ff;
+  --sun: #ffc93d;
+  --sky: #6cbcff;
+  --cherry: #d11f47;
+  --lacquer: var(--cherry);
+  --brass: var(--sun);
 
   /* Big card backs: the page change and the royal flush section */
-  --page-red: light-dark(#bf1230, #560918);
+  --page-red: #1f1230;
   --card-diamonds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg opacity='.62'%3E%3Cpath d='M14 1.5 26.5 14 14 26.5 1.5 14z' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M14 10.5 17.5 14 14 17.5 10.5 14z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");
 
   /* Table (the felt stays felt in both themes) */
-  --felt: #0b5f42;
-  --felt-deep: #07452f;
-  --felt-light: #0f7350;
-  --rail: #3a0b14;
-  --rail-edge: rgb(229 181 75 / 0.55);
-  --table-ink: #fff3dc;
+  --felt: #0b7d55;
+  --felt-deep: #0a6b48;
+  --felt-light: #119469;
+  --rail: #d11f47;
+  --plate: #2a1a40;
+  --rail-edge: rgb(255 201 61 / 0.7);
+  --table-ink: #fff6e4;
   --table-muted: #dcebdc;
 
   /* Cards */
-  --card-face: #fbf4e4;
-  --card-edge: #dcbf86;
-  --suit-s: #1a1013;
-  --suit-c: #1a1013;
-  --suit-h: #b3152d;
-  --suit-d: #b3152d;
-  --card-back: #8f1226;
-  --card-back-line: rgb(229 181 75 / 0.42);
+  --card-face: #fff8ea;
+  --card-edge: #e8cf9a;
+  --suit-s: #1f1230;
+  --suit-c: #1f1230;
+  --suit-h: #d11f47;
+  --suit-d: #d11f47;
+  --card-back: #d11f47;
+  --card-back-line: rgb(255 201 61 / 0.5);
   --card-w: 46px;
   --card-w-lg: 58px;
 
   /* Chips (points, never money) */
-  --chip-1: #f3e6c8;
-  --chip-5: #b3152d;
-  --chip-25: #0b5c3f;
-  --chip-100: #17131a;
-  --chip-insert: #fbf4e4;
+  --chip-1: #fff0c9;
+  --chip-5: #d11f47;
+  --chip-25: #6cbcff;
+  --chip-100: #1f1230;
+  --chip-insert: #fff8ea;
 
   /* Type */
   --font-display: var(--ff-display), "Display Fallback", "Arial Narrow", sans-serif;
@@ -85,8 +115,8 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.5rem;
   --text-4xl: 3.75rem;
-  --text-hero: clamp(3.1rem, 6.9vw, 6.6rem);
-  --leading-tight: 1;
+  --text-hero: clamp(2.75rem, 5.9vw, 5.8rem);
+  --leading-tight: 1.06;
   --leading-snug: 1.2;
   --leading-body: 1.55;
 
@@ -107,9 +137,9 @@
   --nav-h: 64px;
 
   /* Shape */
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
   --r-pill: 999px;
   --tap: 44px;
 

@@ -163,11 +163,11 @@ export class TableScene {
   }
 
   private buildRoom(name: string) {
-    const brass = this.own(new MeshStandardMaterial({ color: "#e0a63c", metalness: 1, roughness: 0.24, envMapIntensity: 3.2 }));
-    const leather = this.own(new MeshStandardMaterial({ color: "#4a0c18", roughness: 0.42, metalness: 0.05, envMapIntensity: 1.6 }));
-    const lacquer = this.own(new MeshStandardMaterial({ color: "#2a070d", roughness: 0.22, metalness: 0.2, envMapIntensity: 1.8 }));
+    const brass = this.own(new MeshStandardMaterial({ color: "#ffb81f", metalness: 1, roughness: 0.24, envMapIntensity: 3.2 }));
+    const leather = this.own(new MeshStandardMaterial({ color: "#d11f47", roughness: 0.42, metalness: 0.05, envMapIntensity: 1.6 }));
+    const lacquer = this.own(new MeshStandardMaterial({ color: "#4a2a80", roughness: 0.22, metalness: 0.2, envMapIntensity: 1.8 }));
 
-    const feltTex = this.own(tex.felt(name, { base: "#0a6143", line: "#dcae55" }));
+    const feltTex = this.own(tex.felt(name, { base: "#0c8a5c", line: "#ffc93d" }));
     const top = this.mesh(fitUv(new ShapeGeometry(ellipse(A, B)), A * 2, B * 2), this.own(new MeshStandardMaterial({ map: feltTex, roughness: 0.96, envMapIntensity: 0.5 })), false);
     top.rotation.x = -Math.PI / 2;
 
@@ -192,7 +192,7 @@ export class TableScene {
     floor.position.y = -2.25;
 
     // One warm lamp above the table, a cooler rim from behind.
-    const lamp = new SpotLight("#ffe6c0", 2.5, 0, 0.62, 0.75, 0);
+    const lamp = new SpotLight("#fff1dc", 2.3, 0, 0.62, 0.75, 0);
     lamp.position.set(0.8, 9, 1.6);
     lamp.castShadow = true;
     lamp.shadow.mapSize.set(1024, 1024);
@@ -201,9 +201,9 @@ export class TableScene {
     lamp.shadow.camera.near = 4;
     lamp.shadow.camera.far = 14;
     this.scene.add(lamp, lamp.target);
-    const rim = new DirectionalLight("#ff9f7a", 0.7);
+    const rim = new DirectionalLight("#e6d6ff", 0.8);
     rim.position.set(-6, 3, -7);
-    this.scene.add(rim, new HemisphereLight("#ffe8cf", "#4a0c18", 0.55));
+    this.scene.add(rim, new HemisphereLight("#ffffff", "#8f6be0", 0.62));
   }
 
   private faceMaterial(card: string) {
@@ -242,7 +242,7 @@ export class TableScene {
   private chipMaterial(denom: number) {
     let mats = this.chipMats.get(denom);
     if (!mats) {
-      const [color, insert] = ({ 1: ["#f3e6c8", "#a5122b"], 5: ["#b3152d", "#fbf4e4"], 25: ["#0b5c3f", "#e5b54b"], 100: ["#17131a", "#e5b54b"] } as Record<number, string[]>)[denom];
+      const [color, insert] = ({ 1: ["#fff0c9", "#d11f47"], 5: ["#d11f47", "#fff8ea"], 25: ["#3f9df0", "#fff8ea"], 100: ["#1f1230", "#ffc93d"] } as Record<number, string[]>)[denom];
       const face = this.own(new MeshStandardMaterial({ map: this.own(tex.chipFace(color, insert)), roughness: 0.45 }));
       const edge = this.own(new MeshStandardMaterial({ map: this.own(tex.chipEdge(color, insert)), roughness: 0.45 }));
       mats = [edge, face, face];
@@ -266,9 +266,9 @@ export class TableScene {
   }
 
   private buildButton() {
-    const m = new Mesh(this.own(new CylinderGeometry(0.17, 0.17, 0.05, 32)), this.own(new MeshStandardMaterial({ color: "#fbf4e4", roughness: 0.35 })));
+    const m = new Mesh(this.own(new CylinderGeometry(0.17, 0.17, 0.05, 32)), this.own(new MeshStandardMaterial({ color: "#fff8ea", roughness: 0.35 })));
     m.castShadow = true;
-    const ring = new Mesh(this.own(new CylinderGeometry(0.12, 0.12, 0.054, 32)), this.own(new MeshStandardMaterial({ color: "#e0a63c", metalness: 1, roughness: 0.25, envMapIntensity: 3 })));
+    const ring = new Mesh(this.own(new CylinderGeometry(0.12, 0.12, 0.054, 32)), this.own(new MeshStandardMaterial({ color: "#ffb81f", metalness: 1, roughness: 0.25, envMapIntensity: 3 })));
     m.add(ring);
     return m;
   }

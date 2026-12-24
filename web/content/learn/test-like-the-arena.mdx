@@ -3,59 +3,61 @@ title: Test like the arena
 part: Ship it
 order: 1
 minutes: 8
-summary: Use the league library’s play, eval and validate to test your bot under the same rules, seats and time limits as the ladder.
+summary: Three commands that test your bot with the same rules, seats and time limits as the ladder, before you upload it.
 draft: true
 ---
 
-A bot that works on your laptop can still fail in the arena: too slow on one street, a crash on a rare hand, an import that is not installed. The league library has three tools so you find out first.
+A bot that works on your laptop can still fail in the arena. Maybe it is too slow on the river, crashes on a rare hand, or imports something that isn’t installed there. The league library has three commands that catch these problems early.
 
-Install it once, with Python 3.11 or newer:
+Install it once. You need Python 3.11 or newer:
 
 ```bash
 pip install aceofalgo
 ```
 
-If your terminal cannot find `aceofalgo` afterwards, write `python -m aceofalgo` instead.
+If your terminal can’t find `aceofalgo` afterwards, write `python -m aceofalgo` instead.
 
 <ToolsFigure />
 
 ## play: watch one table
 
-`play` seats your bot with house bots and prints every hand in the same hand-history style as the website:
+`play` seats your bot with some house bots and prints every hand, in the same style as the website:
 
 ```bash
 aceofalgo play bot.py --vs shark maniac rock --hands 20
 ```
 
-Use it to *read* your bot. Does it fold when it should? Does it raise with the hands you expect? Reading twenty hands finds more bugs than any test.
+Use it to *read* your bot. Does it fold when it should? Does it raise with the hands you expect? Twenty hands read carefully will show you mistakes that a score can’t.
 
 ## eval: measure, with luck cancelled
 
-`eval` plays a full match the way the ladder does, <Rule id="deals" /> deals in <Rule id="sessions" /> sessions with seats rotating, and reports big blinds won per 100 hands:
+`eval` plays full matches the way the ladder does: <Rule id="deals" /> deals, repeated over <Rule id="sessions" /> sessions, with the seats rotating. It reports big blinds won per 100 hands, written bb/100. Above zero means your bot is winning.
 
 ```bash
 aceofalgo eval bot.py --matches 5
 ```
 
 <Callout title="How many hands is enough?">
-Poker results are noisy. Over <Rule id="hands" /> hands, a difference of 5 bb/100 can easily be luck even with rotating seats. Run several matches, and only believe a change that wins over at least a few thousand hands.
+Poker is noisy, even with rotating seats. Over the <Rule id="hands" /> hands of one match, a difference of 5 bb/100 can easily be luck. Run several matches, and only trust a change that still wins after a few thousand hands.
 </Callout>
 
-A good habit: keep a copy of your best bot as `best.py`, and after every change, run `eval` with `--vs best.py` to play the new bot against the old one. If it does not win clearly, do not keep the change.
+A good habit is to keep a copy of your best bot as `best.py`. After every change, run `eval` with `--vs best.py` so the new bot plays the old one. If it doesn’t clearly win, undo the change.
 
 ## validate: the referee’s checks
 
-`validate` runs the check your bot gets when you upload it:
+`validate` runs the same check your bot gets when you upload it:
 
 ```bash
 aceofalgo validate bot.py
 ```
 
-It checks that the file has the two comment lines, defines `Bot`, imports only allowed libraries and stays under the size limit. Then your bot plays a full match against the house bots under the league’s time limits. Fix what it prints until it says PASSED. If you have Docker and the league’s sandbox image, add `--docker` to run it in the real sandbox.
+First it reads the file: the two comment lines, the `Bot` class, the imports and the size. Then your bot plays a full match against the house bots with the league’s time limits. Fix whatever it prints until it says PASSED.
+
+If you have Docker and the league’s sandbox image, add `--docker` to run it in the real sandbox.
 
 ## Time it yourself
 
-The arena counts a late answer as a strike, and strikes on more than <Rule id="strikes" /> of your decisions fold the rest of your match. Measure your slowest decisions, not your average ones:
+A late answer is a strike. If more than <Rule id="strikes" /> of your decisions are strikes, your bot folds the rest of the match. So look at your slowest decisions, because the average can hide them:
 
 ```python
 import time
@@ -69,13 +71,13 @@ def timed_act(bot, obs):
     return answer
 ```
 
-Aim for every decision under half the limit. The river, with five board cards and several opponents, is usually the slowest.
+Aim to finish every decision in under half the limit. The river is usually slowest, with five cards on the board and several opponents to think about.
 
 <ClockFigure />
 
 ## Crash-proof your bot
 
-One exception in `act` costs you a strike. Wrap risky code and fall back to something safe:
+A crash in `act` is a strike too. Put your real code in `decide`, and have `act` fall back to something safe when it fails:
 
 ```python
 def act(self, obs):
@@ -85,4 +87,4 @@ def act(self, obs):
         return 1 if obs.to_call == 0 else 0   # check if free, else fold
 ```
 
-Then find out *why* it crashed, using `play` with the same seed, and fix the real bug.
+This keeps you in the match, but the bug is still there. Run `play` with the same seed to see the crash again, then fix it.

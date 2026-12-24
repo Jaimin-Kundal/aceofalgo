@@ -40,6 +40,7 @@ const UI: Record<string, Shape[]> = {
   history: ["M4 12a8 8 0 1 0 2.4-5.7", "M4 4.5V9h4.5", "M12 8v4.5l3 1.5"],
   ladder: ["M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"],
   gear: [{ circle: [12, 12, 3] }, "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"],
+  sliders: ["M4 7h8M18 7h2M4 17h2M12 17h8", { circle: [15, 7, 2.6] }, { circle: [9, 17, 2.6] }],
   plus: ["M12 5v14M5 12h14"],
   minus: ["M5 12h14"],
 };

@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/ui/PageBand";
 import { getLessons, PARTS } from "@/lib/learn";
 import { CourseMap } from "@/features/learn/CourseMap";
 import { LinkButton } from "@/components/ui";
@@ -14,7 +15,7 @@ export default function LearnPage() {
   const minutes = lessons.reduce((a, l) => a + l.minutes, 0);
   return (
     <div className="wrap">
-      <header className={s.mapHead}>
+      <PageBand className={s.mapHead} tone="sky" bot="house-rock">
         <h1 className={s.mapTitle}>Learn</h1>
         <p className={s.lede}>
           From the rules of poker to a bot trained with reinforcement learning. {lessons.length} lessons, about {Math.round(minutes / 6) * 6 / 60} hours of reading, written for a first-year who has never played a hand.
@@ -27,7 +28,7 @@ export default function LearnPage() {
             Glossary
           </LinkButton>
         </div>
-      </header>
+      </PageBand>
       <CourseMap parts={parts} />
     </div>
   );

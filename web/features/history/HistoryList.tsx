@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBand } from "@/components/ui/PageBand";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bot, LeagueMeta, Match } from "@/lib/types";
@@ -7,6 +8,7 @@ import { Button, LinkButton, Segmented, Tag, uiStyles } from "@/components/ui";
 import { Icon } from "@/components/icons/Icon";
 import { dayKey, formatDateTime, formatDay, signed } from "@/lib/format";
 import { LeagueClock } from "@/features/league/LeagueClock";
+import { ExampleTable } from "@/features/table/ExampleTable";
 import { useExhibitions } from "./exhibitions";
 import s from "./history.module.css";
 
@@ -56,18 +58,33 @@ export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches
     setShown(PAGE);
   };
 
+  /** Nothing played anywhere yet: filters would have nothing to filter. */
+  const blank = saved !== null && !all.length;
   const exhibitionEmpty = kind === "exhibition" && saved !== null && saved.length === 0;
 
   return (
     <div className="wrap">
-      <header className={s.pageHead}>
+      <PageBand className={s.pageHead} tone="lilac" bot="house-station">
         <h1 className={s.title}>History</h1>
         <p className={s.lede}>Every match played, and a replay of every hand.</p>
         <p className={s.lede}>
           <LeagueClock meta={meta} />
         </p>
-      </header>
+      </PageBand>
 
+      {blank ? (
+        <section className={s.blank} aria-labelledby="blank-title">
+          <div className={s.blankCopy}>
+            <h2 id="blank-title">No match has been played yet</h2>
+            <p>Every hand of every match will be here to replay, card by card, like this one between house bots. Play a session in the Arena and it is saved here too.</p>
+            <LinkButton href="/arena" variant="primary" arrow>
+              Open the Arena
+            </LinkButton>
+          </div>
+          <ExampleTable />
+        </section>
+      ) : (
+      <>
       <div className={s.filters} role="search">
         <label className={s.search}>
           <Icon name="search" size={18} />
@@ -192,6 +209,8 @@ export function HistoryList({ matches, bots, meta }: { meta: LeagueMeta; matches
             </div>
           ) : null}
         </>
+      )}
+      </>
       )}
     </div>
   );

@@ -53,9 +53,12 @@ export async function uploadBot(player: Player, name: string, bytes: Uint8Array)
   const number = (newest?.number ?? 0) + 1;
   const createdAt = new Date().toISOString();
   const id = versionId(player.id, number);
-  const added = await store.addVersion({ id, playerId: player.id, number, status: "waiting", size: bytes.length, sha256, createdAt, checkedAt: null, report: null, hasFile: true }, source);
+  const added = await store.addVersion(
+    { id, playerId: player.id, number, status: "waiting", size: bytes.length, sha256, createdAt, checkedAt: null, report: null, hasFile: true },
+    source,
+    { id: `c-${id}`, kind: "check", versionId: id, plan: null, status: "waiting", attempts: 0, worker: null, leaseUntil: null, error: null, createdAt },
+  );
   if (!added) return no("Another upload arrived at the same moment. Reload the page to see it.");
-  await store.addJobs([{ id: `c-${id}`, kind: "check", versionId: id, plan: null, status: "waiting", attempts: 0, worker: null, leaseUntil: null, error: null, createdAt }]);
   for (const v of versions.slice(KEEP_FILES - 1)) if (v.hasFile && v.number !== player.activeVersion) await store.dropSource(v.id);
   return { ok: true, message: `Version ${number} is uploaded. Its check starts in a moment.` };
 }

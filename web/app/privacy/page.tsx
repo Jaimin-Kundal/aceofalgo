@@ -1,14 +1,17 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import { event } from "@/config/event";
 import s from "@/features/league/status.module.css";
 
 export const metadata: Metadata = { title: "Privacy", description: "What this site stores about you and who can see it." };
 
-/** Keep this in step with what is stored: supabase/schema.sql and lib/server/auth.ts. */
+/** Keep this in step with what is stored: supabase/README.md and lib/server/auth.ts. */
 export default function PrivacyPage() {
   return (
     <div className="wrap">
-      <h1 className={s.title}>Privacy</h1>
+      <PageBand tone="sky">
+        <h1 className={s.title}>Privacy</h1>
+      </PageBand>
       <div className={s.text}>
         <p>{event.name} stores only what the league needs. There are no ads and no tracking.</p>
 

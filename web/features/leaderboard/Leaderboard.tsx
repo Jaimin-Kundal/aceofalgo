@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBand } from "@/components/ui/PageBand";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Bot, LeagueMeta, Rating } from "@/lib/types";
@@ -9,6 +10,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { LeagueClock } from "@/features/league/LeagueClock";
 import { RatingChart } from "@/components/charts/RatingChart";
 import { RegisterButton } from "@/components/nav/RegisterButton";
+import { HouseBots } from "@/features/house/HouseBots";
 import { event } from "@/config/event";
 import { formatDateTime, ordinal } from "@/lib/format";
 import { cautiousRating } from "@/lib/elo";
@@ -95,14 +97,14 @@ export function Leaderboard({ ratings, bots, meta, players }: { players: Bot[]; 
 
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="sun" bot="house-maniac">
         <h1 className={s.title}>Leaderboard</h1>
         <p className={s.updated}>
           <Icon name="clock" size={16} />
           {meta.updatedAt ? `Updated ${formatDateTime(meta.updatedAt)} · ` : null}
           <LeagueClock meta={meta} />
         </p>
-      </header>
+      </PageBand>
 
       {ratings.length ? (
         <>
@@ -174,7 +176,12 @@ export function Leaderboard({ ratings, bots, meta, players }: { players: Bot[]; 
 
         </>
       ) : (
-        <p className={s.lede}>No results yet. The table fills in after the first round.</p>
+        <>
+          <p className={s.lede}>No results yet. The table fills in after the first round. Until then, these are the bots to beat.</p>
+          <section className={`night ${s.house}`} aria-label="House bots">
+            <HouseBots />
+          </section>
+        </>
       )}
 
           <section className={s.poolBox} aria-labelledby="pool-title">

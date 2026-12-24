@@ -3,7 +3,7 @@ import type { Match } from "@/lib/types";
 import type { CompactHand } from "@/lib/poker/encode";
 import { KEEP_HANDS, KEEP_REPORTS_MS, type BotVersion, type Job, type League, type LiveRating, type LogEntry, type MatchResult, type Notice, type Player, type PlayerReport, type Store, type WorkerInfo } from "./types";
 
-/** League data in Supabase. Tables: supabase/schema.sql. The key stays on the server. */
+/** League data in Supabase. Tables: supabase/migrations. The key stays on the server. */
 let client: SupabaseClient | null = null;
 function db() {
   client ??= createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -16,6 +16,21 @@ function ok<T>(r: { data: T; error: { message: string } | null }): T {
 }
 
 type Row = Record<string, unknown>;
+
+/** Supabase answers with at most 1000 rows and does not say when it left some out, so long lists are read in pages. */
+const PAGE = 1000;
+async function all(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (;;) {
+    const next = ok(await page(rows.length, rows.length + PAGE - 1)) as Row[];
+    rows.push(...next);
+    if (next.length < PAGE) return rows;
+  }
+}
+/** Postgres refused a second row with the same unique value. */
+const TAKEN = "23505";
+/** Hands of this many matches are sent at a time; a big round is several megabytes. */
+const HANDS_AT_ONCE = 20;
 const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
 
 /**
@@ -104,7 +119,7 @@ export const supabaseStore: Store = {
     return rows.length ? toLeague(rows[0]) : null;
   },
   async listPlayers() {
-    return (ok(await db().from("players").select("*").order("created_at")) as Row[]).map(toPlayer);
+    return (await all((a, b) => db().from("players").select("*").order("created_at").order("id").range(a, b))).map(toPlayer);
   },
   async getPlayerByEmail(email) {
     const r = ok(await db().from("players").select("*").eq("email", email).maybeSingle()) as Row | null;
@@ -115,7 +130,10 @@ export const supabaseStore: Store = {
     return (await this.getPlayerByEmail(p.email))!;
   },
   async updatePlayer(id, patch) {
-    ok(await db().from("players").update(toRow(PLAYER_COLUMNS, patch)).eq("id", id));
+    const r = await db().from("players").update(toRow(PLAYER_COLUMNS, patch)).eq("id", id);
+    if (r.error?.code === TAKEN) return false;
+    ok(r);
+    return true;
   },
   async listMatches(limit) {
     return (ok(await db().from("matches").select("data").order("played_at", { ascending: false }).limit(limit)) as { data: Match }[]).map((r) => r.data);
@@ -127,16 +145,16 @@ export const supabaseStore: Store = {
     return (ok(await db().from("hands").select("data").eq("match_id", id).maybeSingle()) as { data: CompactHand[] } | null)?.data ?? [];
   },
   async listRatings() {
-    return (ok(await db().from("ratings").select("data")) as { data: LiveRating }[]).map((r) => r.data);
+    return (await all((a, b) => db().from("ratings").select("data").order("bot_id").range(a, b))).map((r) => r.data as LiveRating);
   },
   async saveRound(r) {
     if ((await this.getLeague()).season !== r.season) return;
     // Safe to repeat: a round interrupted halfway is saved again from the start.
     ok(await db().from("matches").upsert(r.matches.map((m) => ({ id: m.id, played_at: m.playedAt, data: m }))));
-    ok(await db().from("hands").upsert(Object.entries(r.hands).map(([match_id, data]) => ({ match_id, data }))));
+    const hands = Object.entries(r.hands).map(([match_id, data]) => ({ match_id, data }));
+    for (let i = 0; i < hands.length; i += HANDS_AT_ONCE) ok(await db().from("hands").upsert(hands.slice(i, i + HANDS_AT_ONCE)));
     ok(await db().from("ratings").upsert(r.ratings.map((x) => ({ bot_id: x.botId, data: x }))));
-    const old = ok(await db().from("hands").select("match_id").order("created_at", { ascending: false }).range(KEEP_HANDS, KEEP_HANDS + 99)) as { match_id: string }[];
-    if (old.length) ok(await db().from("hands").delete().in("match_id", old.map((x) => x.match_id)));
+    ok(await db().rpc("prune_hands", { keep: KEEP_HANDS }));
   },
   async clearResults() {
     ok(await db().from("matches").delete().neq("id", ""));
@@ -145,11 +163,10 @@ export const supabaseStore: Store = {
     ok(await db().from("jobs").delete().eq("kind", "match"));
   },
 
-  async addVersion(v, source) {
-    const r = await db().from("versions").insert(toRow(VERSION_COLUMNS, v));
-    if (r.error?.code === "23505") return false;
+  async addVersion(v, source, check) {
+    const r = await db().rpc("add_version", { version: toRow(VERSION_COLUMNS, v), source, job: toRow(JOB_COLUMNS, check) });
+    if (r.error?.code === TAKEN) return false;
     ok(r);
-    ok(await db().from("bot_files").insert({ version_id: v.id, source }));
     return true;
   },
   async listVersions(playerId) {
@@ -174,7 +191,7 @@ export const supabaseStore: Store = {
     ok(await db().from("jobs").upsert(jobs.map((j) => toRow(JOB_COLUMNS, j)), { onConflict: "id", ignoreDuplicates: true }));
   },
   async listJobs() {
-    return (ok(await db().from("jobs").select("*").order("created_at").order("id")) as Row[]).map((r) => fromRow<Job>(JOB_COLUMNS, r));
+    return (await all((a, b) => db().from("jobs").select("*").order("created_at").order("id").range(a, b))).map((r) => fromRow<Job>(JOB_COLUMNS, r));
   },
   async updateJob(id, patch, expect) {
     // Supabase re-applies these filters to the changed row, so ask for the count instead of the row.

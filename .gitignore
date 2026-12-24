@@ -9,6 +9,8 @@ next-env.d.ts
 .taste-skill
 
 # Secrets and the local league file
+supabase/.temp
+supabase/.branches
 .env*
 !.env.example
 .data

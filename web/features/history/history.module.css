@@ -10,7 +10,6 @@
 }
 .lede {
   color: var(--ink-muted);
-  flex: 1 1 280px;
 }
 .h2 {
   font-size: var(--text-2xl);
@@ -87,6 +86,33 @@
 .empty p {
   color: var(--ink-muted);
   max-width: 56ch;
+}
+
+/* Before the first match: words beside an example table */
+.blank {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+  padding-block: 16px 24px;
+}
+.blankCopy {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.blankCopy h2 {
+  font-size: var(--text-3xl);
+}
+.blankCopy p {
+  max-width: 46ch;
+  color: var(--ink-muted);
+  font-size: var(--text-lg);
+}
+@media (max-width: 900px) {
+  .blank {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Match rows */

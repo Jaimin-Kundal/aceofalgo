@@ -8,7 +8,7 @@ import { refreshMe } from "@/components/nav/useMe";
 import { Tag } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 import { readMessages } from "@/app/me/actions";
-import { messageLink } from "./messages";
+import { messageLink } from "./messageLink";
 import s from "./bot.module.css";
 
 /** Messages from the league. `markRead` once the player has every new one in front of them. */

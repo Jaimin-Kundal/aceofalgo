@@ -100,7 +100,8 @@ export interface Store {
   listPlayers(): Promise<Player[]>;
   getPlayerByEmail(email: string): Promise<Player | null>;
   addPlayer(p: Player): Promise<Player>;
-  updatePlayer(id: string, patch: Partial<Pick<Player, "name" | "botName" | "style" | "avatar" | "inPool" | "activeVersion">>): Promise<void>;
+  /** False when another bot already has that name. */
+  updatePlayer(id: string, patch: Partial<Pick<Player, "name" | "botName" | "style" | "avatar" | "inPool" | "activeVersion">>): Promise<boolean>;
   listMatches(limit: number): Promise<Match[]>;
   getMatch(id: string): Promise<Match | null>;
   getHands(matchId: string): Promise<CompactHand[]>;
@@ -109,8 +110,8 @@ export interface Store {
   /** Deletes matches, ratings, match reports and unfinished match jobs. */
   clearResults(): Promise<void>;
 
-  /** False when that version number is already taken (two uploads at once). */
-  addVersion(v: BotVersion, source: string): Promise<boolean>;
+  /** Saves an upload together with the job that checks it. False when that version number is already taken (two uploads at once). */
+  addVersion(v: BotVersion, source: string, check: Job): Promise<boolean>;
   /** Newest first. */
   listVersions(playerId: string): Promise<BotVersion[]>;
   getVersion(id: string): Promise<BotVersion | null>;
