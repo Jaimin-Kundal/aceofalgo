@@ -1,4 +1,4 @@
--- Ace of Algo tables. Paste into Supabase → SQL Editor → Run. Safe to run again.
+-- Ace of Algo tables. Safe to run on a database that already has them.
 -- Only the site's server (secret key) can read or write them: row level security
 -- is on with no policies, so the public key sees nothing.
 

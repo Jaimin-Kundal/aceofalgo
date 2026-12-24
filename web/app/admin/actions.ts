@@ -66,8 +66,11 @@ export async function setRoundMinutes(minutes: number) {
 export async function endLeague() {
   return asAdmin(async () => {
     // A round finishing later would change a leaderboard that is already final.
-    if ((await store.getLeague()).openRound !== null) return { ok: false, message: "A round is being played. Wait until it finishes, or cancel it first." };
-    await store.updateLeague({ state: "ended", nextRoundAt: null });
+    const l = await store.getLeague();
+    // A round that starts at this very moment raises the number, so the change is refused.
+    if (l.openRound !== null || !(await store.updateLeague({ state: "ended", nextRoundAt: null }, { round: l.round }))) {
+      return { ok: false, message: "A round is being played. Wait until it finishes, or cancel it first." };
+    }
     await tellResults(await getRatings());
     return { ok: true, message: "The league has ended. The leaderboard is final.", log: "Ended the league" };
   });
@@ -85,8 +88,8 @@ export async function clearResults(confirmation: string) {
   return asAdmin(async () => {
     if (confirmation !== "CLEAR") return { ok: false, message: "Type CLEAR to confirm." };
     const l = await store.getLeague();
-    if (l.busyUntil && Date.parse(l.busyUntil) > Date.now()) return { ok: false, message: "A round is being played right now. Try again in a moment." };
-    await store.updateLeague({ state: "stopped", season: l.season + 1, round: 0, nextRoundAt: null, lastRoundAt: null, openRound: null });
+    const fresh = { state: "stopped" as const, season: l.season + 1, round: 0, nextRoundAt: null, lastRoundAt: null, openRound: null };
+    if (!(await store.updateLeague(fresh, { round: l.round, idleAt: new Date().toISOString() }))) return { ok: false, message: "A round is being played right now. Try again in a moment." };
     await store.clearResults();
     return { ok: true, message: "All results are cleared. Players are kept.", log: "Cleared all results" };
   });

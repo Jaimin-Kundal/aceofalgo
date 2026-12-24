@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "./fileStore";
+import { hosted } from "./origin";
 import { usingSupabase } from "./store";
 
 /**
@@ -11,7 +12,7 @@ import { usingSupabase } from "./store";
 export function workerToken(): string | null {
   const set = process.env.WORKER_TOKEN;
   if (set) return set.length >= 32 ? set : null;
-  if (process.env.VERCEL || usingSupabase) return null;
+  if (hosted || usingSupabase) return null;
   const file = path.join(DATA_DIR, "worker-token");
   if (!existsSync(file)) {
     mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });

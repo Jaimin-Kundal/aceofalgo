@@ -4,7 +4,7 @@ import { claimJob, failJob, finishCheck, finishMatch, keepJob } from "@/lib/serv
 import { readCheck, readResult } from "@/lib/server/workerInput";
 import { versionId } from "@/lib/server/bots";
 import { refreshSite } from "@/lib/server/refresh";
-import { tick } from "@/lib/server/runner";
+import { tryTick } from "@/lib/server/runner";
 import { store } from "@/lib/server/store";
 import { workerToken } from "@/lib/server/workerToken";
 import engine from "@/config/engine.json";
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   switch (body.do) {
     case "claim": {
       // Workers ask every few seconds, which also keeps rounds on time.
-      if (await tick()) refreshSite();
+      if (await tryTick()) refreshSite();
       const job = await claimJob(worker);
       await store.seeWorker({ id: worker, engine: engine.engine, seenAt: new Date().toISOString(), jobId: job?.id ?? null });
       if (!job) return reply({ job: null });
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       const result = readResult(body.result);
       if (!result) return reply({ error: "Unreadable match result" }, 400);
       const saved = await finishMatch(jobId, worker, result);
-      if (saved && (await tick())) refreshSite();
+      if (saved && (await tryTick())) refreshSite();
       return reply({ saved });
     }
     case "failed":

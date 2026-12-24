@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 import { avatarFromSeed } from "@/lib/avatar";
 import engine from "@/config/engine.json";
@@ -249,6 +249,23 @@ describe("rounds with players", () => {
     expect(await store.listReports("p-a", 9)).toHaveLength(1);
   });
 
+  it("closes the round of a player whose account was deleted meanwhile", async () => {
+    await accepted("p-a");
+    await accepted("p-b");
+    await runner.playRound(await store.getLeague());
+    const job = (await jobs.claimJob("w"))!;
+    await jobs.finishMatch(job.id, "w", input.readResult(result())!);
+    const list = store.listPlayers;
+    store.listPlayers = async () => (await list()).filter((p) => p.id !== "p-b");
+    try {
+      expect(await runner.tick()).toBe(true);
+    } finally {
+      store.listPlayers = list;
+    }
+    expect(await store.listReports("p-a", 9)).toHaveLength(1);
+    expect(await store.listReports("p-b", 9)).toHaveLength(0);
+  });
+
   it("drops a cancelled round", async () => {
     await accepted("p-a");
     await runner.playRound(await store.getLeague());
@@ -312,6 +329,26 @@ describe("the worker's address", () => {
     process.env.WORKER_TOKEN = "short";
     expect((await call({ do: "claim", ...w }, "short")).status).toBe(401);
     process.env.WORKER_TOKEN = TOKEN;
+  });
+
+  it("still hands out checks while a round cannot be saved", async () => {
+    await accepted("p-a");
+    await runner.playRound(await store.getLeague());
+    const { job } = (await call({ do: "claim", ...w })).body;
+    await bots.uploadBot(await player("p-b"), "bot.py", code("b"));
+    const real = store.saveRound;
+    store.saveRound = async () => Promise.reject(new Error("disk full"));
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await call({ do: "played", ...w, job: job.id, result: result() })).toEqual({ status: 200, body: { saved: true } });
+      expect((await call({ do: "claim", ...w })).body.job).toMatchObject({ kind: "check", version: "p-b-v1" });
+      expect(quiet).toHaveBeenCalled();
+    } finally {
+      store.saveRound = real;
+      quiet.mockRestore();
+    }
+    expect((await store.getLeague()).openRound).toBe(1);
+    expect(await runner.tick()).toBe(true);
   });
 
   it("hands out files, and turns down broken results", async () => {

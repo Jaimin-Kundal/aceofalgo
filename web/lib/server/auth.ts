@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { event } from "@/config/event";
 import { avatarFromSeed } from "@/lib/avatar";
 import { DATA_DIR } from "./fileStore";
+import { hosted } from "./origin";
 import { refreshSite } from "./refresh";
 import { store } from "./store";
 import type { Player } from "./types";
@@ -20,7 +21,7 @@ export type Session = { email: string; name: string };
 function secret(): Uint8Array {
   let s = process.env.SESSION_SECRET;
   if (!s) {
-    if (process.env.VERCEL) throw new Error("Set SESSION_SECRET");
+    if (hosted) throw new Error("Set SESSION_SECRET");
     const file = path.join(DATA_DIR, "session-secret");
     if (!existsSync(file)) {
       mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
@@ -51,7 +52,7 @@ export const isInstituteEmail = (email: string) => new RegExp(`^[^@\\s]+@${event
 export const googleReady = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
 /** Sign-in with a code from .env.local, for trying the site before Google is set up. Never when hosted. */
-export const localCodeReady = () => !process.env.VERCEL && !googleReady() && (process.env.LOCAL_SIGN_IN_CODE ?? "").length >= 8;
+export const localCodeReady = () => !hosted && !googleReady() && (process.env.LOCAL_SIGN_IN_CODE ?? "").length >= 8;
 export function checkLocalCode(code: string): boolean {
   if (!localCodeReady()) return false;
   const h = (v: string) => createHash("sha256").update(v).digest();

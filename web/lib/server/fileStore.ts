@@ -93,9 +93,12 @@ export const fileStore: Store = {
     });
   },
   async updatePlayer(id, patch) {
-    change((db) => {
+    return change((db) => {
+      const name = patch.botName?.toLowerCase();
+      if (name && db.players.some((x) => x.id !== id && x.botName.toLowerCase() === name)) return false;
       const p = db.players.find((x) => x.id === id);
       if (p) Object.assign(p, patch);
+      return true;
     });
   },
   async listMatches(limit) {
@@ -135,10 +138,13 @@ export const fileStore: Store = {
     rmSync(RESULTS, { recursive: true, force: true });
   },
 
-  async addVersion(v, source) {
+  async addVersion(v, source, check) {
     if (read().versions.some((x) => x.id === v.id)) return false;
     writeAtomic(botFile(v.id), source);
-    change((db) => db.versions.push(v));
+    change((db) => {
+      db.versions.push(v);
+      db.jobs.push(check);
+    });
     return true;
   },
   async listVersions(playerId) {
