@@ -3,7 +3,7 @@ title: Glossary
 part: Reference
 order: 0
 minutes: 6
-summary: Every poker and machine-learning word used in the lessons, in plain words.
+summary: Every poker and machine learning word from the lessons, in plain English.
 draft: true
 ---
 
@@ -63,7 +63,7 @@ A leftover card that decides between two otherwise equal hands. A pair of aces w
 
 ### Outs
 
-Cards still in the deck that would improve your hand to a likely winner.
+Cards still to come that would turn your hand into a likely winner. With four hearts, the nine other hearts are your outs for a flush.
 
 ### Pot
 
@@ -71,7 +71,7 @@ All the chips bet in the current hand.
 
 ### Pot odds
 
-The share of the final pot you have to pay to call: to call ÷ (pot + to call). Call when your equity is bigger than your pot odds.
+The price of a call, as a share of the pot you could win: to call ÷ (pot + to call). Paying 10 to win a pot of 50 is 20%. Call when your equity is bigger than your pot odds.
 
 ### Raise
 
@@ -109,11 +109,11 @@ The fourth shared card, and the betting round that follows.
 
 ### CFR
 
-Counterfactual regret minimisation: an algorithm that plays a game against itself many times, keeps track of regret at every decision, and converges to an equilibrium strategy.
+Counterfactual regret minimisation. A method that plays a game against itself many times, adds up the regret at every decision, and plays the regretted choices more often. In two-player poker, the average of its strategies settles at an equilibrium.
 
 ### Cautious rating
 
-The leaderboard’s sort key: rating minus 2 × 350 ÷ √(1 + matches played). It is lower for bots with few matches, so a lucky newcomer cannot jump to the top.
+The number the leaderboard is sorted by. It is your rating with points taken off for having played few matches, so a lucky newcomer cannot jump to the top. The formula is rating minus 2 × 350 ÷ √(1 + matches played).
 
 ### Elo
 
@@ -125,19 +125,19 @@ A bot run by the league: Random, Calling Station, Rock, Maniac and Shark (levels
 
 ### Monte Carlo
 
-Estimating a number by running many random experiments, such as dealing the unknown cards hundreds of times to estimate equity.
+Estimating a number by trying something at random many times and counting. For example, deal the unknown cards hundreds of times and count how often you win.
 
 ### Nash equilibrium
 
-A set of strategies where no player can do better by changing their own strategy alone.
+A set of strategies, one per player, where nobody can do better by changing only their own. In rock-paper-scissors, it is playing each option a third of the time.
 
 ### NFSP
 
-Neural Fictitious Self-Play: trains a best-response network and an average-policy network at the same time, and plays the average policy.
+Neural Fictitious Self-Play. It trains two networks at once: one learns to beat the current opponents, and the other learns to copy what the first has done on average. You submit the second one.
 
 ### Q-value
 
-A guess of the total reward you will get if you take a given action in a given state, then keep playing well.
+A guess at how much reward you will end up with if you take one action in one state and play well after that.
 
 ### Regret
 
@@ -145,7 +145,7 @@ How much better an action would have done than the one you actually chose.
 
 ### Reinforcement learning
 
-Learning a strategy by trying actions and adjusting towards the ones that earned more reward.
+Learning by trying things: the bot plays, sees what each choice earned, and does more of what paid.
 
 ### Self-play
 

@@ -3,31 +3,35 @@ title: Kuhn poker and CFR
 part: Game theory
 order: 1
 minutes: 16
-summary: Counterfactual regret minimisation on a three-card game, from the idea of regret to a solver you can step through.
+summary: Find a strategy that can’t be beaten in a three-card game. Start with regret, build up to CFR, and step through a real solver.
 draft: true
 demo: CFR stepper
 ---
 
-Opponent models exploit bad players. But what about good ones? Game theory asks a different question: **is there a way to play that nobody can beat, however they play?** For poker, the answer is yes, and a method called CFR finds it.
+Reading opponents helps you beat players with bad habits. A good player won’t give you any. So this lesson asks something else: **is there a way to play that nobody can beat, whatever they do?** In two-player poker there is, and a method called CFR can find it.
+
+This is the hardest lesson so far. Take it slowly, and use the stepper near the end.
 
 ## A game small enough to solve
 
-Hold’em is far too big to solve directly. So we start with **Kuhn poker**, a toy version invented by Harold Kuhn in 1950:
+Hold’em is far too big to start with. **Kuhn poker** is a tiny version, invented by Harold Kuhn in 1950:
 
-- Three cards: Jack, Queen, King. Two players. Each puts 1 chip in to start.
-- Each player gets one card. The third card is not used.
+- There are three cards, Jack, Queen and King, and two players. Each puts in 1 chip to start.
+- Each player gets one card. Nobody sees the third.
 - Player 1 can **check** or **bet** 1 chip.
-- If player 1 checks, player 2 can check (showdown) or bet. If player 2 bets, player 1 can fold or call.
 - If player 1 bets, player 2 can fold or call.
-- At a showdown, the higher card wins the pot.
+- If player 1 checks, player 2 can check too, or bet. If player 2 bets, player 1 can fold or call.
+- If nobody folds, the higher card wins the pot.
 
-That is the whole game. There are only 12 decisions to make: 4 situations times 3 cards. Yet it already needs bluffing to play well.
+Those are all the rules. The whole game has 4 situations, and you could hold any of 3 cards in each, so there are only 12 decisions to learn. It is still real poker: to play it well, you have to bluff.
 
 <KuhnTreeFigure />
 
 ## Regret, with numbers
 
-Imagine you play rock-paper-scissors and choose rock. Your opponent plays paper. You lost 1. Looking back:
+CFR learns from <Term id="regret">regret</Term>: how much better you would have done with a different choice.
+
+Take rock-paper-scissors. You play rock, your opponent plays paper, and you lose 1. Look back at each option:
 
 | Your choice | Your result | Regret for not choosing it |
 | --- | --- | --- |
@@ -35,31 +39,37 @@ Imagine you play rock-paper-scissors and choose rock. Your opponent plays paper.
 | Paper | 0 (draw) | 0 − (−1) = 1 |
 | Scissors | +1 | 1 − (−1) = 2 |
 
-<Term id="regret">Regret</Term> is how much better an action would have done than what you actually did. Add up regrets over many games, and they tell you which actions you should have played more.
+Scissors would have won, so you regret not playing it the most. Now play many games and add up the regrets for each option. The totals show what you should have been playing more often.
 
 ## Regret matching
 
-The simplest learning rule: **play each action in proportion to its positive total regret.**
+That gives a simple way to learn: **the more you regret not playing something, the more often you play it next time.**
 
 <Example title="Regret matching">
-After many games your total regrets are rock 2, paper 6, scissors 0 (negative regrets count as 0). The total is 8, so next game you play rock 2/8 = 25%, paper 6/8 = 75%, scissors 0%.
+After many games, your total regrets are rock 2, paper 6 and scissors 0. (A negative total counts as 0.) They add up to 8.
+
+So in the next game you play rock 2/8 = 25% of the time, paper 6/8 = 75%, and scissors never.
 </Example>
 
 <RegretFigure />
 
-If two players both use regret matching, their **average** strategy over time approaches an <Term id="nash-equilibrium">equilibrium</Term>: a pair of strategies where neither can win more by changing alone. For rock-paper-scissors that is one third each.
+Let two players do this against each other for long enough and something useful happens. Their strategies keep moving around, but the **average** of everything they played settles down. It settles at an <Term id="nash-equilibrium">equilibrium</Term>, where neither player can do better by changing their own play. In rock-paper-scissors, that means playing each option a third of the time.
 
 ## Counterfactual regret
 
-Poker has a problem rock-paper-scissors does not: hidden cards and decisions in a sequence. CFR handles both:
+Poker is harder than rock-paper-scissors in two ways. Cards are hidden, and one hand has several decisions in a row. CFR deals with both.
 
-- An **information set** is what a player knows at a decision: their own card and the actions so far. Player 1 holding the Queen after “check, bet” is one information set.
-- At each information set, CFR asks: “if I had chosen differently *here*, and played as usual afterwards, how much better would I have done?” That is the **counterfactual** regret.
-- Each regret is weighted by how likely the *other* player was to reach this point. Rare situations count less.
+First, it learns a separate strategy for every situation a player can tell apart: their own card, plus the actions so far. Such a situation is called an **information set**. “I am player 1, I hold the Queen, and it went check, bet” is one.
 
-Then it applies regret matching at every information set, plays the game again, and repeats.
+Then, at each one, it asks: “If I had chosen differently *here* and played as usual afterwards, how much better would I have done?” That is **counterfactual** regret. Counterfactual just means “what would have happened”.
+
+Situations the *other* player rarely lets you reach count for less, so each regret is multiplied by the chance that the other player’s choices lead there.
+
+After that, it is regret matching again, in every information set, over and over. The full name is counterfactual regret minimisation.
 
 ## The algorithm
+
+The code follows the text closely. A `Node` stores the regrets for one information set, `payoff` says who won, and `cfr` plays out every option and updates the regrets. In the history, `p` means check or fold, and `b` means bet or call.
 
 ```python
 import itertools
@@ -115,28 +125,33 @@ for _ in range(10_000):
         cfr(list(cards), "", 1.0, 1.0)
 ```
 
-Each value is negated on the way back up because what is good for one player is bad for the other. After training, the strategy to play is the **average** strategy, `strategy_sum` divided by its total, not the last one.
+Two details are easy to miss:
+
+- The minus sign in `-cfr(...)` is there because the players take turns. What one wins, the other loses.
+- When training is done, use the **average** strategy, which is `strategy_sum` divided by its total. The last strategy it tried is not the answer.
 
 ## Step through it
 
-Press the buttons and watch the average strategy settle. The line below the table shows player 1’s expected result per hand. Theory says it should approach −1/18 ≈ −0.056: Kuhn poker is slightly unfair to the first player.
+Press the buttons and watch the average strategy settle. The line below the table is player 1’s average result per hand. In theory it ends up at −1/18, about −0.056. It is below zero because going first is a small disadvantage in Kuhn poker.
 
 <CfrDemo />
 
-Notice what CFR discovers on its own:
+Look at what it has worked out for player 2:
 
-- With the **King**, player 2 always calls a bet. The King cannot lose.
-- With the **Jack**, player 2 bets about a third of the time after a check. That is a bluff: the Jack never wins a showdown.
-- With the **Queen**, player 2 calls a bet about a third of the time, just often enough to keep the bluffs honest.
+- With the **King**, always call a bet. The King can’t lose.
+- With the **Jack**, bet about a third of the time after a check. The Jack can never win a showdown, so this is a pure bluff.
+- With the **Queen**, call a bet about a third of the time. That is just enough to stop the other player bluffing for free.
 
-Nobody told it to bluff. Bluffing falls out of the maths.
+Nobody told it to bluff. It found out that bluffing works by playing against itself.
 
 ## From Kuhn to Hold’em
 
-Six-player Hold’em has far more information sets than atoms in your laptop. Real solvers make the game smaller first, an idea called <Term id="abstraction">abstraction</Term>:
+Kuhn poker has 12 information sets. Six-player Hold’em has more than there are atoms in your laptop. So real solvers shrink the game first, which is called <Term id="abstraction">abstraction</Term>:
 
-- **Card buckets:** group hands with similar equity, so “A♥ K♥ on this board” and “A♦ K♦ on that board” share one strategy.
-- **Bet buckets:** allow only a few sizes, like the league’s actions 0 to 4.
-- **Fewer players:** solve heads-up spots, then use them as a guide.
+- **Group similar hands.** Hands with about the same equity share one strategy.
+- **Allow only a few bet sizes,** like the league’s actions 0 to 4.
+- **Use fewer players.** Solve the two-player version and use it as a guide.
 
-A practical league bot might run CFR offline on a bucketed preflop game, pack the resulting table into `bot.py`, and use Monte Carlo odds after the flop. Strict equilibrium is also not the whole story with six players: it guarantees you cannot be exploited in two-player games, but with more players it is a strong starting point that you then adjust.
+For the league, a practical plan is to run CFR on your laptop for a simplified preflop game, save the resulting table in `bot.py`, and use Monte Carlo odds after the flop.
+
+One warning. “Nobody can beat it” is only guaranteed with two players. At a table of six, an equilibrium strategy is a strong place to start, and you still gain by adjusting to the other bots.

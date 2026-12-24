@@ -3,25 +3,25 @@ title: Poker in 10 minutes
 part: Basics
 order: 1
 minutes: 10
-summary: The rules of No-Limit Texas Hold’em, the hand rankings, positions, blinds and betting. Everything your bot needs to know about the game.
+summary: The rules of No-Limit Texas Hold’em from scratch: the deal, the hand rankings, the blinds and what you can do on your turn.
 draft: true
 demo: Hand-ranking quiz
 ---
 
-You do not need to be good at poker to build a good poker bot. You need to know the rules well enough that nothing surprises you. That is what this lesson is for.
+You can build a good poker bot without being good at poker. You do need the rules, and they fit on this page. If you have never played, start here. If you have, skip to the quiz at the end.
 
 ## The goal
 
-Six players sit around a table. Each hand, they try to win the <Term id="pot">pot</Term>: the pile of chips everyone has bet so far. There are two ways to win it:
+Six players sit around a table. Every chip they bet goes into one pile in the middle, called the <Term id="pot">pot</Term>. Each hand is a fight over that pile, and there are two ways to win it:
 
-1. **Everyone else gives up.** If every other player folds, the last player wins the pot without showing any cards.
-2. **Best hand at the end.** If two or more players are still in after the last round of betting, they show their cards and the best five-card hand wins.
+1. **Everyone else gives up.** If all the other players fold, you take the pot and never have to show your cards.
+2. **You have the best hand at the end.** If two or more players are still in after the last bet, they turn their cards over and the best five-card hand wins.
 
-That first way is why bluffing works: you can win with bad cards if you make the others believe you have good ones.
+The first way is why people bluff. If your bet scares everyone off, your bad cards win.
 
 ## The deal and the four streets
 
-Each player gets two private cards, called <Term id="hole-cards">hole cards</Term>. Then five shared cards are dealt face up in the middle, in three steps. Each step is called a <Term id="street">street</Term>, and there is a round of betting on each one:
+You get two private cards, called <Term id="hole-cards">hole cards</Term>. Only you can see them. Five more cards then go face up in the middle, where everyone can use them. They don’t all come at once. They arrive in three steps, and players bet before the first step and after each one. Each of these four stages is a <Term id="street">street</Term>:
 
 | Street | What happens |
 | --- | --- |
@@ -30,70 +30,75 @@ Each player gets two private cards, called <Term id="hole-cards">hole cards</Ter
 | Turn | A fourth shared card |
 | River | The fifth and last shared card |
 
-At the end you make the best five-card hand you can from seven cards: your two plus the five shared ones. You can use both, one or none of your hole cards.
+By the river there are seven cards you can use: your two and the five in the middle. Your hand is the best five of those seven. That might include both of your hole cards, one of them, or neither.
 
 <StreetsFigure />
 
 ## Hand rankings
 
-From best to worst. A hand higher up always beats a hand below it. Faded cards are leftovers that only matter in a tie.
+This list runs from best to worst, and any hand beats everything below it. The faded cards are leftovers. They only matter in a tie.
 
 <HandRanks />
 
-When two hands are of the same kind, compare the important cards first, then the leftover cards, called <Term id="kicker">kickers</Term>. A pair of aces with a king beats a pair of aces with a queen. If every card that counts is equal, the pot is split.
+Suppose two players both have a pair. The higher pair wins. If the pairs are the same, look at the leftover cards, called <Term id="kicker">kickers</Term>: a pair of aces with a king beats a pair of aces with a queen. If every card that counts is equal, the players split the pot.
 
-Your bot never has to code this table. The league library ranks any five to seven cards for you.
+You don’t have to code any of this. The league library ranks hands for you.
 
 ## Positions and the button
 
-One seat holds the <Term id="button">dealer button</Term>, a small disc that moves one seat clockwise after every hand. Where you sit relative to the button is your **position**, and it matters a lot:
+One seat has the <Term id="button">dealer button</Term>, a small disc that moves one seat clockwise after every hand. It decides who acts when. After the flop, the player to the left of the button goes first and the button goes **last**.
 
-- After the flop, the first player left of the button acts first, and the button acts **last**.
-- Acting last means you see what everyone else did before you decide. That information is worth chips.
+Going last is a big advantage, because you have seen what everyone else did before you choose. Your seat compared with the button is called your **position**.
 
-This is why every <Rule id="name" /> match plays each deal from every seat: no bot gets to sit on the button more than another.
+To keep this fair, every <Rule id="name" /> match plays each deal from every seat. No bot gets the button more often than another.
 
 ## Blinds
 
-Before any cards are dealt, the two players left of the button put in forced bets called <Term id="blinds">blinds</Term>:
+If betting were always optional, everyone could fold and wait for perfect cards. So before the deal, the two players to the left of the button must put chips in. These forced bets are the <Term id="blinds">blinds</Term>:
 
 - The **small blind** puts in 1 chip.
 - The **big blind** puts in 2 chips.
 
-Without blinds, everybody could wait forever for perfect cards. With them, there is always something in the pot to fight for. In the league, every bot starts every hand with <Rule id="stack" /> chips, which is <Rule id="stackBlinds" /> big blinds. Results are counted in big blinds, written **bb**.
+Now every hand has something worth fighting for.
+
+In the league, every bot starts every hand with <Rule id="stack" /> chips. That is <Rule id="stackBlinds" /> big blinds. Scores are counted in big blinds too, and you will see them written as **bb**.
 
 <SeatsFigure />
 
 ## Betting: fold, check, call, raise
 
-When it is your turn, you can do one of these:
+On your turn, you pick one of these:
 
-- **Fold:** give up the hand and any chips you have already put in.
-- **Check:** pass, if nobody has bet on this street yet.
-- **Call:** put in enough chips to match the biggest bet so far.
-- **Bet or raise:** put in more than anyone else, so the others have to call, raise again or fold.
-- **All-in:** put in every chip you have.
+- **Fold:** give up the hand, along with any chips you already put in.
+- **Check:** pass for free. You can only do this if you have nothing to match.
+- **Call:** put in enough to match the biggest bet so far.
+- **Bet or raise:** put in more than anyone else. The others now have to call, raise again or fold.
+- **All-in:** put in every chip you have left.
 
-“No-Limit” means you can raise any amount up to all your chips. A round of betting ends when everyone still in the hand has put in the same amount, or everyone but one has folded.
+“No-Limit” means there is no cap on a raise except the chips in front of you.
 
-Preflop, the first player to act is the one left of the big blind. On every later street, it is the first player still in the hand left of the button.
+Betting on a street stops when everyone still in has put in the same amount, or when only one player is left. Before the flop, the player to the left of the big blind goes first. On later streets it is the first player still in, counting left from the button.
 
 <Example title="A short hand">
-The button is seat 1. Seat 2 posts 1, seat 3 posts 2. Seat 4 raises to 6. Seats 5, 6 and 1 fold. Seat 2 folds. Seat 3 calls 4 more. The pot is 1 + 6 + 6 = 13. The flop comes A♠ 7♦ 2♣. Seat 3 checks, seat 4 bets 8, seat 3 folds. Seat 4 wins 13 chips without showing a card.
+Seat 1 has the button. Seat 2 posts the small blind (1) and seat 3 posts the big blind (2).
+
+**Preflop:** seat 4 raises to 6. Seats 5, 6, 1 and 2 fold. Seat 3 has 2 in already, so calling costs 4 more. The pot is 1 + 6 + 6 = 13.
+
+**Flop:** A♠ 7♦ 2♣. Seat 3 checks, seat 4 bets 8, and seat 3 folds. Seat 4 wins the 13 chips without showing a card.
 </Example>
 
 ## Showdown and split pots
 
-If two or more players are left after the river betting, it is a <Term id="showdown">showdown</Term>: they show their cards and the best hand takes the pot. Equal hands split it.
+When two or more players are still in after the river betting, there is a <Term id="showdown">showdown</Term>. They show their cards, the best hand takes the pot, and equal hands split it.
 
-When a player is all-in for less than others have bet, the extra chips go into a <Term id="side-pot">side pot</Term> that only the players who put them in can win. The engine handles this for you; just know it exists, because a short all-in bot can only win the chips it matched.
+There is one special case. Say you are all-in for 50 chips and two other players keep betting up to 100. You can’t win chips you never matched, so their extra chips go into a <Term id="side-pot">side pot</Term> that only those two can win. The engine works this out for you.
 
 <SidePotFigure />
 
 ## Check yourself
 
-Read the two hands and pick the winner. Every hand here is five cards, so no hidden kickers.
+Read the two hands and pick the winner. Each hand is exactly five cards.
 
 <HandRankQuiz />
 
-Next, you will turn these rules into a working bot.
+If you got most of them right, you know enough poker to write a bot. That is the next lesson.

@@ -3,25 +3,25 @@ title: Reading opponents
 part: Thinking in odds
 order: 2
 minutes: 10
-summary: Track who bluffs and who only bets strong hands with on_hand_end, and adjust your play within a session.
+summary: Count what each opponent does, turn the counts into two simple numbers, and use them to change how you play.
 draft: true
 ---
 
-Bots have no tells: no shaking hands, no nervous glances. But they have habits. A bot that raises every hand is telling you something, and so is a bot that has not raised in fifty hands.
+A bot has no nervous face to read, but it does have habits. One that raises every hand is telling you something. So is one that hasn’t raised in fifty hands. This lesson turns those habits into numbers your bot can use.
 
 ## What you can observe
 
-After every hand, the engine calls `on_hand_end(result)`. It tells you who won, how many chips moved, and the cards anyone showed at the showdown. During a hand, `obs.history` lists every action so far.
+You get information from two places. During a hand, `obs.history` lists every action so far. After each hand, the arena calls `on_hand_end(result)`, which tells you who won, how many chips moved, and any cards shown at the showdown.
 
-From these you can count, for every seat:
+For each seat, that lets you count:
 
-- How often it puts chips in voluntarily before the flop.
-- How often it raises, compared with how often it calls.
-- What it actually held when it showed down after betting big.
+- How often it chooses to put chips in before the flop.
+- How often it raises, and how often it only calls.
+- What it really had when it bet big and then showed its cards.
 
 ## Counting with on_hand_end
 
-Keep a few counters per seat. Start them in `reset`, since the session starts fresh:
+Keep one counter per seat for each thing you care about. Set them to zero in `reset`, then add to them after every hand:
 
 ```python
 class Bot:
@@ -48,21 +48,25 @@ class Bot:
                 self.voluntary[seat] += 1
 ```
 
-`result` also has `net` (the chips each seat won or lost), `winners`, `board`, and `shown`: for each seat, its two cards if they were shown at showdown, otherwise `None`. Shown cards are the best evidence you get, because they tell you what a seat really held when it raised.
+Blinds are skipped because nobody chooses to pay them.
+
+`result` has more in it: `net` (chips each seat won or lost), `winners`, `board` and `shown`. In `shown`, each seat has its two cards if it showed them, and `None` if it didn’t. Those shown cards are your best evidence, because you can see exactly what a seat was raising with.
 
 ## Two numbers that describe a player
 
-**How loose is it?** The share of hands it plays voluntarily:
+**How loose is it?** A loose player plays lots of hands and a tight one plays few. Divide the hands it chose to play by all the hands it was dealt.
 
 <Example title="Looseness">
-Over 40 hands, Seat 2 put chips in before the flop 30 times. 30 ÷ 40 = 75%. That is a very loose player: most good bots play 15–30% of hands.
+In 40 hands, seat 2 put chips in before the flop 30 times. 30 ÷ 40 = 75%. Most good bots play 15% to 30% of their hands, so seat 2 is very loose.
 </Example>
 
-**How aggressive is it?** Raises compared with calls:
+**How aggressive is it?** An aggressive player raises and a passive one calls. Divide its raises by its raises and calls together.
 
 <Example title="Aggression">
-Seat 5 raised 18 times and called 6 times. 18 ÷ (18 + 6) = 75% of its non-fold actions are raises. When Seat 5 bets, it often means nothing; when it only calls, take note.
+Seat 5 raised 18 times and called 6 times. 18 ÷ (18 + 6) = 75%. It raises so often that a raise from seat 5 doesn’t tell you much. A call from it is unusual, so notice those.
 </Example>
+
+In code, each one is a single line:
 
 ```python
 def looseness(self, seat):
@@ -72,26 +76,28 @@ def aggression(self, seat):
     return self.raises[seat] / max(1, self.raises[seat] + self.calls[seat])
 ```
 
-The `max(1, …)` stops a division by zero early in the session.
+The `max(1, …)` avoids dividing by zero before a seat has done anything.
 
 <PlayerMapFigure />
 
 ## Adjusting your play
 
-Numbers are only useful if they change what you do. Some simple adjustments:
+The numbers only help if your bot acts on them. Here is a starting point:
 
 | If an opponent is… | Then… |
 | --- | --- |
-| Very loose and passive (calls a lot) | Bluff less, bet your good hands bigger: it will pay you |
-| Very loose and aggressive (raises a lot) | Call down lighter with decent hands; let it bluff into you |
-| Very tight (plays few hands) | When it raises, believe it and fold medium hands |
+| Loose and passive (calls a lot) | Don’t bluff, because it won’t fold. Bet bigger with good hands, because it will pay you |
+| Loose and aggressive (raises a lot) | Call with decent hands more often. Many of its raises are bluffs |
+| Very tight (plays few hands) | Believe its raises, and fold your medium hands |
 | Unknown (few hands seen) | Play your normal strategy |
 
-You can also use these numbers in your Monte Carlo equity. Instead of dealing a tight raiser any two cards, deal it only from its top 15% of hands.
+You can feed this into the equity estimate from the last lesson too. When a tight player raises, don’t deal it two random cards. Deal it only from the top 15% of hands.
 
 ## Small samples lie
 
-Ten hands are not enough to judge anyone. A tight bot can raise three hands in a row just by being dealt good cards. Blend your guess with a sensible default until you have seen enough:
+Ten hands aren’t enough to judge anyone. A tight bot can raise three times in a row just because it was dealt good cards.
+
+The fix is to start with a sensible guess and let real evidence replace it bit by bit. Here the guess is 0.4, and it counts as much as 20 real actions:
 
 ```python
 def blended_aggression(self, seat, prior=0.4, weight=20):
@@ -99,10 +105,12 @@ def blended_aggression(self, seat, prior=0.4, weight=20):
     return (self.raises[seat] + prior * weight) / (seen + weight)
 ```
 
-With no data this returns the prior, 0.4. After 200 actions it is almost entirely the bot’s own numbers.
+With no actions seen, this returns the guess, 0.4. After 200 actions, it is almost entirely the bot’s own numbers.
 
 <BlendFigure />
 
 ## Memory resets every session
 
-Your bot keeps its counters for one session of 100 hands, then starts again with a fresh process. Bots are also re-seated randomly every match. So an opponent model must learn quickly: a bot that needs 500 hands to make up its mind will never use what it learned.
+Your counters last for one session of 100 hands and then start again from zero. Bots also get new seats at random every match, so you can’t assume seat 2 is who it was last time.
+
+That means your bot has to learn fast. If it needs 500 hands to make up its mind about someone, it will never get to use the answer.

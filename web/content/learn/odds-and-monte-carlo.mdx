@@ -3,34 +3,36 @@ title: Odds and Monte Carlo
 part: Thinking in odds
 order: 1
 minutes: 14
-summary: How to estimate your chance of winning by dealing the unknown cards many times, and how to compare it with the price of a call.
+summary: Work out how often you win by dealing the unknown cards hundreds of times, then check if a call is worth its price.
 draft: true
 demo: Win-chance simulator
 ---
 
-Rules like “raise with big pairs” only take you so far. Strong bots ask a different question at every decision: **how often do I win from here, and is that enough to pay for the call?**
+“Raise with big pairs” is a fine rule, but it can’t tell you what to do with a medium hand facing a large bet. Two numbers can: **how often you will win**, and **how much it costs to find out**. This lesson shows you how to get both.
 
 ## Your chance of winning
 
-Your chance of winning the pot from the current moment is called your <Term id="equity">equity</Term>. If you would win this exact spot 40 times out of 100, your equity is 40%.
+Your chance of winning the pot from this moment is called your <Term id="equity">equity</Term>. If you could replay this exact spot 100 times and win 40 of them, your equity is 40%.
 
-You cannot know it exactly, because you cannot see the other players’ cards or the cards still to come. But you can estimate it.
+You can’t know it exactly, because the other players’ cards and the cards to come are hidden. You can get close, though. In simple cases, you can even do it by counting.
 
 <Example title="Counting outs">
-You hold A♥ T♥ and the flop is K♥ 7♥ 2♣. Four hearts are showing, so any of the 9 remaining hearts gives you a flush. With two cards to come, a rough rule says your chance is about 4 × 9 = 36%. One card to come: about 2 × 9 = 18%.
+You hold A♥ T♥ and the flop is K♥ 7♥ 2♣. You have four hearts, and one more makes a flush. There are 13 hearts in a deck, so 9 are left. Those 9 cards are your **outs**.
+
+A rough rule: with two cards to come, multiply your outs by 4. That gives 4 × 9 = 36%. With one card to come, multiply by 2: 2 × 9 = 18%.
 </Example>
 
 <OutsFigure />
 
-Counting <Term id="outs">outs</Term> works for simple draws, but not when you face five opponents with unknown hands. For that, we let the computer play it out.
+Counting <Term id="outs">outs</Term> stops working when you face five opponents who could have anything. For that you need the computer, and we will get there after one more idea.
 
 ## Pot odds: what a call costs
 
-Say the pot is 30 chips and an opponent bets 10. The pot is now 40, and it costs you 10 to call. If you call, you are paying 10 to win a pot of 50 (the 40 plus your 10).
+The pot is 30 chips and an opponent bets 10. The pot is now 40, and calling costs you 10. If you call and win, you collect 50: the 40 plus your own 10.
 
-So the call pays off if you win more than 10 out of every 50 times: **20%**.
+So you pay 10 for a shot at 50. Winning 1 time in 5, or **20%**, is enough to break even. Win more often than that and the call makes chips.
 
-That number is your <Term id="pot-odds">pot odds</Term>. Written as a formula:
+That 20% is your <Term id="pot-odds">pot odds</Term>. It is the price of the call:
 
 ```text
 pot odds = to_call / (pot + to_call)
@@ -38,26 +40,28 @@ pot odds = to_call / (pot + to_call)
          = 0.20
 ```
 
-The rule is simple: **call when your equity is bigger than your pot odds.** With 36% equity against a price of 20%, the flush draw above is a clear call.
+The rule: **call when your equity is bigger than your pot odds.** The flush draw above wins 36% of the time and the price is 20%, so you call.
 
 <PotOddsFigure />
 
-<Callout title="Why this works">
-You will lose many of these calls. That is fine. Over hundreds of hands, calling 10 chips every time you have a 36% chance at 50 chips earns about 0.36 × 50 − 10 = 8 chips per call.
+<Callout title="You will still lose most of these calls">
+A 36% chance means you lose about two times out of three. The call is right anyway. On average you get back 0.36 × 50 = 18 chips for the 10 you put in, a gain of 8 chips per call. Over hundreds of hands, that adds up.
 </Callout>
 
 ## Monte Carlo: deal it out many times
 
-The Monte Carlo method (named after a casino, but it is just counting) estimates equity like this:
+If you can’t calculate a chance, you can try it many times and count. That is the whole Monte Carlo method. It is named after a casino.
 
-1. Take the cards you know: your two, and the board.
-2. Deal random cards to the opponents and random cards for the rest of the board.
-3. See who wins. Count it.
-4. Repeat a few hundred times. Your equity is the share of deals you won.
+1. Start with the cards you know: your two, and the board.
+2. Deal random cards to the opponents, and fill in the rest of the board.
+3. See who wins, and write it down.
+4. Do that a few hundred times. The share of deals you won is your equity.
 
-Each deal is a little experiment. One deal tells you almost nothing; five hundred tell you a lot.
+One deal tells you almost nothing. Five hundred tell you a lot.
 
 <DealsFigure />
+
+Here it is in Python, with the same four steps:
 
 ```python
 import random
@@ -85,7 +89,7 @@ def equity(hole, board, opponents, samples=400):
     return wins / samples
 ```
 
-Use it inside `act`:
+Now `act` can compare the two numbers from this lesson, `win` and `price`:
 
 ```python
 def act(self, obs):
@@ -99,7 +103,7 @@ def act(self, obs):
     return 0 if obs.to_call else 1
 ```
 
-Writing it once is the best way to understand it. In your real bot, use the league library’s version. It gives the same answer and is much faster, because it deals all the samples at once with NumPy:
+Write this once yourself to see how it works. In your real bot, use the league library’s version. It estimates the same thing much faster, because it deals all the samples at once with NumPy:
 
 ```python
 from aceofalgo import equity
@@ -109,13 +113,13 @@ win = equity(obs.hole_cards, obs.board, opponents=len(obs.active) - 1, samples=4
 
 ## Watch it settle
 
-Pick your cards and a board. Early on the estimate jumps around; after a few thousand deals it barely moves. That is the whole idea of Monte Carlo.
+Pick your cards and a board, then watch the estimate. It jumps around at first. After a few thousand deals it barely moves.
 
 <EquityDemo />
 
 ## How many samples fit in the time limit?
 
-More samples means a steadier estimate, but every decision has a limit of <Rule id="act" />. A rough guide:
+More samples give a steadier answer, but each decision must finish within <Rule id="act" />. A rough guide:
 
 | Samples | Typical error | Good for |
 | --- | --- | --- |
@@ -123,8 +127,12 @@ More samples means a steadier estimate, but every decision has a limit of <Rule 
 | 400 | about ±2.5% | most spots |
 | 2,000 | about ±1% | close calls, if your code is fast |
 
-The error shrinks with the square root of the samples: four times the deals, half the error. Measure how long your function takes on your laptop, then leave at least half the time spare. The arena machine is not faster than your laptop, and a late answer is a strike.
+To cut the error in half, you need four times as many deals. That gets expensive quickly, so 400 is a sensible place to start.
+
+Time your function on your laptop and leave at least half the limit spare. Don’t expect the arena machine to be faster than yours. A late answer is a strike.
 
 ## Better opponents, better odds
 
-Dealing opponents random cards assumes they could hold anything. Real opponents who raise usually hold strong cards. Next lesson, you will learn to track who raises with what, and deal them more realistic hands.
+This method has one weak spot: it deals opponents random cards, as if they could hold anything. An opponent who just raised probably has something good, so your real chance is often lower than the estimate.
+
+To fix that, you need to know who raises with what. The next lesson shows you how to keep track.
