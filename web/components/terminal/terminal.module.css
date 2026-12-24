@@ -1,0 +1,69 @@
+/* A terminal stays dark in both themes, like the felt: it is a thing, not a surface. */
+.terminal {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: #1b1124;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--text-sm);
+}
+.bar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: var(--text-xs);
+}
+.runs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 18px;
+  list-style: none;
+}
+.runs > li {
+  min-width: 0;
+}
+.cmd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 6px 0 18px;
+}
+.cmd code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.prompt {
+  color: var(--accent-text);
+}
+.out {
+  margin: 0;
+  padding: 0 18px;
+  overflow-x: auto;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+.ok {
+  padding: 0 18px;
+  color: var(--positive);
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 87.5;
+  line-height: 1.6;
+}
+.note {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+@media (max-width: 600px) {
+  .terminal {
+    font-size: 0.8125rem;
+  }
+}

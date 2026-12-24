@@ -1,13 +1,13 @@
 @import "./tokens.css";
 
-/* Arial Bold set to Rozha One's width, so headings don't re-wrap when the font arrives. */
+/* Arial Bold set to Dela Gothic One's width, so headings don't re-wrap when the font arrives. */
 @font-face {
   font-family: "Display Fallback";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"), local("Helvetica Neue Bold");
   font-weight: 400;
-  size-adjust: 97%;
-  ascent-override: 103%;
-  descent-override: 43%;
+  size-adjust: 118%;
+  ascent-override: 98%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
@@ -32,7 +32,6 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-md);
   line-height: var(--leading-body);
-  font-feature-settings: "ss01";
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -46,7 +45,7 @@ h4 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: var(--leading-tight);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -154,6 +153,41 @@ textarea {
 }
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* The coloured top of a page: as wide as the window, whatever wraps it. */
+header.band {
+  --band: var(--lilac);
+  position: relative;
+  max-width: none;
+  margin-bottom: clamp(24px, 3vw, 40px);
+  padding-block: clamp(28px, 4.5vw, 60px);
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+header.band[data-tone="sun"] {
+  --band: var(--sun);
+}
+header.band[data-tone="sky"] {
+  --band: var(--sky);
+}
+header.band > * {
+  max-width: min(100%, 720px);
+}
+/* A mascot leans in from the bottom edge. */
+header.band > .band-bot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: min(230px, 100% - 10px);
+  border-radius: 0;
+}
+@media (max-width: 900px) {
+  header.band > .band-bot {
+    display: none;
+  }
 }
 
 /* Lenis */

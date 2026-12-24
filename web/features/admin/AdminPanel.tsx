@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBand } from "@/components/ui/PageBand";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { League, LogEntry, Player, WorkerInfo } from "@/lib/server/types";
@@ -53,10 +54,10 @@ export function AdminPanel({ league, players, matches, log, meta, storage, work 
 
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="lilac">
         <h1 className={s.title}>Admin</h1>
         <p className={s.muted}>Results and players are saved in {storage}.</p>
-      </header>
+      </PageBand>
 
       <section className={s.control} data-state={league.state} aria-labelledby="state-title">
         <div className={s.state}>

@@ -4,7 +4,7 @@ import type { Suit } from "@/lib/poker/cards";
 
 /** Every surface in the 3D scene is drawn here: no downloaded textures, no copied decks. */
 
-const SUIT_COLOR: Record<Suit, string> = { s: "#1a1013", c: "#1a1013", h: "#b3152d", d: "#b3152d" };
+const SUIT_COLOR: Record<Suit, string> = { s: "#1f1230", c: "#1f1230", h: "#d11f47", d: "#d11f47" };
 
 function canvas(w: number, h: number) {
   const el = document.createElement("canvas");
@@ -27,9 +27,9 @@ export function cardFace(card: string): Texture {
   const [el, g] = canvas(W, H);
   const suit = card[1] as Suit;
   const rank = card[0] === "T" ? "10" : card[0];
-  g.fillStyle = "#fbf4e4";
+  g.fillStyle = "#fff8ea";
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#cfa452";
+  g.strokeStyle = "#ffc93d";
   g.lineWidth = 3;
   g.strokeRect(11, 11, W - 22, H - 22);
   g.fillStyle = SUIT_COLOR[suit];
@@ -40,15 +40,10 @@ export function cardFace(card: string): Texture {
     g.fill(new Path2D(SUIT_PATHS[suit]));
     g.restore();
   };
-  g.font = `${rank === "10" ? 132 : 158}px ${displayFont()}`;
+  g.font = `${rank === "10" ? 104 : 136}px ${displayFont()}`;
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
-  // The face has hairline strokes that vanish at table size (a 4 reads as a 1): thicken them.
-  g.strokeStyle = SUIT_COLOR[suit];
-  g.lineWidth = 9;
-  g.lineJoin = "round";
-  g.strokeText(rank, rank === "10" ? 92 : 80, 148);
-  g.fillText(rank, rank === "10" ? 92 : 80, 148);
+  g.fillText(rank, rank === "10" ? 98 : 84, 140);
   pip(80, 206, 74);
   pip(212, 322, 178);
   return texture(el);
@@ -56,9 +51,9 @@ export function cardFace(card: string): Texture {
 
 export function cardBack(): Texture {
   const [el, g] = canvas(W, H);
-  g.fillStyle = "#8f1226";
+  g.fillStyle = "#d11f47";
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#e5b54b";
+  g.strokeStyle = "#ffc93d";
   g.lineWidth = 5;
   g.strokeRect(18, 18, W - 36, H - 36);
   g.save();
@@ -66,15 +61,15 @@ export function cardBack(): Texture {
   g.rect(28, 28, W - 56, H - 56);
   g.clip();
   g.lineWidth = 2;
-  scallops(g, W, H, 44, "rgb(229 181 75 / 0.75)");
+  scallops(g, W, H, 44, "rgb(255 201 61 / 0.75)");
   g.restore();
-  g.fillStyle = "#8f1226";
+  g.fillStyle = "#d11f47";
   g.beginPath();
   g.arc(W / 2, H / 2, 64, 0, Math.PI * 2);
   g.fill();
   g.lineWidth = 5;
   g.stroke();
-  g.fillStyle = "#e5b54b";
+  g.fillStyle = "#ffc93d";
   g.save();
   g.translate(W / 2 - 40, H / 2 - 41);
   g.scale(4, 4);
@@ -99,10 +94,10 @@ function scallops(g: CanvasRenderingContext2D, w: number, h: number, r: number, 
 
 export function carpet(): Texture {
   const [el, g] = canvas(512, 512);
-  g.fillStyle = "#2c0810";
+  g.fillStyle = "#a987f2";
   g.fillRect(0, 0, 512, 512);
   g.lineWidth = 3;
-  scallops(g, 512, 512, 64, "rgb(200 130 60 / 0.2)");
+  scallops(g, 512, 512, 64, "rgb(255 246 228 / 0.4)");
   const t = texture(el);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.repeat.set(9, 9);

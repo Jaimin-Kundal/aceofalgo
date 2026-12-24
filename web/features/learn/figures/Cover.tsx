@@ -132,7 +132,7 @@ export function Cover({ slug }: { slug: string }) {
   const c = ART[slug];
   if (!c) return null;
   return (
-    <svg viewBox="0 0 240 120" className={s.cover} data-on={c.on} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 240 120" className={s.cover} data-on={c.on} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       {c.art}
     </svg>
   );

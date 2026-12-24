@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
@@ -17,7 +18,7 @@ export default async function ResultsPage() {
   if (meta.state !== "ended" || !players.length) {
     return (
       <div className="wrap">
-        <header className={s.head}>
+        <PageBand className={s.head} tone="sun">
           <h1 className={s.title}>{meta.state === "ended" ? "No results" : "No champion yet"}</h1>
           <p className={s.lede}>
             {meta.state === "ended"
@@ -29,7 +30,7 @@ export default async function ResultsPage() {
           <LinkButton href="/leaderboard" variant="primary" arrow>
             See the leaderboard
           </LinkButton>
-        </header>
+        </PageBand>
       </div>
     );
   }
@@ -43,7 +44,7 @@ export default async function ResultsPage() {
   const honours = awards(players);
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="sun">
         <p className={s.edition}>
           {event.name} {event.edition}
         </p>
@@ -51,7 +52,7 @@ export default async function ResultsPage() {
         <p className={s.lede}>
           Built by {champion.owner}. The league has ended and this ranking is final.
         </p>
-      </header>
+      </PageBand>
 
       <Podium top={players} bots={bots} />
 

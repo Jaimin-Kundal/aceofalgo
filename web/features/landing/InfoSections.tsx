@@ -11,17 +11,17 @@ import s from "./landing.module.css";
 const R = event.rules;
 
 const RULE_ROWS = [
-  { k: "Language", v: `${R.language}. ${R.libraries}; nothing else is installed.` },
-  { k: "Time per move", v: `${R.actMs} ms per decision, ${R.resetMs / 1000} s for reset(). ${R.strikeRule}` },
-  { k: "Table size", v: `${R.seats} seats, blinds ${R.smallBlind} and ${R.bigBlind}. ${R.stackResets}.` },
-  { k: "Scoring", v: `${R.dealsPerMatch} deals × ${R.sessionsPerMatch} sessions = ${R.handsPerMatch} hands a match, counted in big blinds won. Ladder order: cautious Elo rating.` },
-  { k: "Pool", v: `${R.pool}. ${R.champion}` },
-  { k: "Fair play", v: `${R.hardware}. ${R.submission}` },
+  { fig: `${R.maxFileMb} MB`, k: "Your bot is one file", v: `${R.submission} ${R.language}: ${R.libraries.charAt(0).toLowerCase()}${R.libraries.slice(1)}; nothing else is installed.` },
+  { fig: `${R.actMs} ms`, k: "Time per decision", v: `${R.resetMs / 1000} s for reset(). ${R.strikeRule}` },
+  { fig: `${R.startingStack} chips`, k: "A fresh stack every hand", v: `${R.seats} seats, blinds ${R.smallBlind} and ${R.bigBlind}. ${R.stackResets}.` },
+  { fig: `${R.handsPerMatch} hands`, k: "In every match", v: `${R.dealsPerMatch} deals × ${R.sessionsPerMatch} sessions, counted in big blinds won. Ladder order: cautious Elo rating.` },
+  { fig: `${R.roundMinutes} min`, k: "Between rounds while the league runs", v: `${R.pool}. ${R.champion}` },
+  { fig: "1 core", k: "The same computer for everyone", v: `${R.hardware}.` },
 ];
 
 export function RulesAtAGlance() {
   return (
-    <Reveal as="section" className={s.rules} aria-labelledby="rules-title">
+    <Reveal as="section" className={`pop ${s.rules}`} aria-labelledby="rules-title">
       <div className="wrap">
         <h2 id="rules-title" className={s.h2}>
           Rules at a glance
@@ -30,6 +30,7 @@ export function RulesAtAGlance() {
           <tbody>
             {RULE_ROWS.map((r) => (
               <tr key={r.k} data-reveal>
+                <td className={s.rulesFig}>{r.fig}</td>
                 <th scope="row">{r.k}</th>
                 <td>{r.v}</td>
               </tr>
@@ -121,7 +122,7 @@ export function LadderPreview({ ratings, matches, bots }: { ratings: Rating[]; m
 
 export function Closing({ fan }: { fan: React.ReactNode }) {
   return (
-    <Reveal as="section" className={`night ${s.closing}`} aria-labelledby="register-title" id="register">
+    <Reveal as="section" className={`pop ${s.closing}`} data-tone="sun" aria-labelledby="register-title" id="register">
       {fan}
       <div className={`wrap ${s.closingInner}`}>
         <h2 id="register-title" className={s.closingTitle}>
@@ -135,9 +136,6 @@ export function Closing({ fan }: { fan: React.ReactNode }) {
             <RegisterButton size="lg" />
             <LinkButton href="/learn" size="lg">
               Start the first lesson
-            </LinkButton>
-            <LinkButton href="/arena" size="lg">
-              Open the Arena
             </LinkButton>
           </div>
         </div>

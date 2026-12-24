@@ -36,15 +36,13 @@
 .rank {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(var(--cw-in) * 0.42);
+  font-size: calc(var(--cw-in) * 0.36);
   letter-spacing: -0.02em;
   line-height: 0.9;
-  /* Thicken the hairlines so a 4 never reads as a 1. */
-  -webkit-text-stroke: 0.045em currentColor;
 }
 .rank[data-wide] {
   letter-spacing: -0.07em;
-  font-size: calc(var(--cw-in) * 0.36);
+  font-size: calc(var(--cw-in) * 0.3);
 }
 .pipSmall {
   width: 78%;
@@ -71,7 +69,7 @@
 .backFrame {
   position: absolute;
   inset: 9%;
-  border: 1px solid rgb(251 246 234 / 0.55);
+  border: 1px solid rgb(255 246 228 / 0.55);
   border-radius: calc(var(--cw-in) * 0.06);
 }
 .backFrame::after {
@@ -81,7 +79,7 @@
   top: 50%;
   width: 30%;
   aspect-ratio: 1;
-  border: 1px solid rgb(251 246 234 / 0.7);
+  border: 1px solid rgb(255 246 228 / 0.7);
   background: var(--card-back);
   transform: translate(-50%, -50%) rotate(45deg);
 }

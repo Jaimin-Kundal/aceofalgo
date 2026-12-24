@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBand } from "@/components/ui/PageBand";
 import { useMemo, useState } from "react";
 import { PokerTable } from "@/components/table/PokerTable";
 import { Card } from "@/components/cards/Card";
@@ -79,10 +80,10 @@ export function SettingsPage() {
 
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="sky" bot="house-random">
         <h1 className={s.title}>Settings</h1>
         <p className={s.lede}>Changes apply at once and are saved in this browser.</p>
-      </header>
+      </PageBand>
       <p className={s.status} aria-live="polite">
         {note}
       </p>

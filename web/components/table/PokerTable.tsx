@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Card, FlipCard } from "@/components/cards/Card";
 import { ChipStack, DealerButton } from "./Chips";
+import { Avatar } from "@/components/avatar/Avatar";
+import type { AvatarConfig } from "@/lib/avatar";
 import { Icon } from "@/components/icons/Icon";
 import { bubbleText } from "@/lib/poker/replay";
 import type { TableFrame } from "@/lib/poker/replay";
@@ -12,7 +14,7 @@ import { playSound } from "@/lib/sound";
 import { event } from "@/config/event";
 import s from "./table.module.css";
 
-export type SeatInfo = { name: string; owner?: string; icon: string; isHouse?: boolean };
+export type SeatInfo = { name: string; owner?: string; icon: string; isHouse?: boolean; /** Draws the bot's mascot in place of its icon. */ seed?: string; avatar?: AvatarConfig };
 
 type Props = {
   /** Changes for every new hand: remounts the hole cards so they deal again. */
@@ -139,8 +141,8 @@ export function PokerTable({ handKey, frame, holeCards, seats, reveal, odds, lab
                   ))}
                 </span>
                 <span className={s.plate} aria-hidden="true">
-                  <span className={s.icon} data-house={info.isHouse || undefined}>
-                    <Icon name={info.icon} size={16} />
+                  <span className={s.icon} data-house={info.isHouse || undefined} data-face={info.seed ? true : undefined}>
+                    {info.seed ? <Avatar config={info.avatar} seed={info.seed} /> : <Icon name={info.icon} size={16} />}
                   </span>
                   <span className={s.who}>
                     <span className={s.name}>{info.name}</span>

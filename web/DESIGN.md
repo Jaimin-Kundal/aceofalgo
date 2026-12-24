@@ -2,13 +2,13 @@
 
 ## World
 
-**The high-limit room, where every player is a program.** Burgundy lacquer, polished brass, cream card stock, a deco fan-pattern carpet, and one emerald table under a warm lamp.
+**A cartoon card room run by robots.** The colours come from the players' own robots: lilac, sun yellow, sky blue and cherry red, on cream paper or deep plum, around one emerald table. It is loud on purpose, and flat: big blocks of one colour, thick type, robots leaning in from the edges.
 
-The table is the hero. Emerald belongs to the felt (and the ladder band, which is a table too), so the table always stands out from the room. Hand histories in monospace are the second voice: they show that these players are code.
+The table is the hero. Emerald belongs to the felt (and the ladder and house-bot bands, which are tables too), so the table always stands out. Hand histories in monospace are the second voice: they show that these players are code.
 
-Dark theme: burgundy room, brass accents. Light theme: cream paper, crimson accents. The 3D room, the crimson bands and the felt keep their colours in both; they are places, not surfaces.
+The bright bands, the 3D room and the felt keep their colours in both themes; they are places, not surfaces. Reading and working areas (lessons, rules, forms, the Arena controls) stay on the plain ground, so the colour never competes with the text.
 
-This is casino glamour without money: no currency symbols, no slot machines, no jackpots, no neon, no gradient-filled text.
+No currency symbols, slot machines, jackpots, neon glow or gradient-filled text.
 
 ## Colour
 
@@ -16,25 +16,33 @@ Tokens live in `styles/tokens.css`.
 
 | Role | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--ground` | `#16060a` | `#fbf3e4` | page background |
-| `--surface`, `--surface-2` | `#260b12`, `#38121b` | `#f4e7cf`, `#ead8b8` | panels, inputs |
-| `--ink`, `--ink-muted` | `#fff3dc`, `#d3b3a6` | `#2b0a10`, `#6d4740` | text |
-| `--accent` / `--on-accent` | brass `#e5b54b` / `#240b11` | crimson `#a5122b` / `#fff3dc` | primary buttons, current item, first place |
-| `--accent-text` | `#f0c565` | `#a01028` | accent used as text |
-| `--lacquer` | `#7d0f22` | same | landing bands: roadmap, closing |
-| `--felt` | `#0b5f42` | same | tables, second and third place |
+| `--ground` | plum `#1b1124` | cream `#fff6e4` | page background |
+| `--surface`, `--surface-2` | `#2a1c3a`, `#3b2950` | `#f1e8ff`, `#e2d2ff` | panels, inputs |
+| `--ink` | `#fff6e4` | `#1f1230` | text |
+| `--accent` | sun `#ffc93d` | cherry `#d11f47` | primary buttons, current item, first place |
+| `--felt` | `#0b7d55` | same | tables, second and third place |
 
-Table styles in Settings: house felt, night blue, oxblood, slate. Cards are cream with a brass hairline; backs are crimson with brass. Suits always differ by shape; Settings offers a four-colour deck.
+Four band colours, the same in both themes: `--lilac #b794ff`, `--sun #ffc93d`, `--sky #6cbcff`, `--cherry #d11f47`.
+
+- Put class `pop` on a lilac, sun or sky band. It switches text and controls to dark ink; `data-tone="sun"` also makes buttons ink, since a yellow button disappears there. Cherry takes cream text.
+- One band colour per section, never two next to each other with the same colour, never a gradient between them.
+- Page titles sit in `components/ui/PageBand.tsx`. Its `bot` prop lets a robot lean in from the bottom edge. Lessons and rules have no band.
+
+Table styles in Settings: house felt, night blue, oxblood, slate. Suits always differ by shape; Settings offers a four-colour deck.
 
 ## Type
 
 | Voice | Face | Use |
 | --- | --- | --- |
-| Display | **Rozha One** (one weight) | headings, card indices, large numbers. Sentence case, never faked bold, not below about 18 px |
-| Body | **Hanken Grotesk** | everything people read, small rank numbers |
+| Display | **Dela Gothic One** (one weight) | headings, card indices, large numbers. Sentence case, never faked bold, not below about 18 px. It is very wide: check that long words fit their column |
+| Body | **Figtree** | everything people read, small rank numbers |
 | Data | **Martian Mono** | hand logs, numbers in tables, code |
 
-`"Display Fallback"` in `globals.css` matches Rozha One's width so headings don't re-wrap when the font loads.
+`"Display Fallback"` in `globals.css` matches the display face's width so headings don't re-wrap when the font loads.
+
+## Writing the lessons
+
+Readers may know neither poker nor machine learning. Give the example before the rule, explain a word the first time it is used, and keep one idea per paragraph. Short, ordinary sentences; no slogans.
 
 ## The 3D table
 
@@ -61,6 +69,13 @@ Every lesson has a picture on its card (`features/learn/figures/Cover.tsx`) and 
 - Each `Figure` has `alt`, which says everything the drawing shows, and a caption that adds the point.
 - Drawings are 400 units wide with 14.5-unit text, so words stay readable on a phone. Rows of boxes turn into columns.
 
+## The way in
+
+- **Terminal** (`components/terminal/`): commands with a Copy button each and what they print. `runs.ts` holds text copied from a real run; replace it with another real run, never with made-up output. It stays dark in both themes, like the felt.
+- **House bots** (`features/house/HouseBots.tsx`): the five bots as a hand of cards on the felt. Pick one to see how it plays, how to play it and the command to try. Used on the landing page and on the Leaderboard before the first round. The advice must agree with `lib/poker/bots`.
+- **Before the first match**, a page shows what will be there instead of a blank: History shows a finished example hand, Leaderboard the house bots. Filters appear once there is something to filter.
+- **Scroll scenes stay short.** A pinned step gets about a third of a screen of scrolling or less; the landing page is a route to Register, not a film.
+
 ## Other motion
 
 - Landing headings turn up letter by letter (SplitText). Bot parts flip like cards. The closing section scrubs five cards into a royal flush.
@@ -72,7 +87,7 @@ Every lesson has a picture on its card (`features/learn/figures/Cover.tsx`) and 
 
 ## Shape and depth
 
-4 px spacing base; controls 8 px radius, panels 12 px, playing cards about 12% of their width. Shadows belong to physical things (cards, chips, tables, table labels); the interface is flat with brass or crimson hairlines.
+4 px spacing base; controls 8 px radius, panels 12 px, large panels 16 px, playing cards about 12% of their width. Shadows belong to physical things (cards, chips, tables, table labels); the interface is flat with thin hairlines.
 
 ## Accessibility
 

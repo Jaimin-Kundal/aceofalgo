@@ -287,7 +287,7 @@ th[aria-sort="ascending"] .sortIcon {
 .placeChip[data-p="2"],
 .placeChip[data-p="3"] {
   background: var(--chip-25);
-  color: #fff3dc;
+  color: #fff6e4;
 }
 .emptyRow {
   padding: 20px;
@@ -387,4 +387,15 @@ th[aria-sort="ascending"] .sortIcon {
 .poolCard span {
   color: var(--ink-muted);
   font-size: var(--text-sm);
+}
+
+/* Before the first round: the house bots, on the felt */
+.house {
+  --ink-muted: #d5f3e4;
+  --line: rgb(255 246 228 / 0.24);
+  --line-strong: rgb(255 246 228 / 0.5);
+  margin-top: 24px;
+  padding: clamp(16px, 3vw, 36px);
+  border-radius: var(--r-lg);
+  background: var(--felt-deep);
 }

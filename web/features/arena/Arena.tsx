@@ -1,5 +1,6 @@
 "use client";
 
+import { PageBand } from "@/components/ui/PageBand";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Bot, Hand, Match } from "@/lib/types";
@@ -289,7 +290,7 @@ export function Arena({ bots, leagueMatches }: { bots: Record<string, Bot>; leag
 
   return (
     <div className={`wrap ${s.arena}`}>
-      <header className={s.head}>
+      <PageBand className={s.head} tone="lilac">
         <h1 className={s.title}>Arena</h1>
         <Segmented<Mode>
           label="What plays"
@@ -303,7 +304,7 @@ export function Arena({ bots, leagueMatches }: { bots: Record<string, Bot>; leag
             { value: "league", label: "League replays" },
           ]}
         />
-      </header>
+      </PageBand>
 
       <div className={s.stage}>
         <div className={s.tableCol}>
@@ -372,7 +373,7 @@ export function Arena({ bots, leagueMatches }: { bots: Record<string, Bot>; leag
                     <select className={uiStyles.select} value={id} onChange={(e) => changeSeat(seat, e.target.value)}>
                       {HOUSE_BOTS.map((b) => (
                         <option key={b.id} value={b.id}>
-                          {b.name} (level {b.houseLevel})
+                          {b.name}
                         </option>
                       ))}
                     </select>

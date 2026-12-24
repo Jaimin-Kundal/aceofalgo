@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { awards } from "@/features/results/awards";
-import { messageLink } from "@/features/player/messages";
+import { messageLink } from "@/features/player/messageLink";
 import { progress } from "@/features/start/steps";
 import { getRules } from "@/lib/learn";
 import type { Rating } from "@/lib/types";

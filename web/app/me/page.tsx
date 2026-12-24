@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentPlayer, getSession, isAdminEmail } from "@/lib/server/auth";
@@ -20,7 +21,7 @@ export default async function MePage() {
   const start = player ? progress({ player, versions, played: reports.length > 0 }) : null;
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="lilac">
         <h1 className={s.pageTitle}>Your bot</h1>
         <p className={s.muted}>{session.email}</p>
         <form action={signOut}>
@@ -28,7 +29,7 @@ export default async function MePage() {
             Sign out
           </Button>
         </form>
-      </header>
+      </PageBand>
       {start?.next && !player?.activeVersion ? (
         <p className={s.next}>
           <span>

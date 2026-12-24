@@ -7,7 +7,7 @@
   pointer-events: none;
   border: 18px solid #fff;
   border-radius: 40px;
-  background: #bf1230 var(--card-diamonds) center / 28px;
+  background: #d11f47 var(--card-diamonds) center / 28px;
 }
 .slow {
   position: fixed;

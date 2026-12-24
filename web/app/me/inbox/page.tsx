@@ -1,3 +1,4 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LinkButton } from "@/components/ui";
@@ -17,10 +18,10 @@ export default async function InboxPage() {
   const notices = await store.listNotices(player.id, SHOWN);
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="sky">
         <h1 className={s.pageTitle}>Inbox</h1>
         <p className={s.muted}>Only you and the organisers can see these. The league never sends mail.</p>
-      </header>
+      </PageBand>
       <div className={s.inbox}>
         {notices.length ? <Messages notices={notices} markRead={notices.some((n) => !n.read)} links /> : <p>Nothing yet. You hear from the league here when your bot is checked and after its first match.</p>}
         <LinkButton href="/me">Back to your bot</LinkButton>

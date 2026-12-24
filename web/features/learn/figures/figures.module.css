@@ -89,7 +89,7 @@
 .seatNo {
   font-family: var(--font-display);
   font-size: 20px;
-  fill: #2b0a10;
+  fill: #1f1230;
 }
 .dealer {
   fill: var(--brass);
@@ -99,7 +99,7 @@
 .dealerD {
   font-family: var(--font-display);
   font-size: 13px;
-  fill: #240b11;
+  fill: #1f1230;
 }
 .blankCard {
   fill: var(--card-face);
@@ -474,7 +474,7 @@
   background: var(--lacquer);
 }
 .cover[data-on="rail"] {
-  background: var(--rail);
+  background: #6a45b8;
 }
 .coverCard {
   fill: var(--card-face);
@@ -494,11 +494,11 @@
   stroke-linejoin: round;
 }
 .coverWires {
-  stroke: rgb(255 243 220 / 0.38);
+  stroke: rgb(255 246 228 / 0.38);
   stroke-width: 1.2;
 }
 .coverTrack {
-  stroke: rgb(255 243 220 / 0.2);
+  stroke: rgb(255 246 228 / 0.2);
   stroke-width: 11;
 }
 .coverRing {
@@ -512,7 +512,7 @@
   fill: var(--card-face);
 }
 .coverStep {
-  fill: #b98a2f;
+  fill: #c98f00;
 }
 .coverFace {
   fill: var(--card-face);
@@ -521,7 +521,7 @@
 }
 .coverCheck {
   fill: none;
-  stroke: #0b5f42;
+  stroke: #0b7d55;
   stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;

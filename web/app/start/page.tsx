@@ -1,7 +1,10 @@
+import { PageBand } from "@/components/ui/PageBand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CodeBlock } from "@/components/code/CodeBlock";
+import { Terminal } from "@/components/terminal/Terminal";
+import { VALIDATE } from "@/components/terminal/runs";
 import { Icon } from "@/components/icons/Icon";
 import { LinkButton } from "@/components/ui";
 import { event } from "@/config/event";
@@ -14,6 +17,11 @@ import s from "@/features/start/start.module.css";
 export const metadata: Metadata = { title: "Get started", description: "Six steps from registering to your bot’s first match." };
 
 const R = event.rules;
+const LIMITS = [
+  { term: `${R.maxFileMb} MB`, text: "One bot.py, with any trained weights packed inside it." },
+  { term: `${R.actMs} ms`, text: `For every decision, and ${R.resetMs / 1000} s for reset().` },
+  { term: "No extras", text: `${R.libraries}. No network and no files.` },
+];
 
 export default async function StartPage() {
   const player = await currentPlayer();
@@ -97,10 +105,11 @@ export default async function StartPage() {
   const steps = Object.entries(STEP_TITLES) as [StepId, string][];
   return (
     <div className="wrap">
-      <header className={s.head}>
+      <PageBand className={s.head} tone="sun" bot="house-shark">
         <h1 className={s.title}>Get started</h1>
         <p className={s.lede}>{player ? (next ? `${done.size} of ${steps.length} steps done. Next: ${STEP_TITLES[next].toLowerCase()}.` : "All done. Your bot is in the league.") : "Six steps from here to your bot’s first match."}</p>
-      </header>
+      </PageBand>
+      <div className={s.grid}>
       <ol className={s.steps}>
         {steps.map(([id, title], i) => (
           <li key={id} data-done={done.has(id) || undefined} data-next={(player && id === next) || undefined}>
@@ -117,6 +126,21 @@ export default async function StartPage() {
           </li>
         ))}
       </ol>
+      <aside className={s.aside} aria-labelledby="limits-title">
+        <h2 id="limits-title" className={s.h2}>
+          What the check looks for
+        </h2>
+        <dl className={s.limits}>
+          {LIMITS.map((l) => (
+            <div key={l.term}>
+              <dt>{l.term}</dt>
+              <dd>{l.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <Terminal title="Ready to upload" runs={[VALIDATE]} />
+      </aside>
+      </div>
     </div>
   );
 }

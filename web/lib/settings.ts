@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const TABLE_STYLES: { id: TableStyle; label: string; felt: string; rail: string }[] = [
-  { id: "house", label: "House felt", felt: "#1b4a3a", rail: "#0a1210" },
+  { id: "house", label: "House felt", felt: "#0b7d55", rail: "#d11f47" },
   { id: "blue", label: "Night blue", felt: "#1c3a5a", rail: "#0a0f17" },
   { id: "oxblood", label: "Oxblood", felt: "#5a1f24", rail: "#140a0a" },
   { id: "slate", label: "Slate", felt: "#33393d", rail: "#0e1011" },

@@ -179,12 +179,16 @@ function Hat({ a }: { a: AvatarConfig }) {
 }
 
 /** A player's robot. Decorative: their name is always written next to it. */
-export function Avatar({ config, seed, size = 32, className }: { config?: AvatarConfig | null; seed: string; size?: number; className?: string }) {
+export function Avatar({ config, seed, size = 32, className, bare }: { config?: AvatarConfig | null; seed: string; size?: number; className?: string; /** Just the robot, without its card. */ bare?: boolean }) {
   const a = config ?? avatarFromSeed(seed);
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className={[s.avatar, className].filter(Boolean).join(" ")} aria-hidden="true" focusable="false">
-      <rect width="64" height="64" fill={AVATAR_COLORS[a.bgColor]} />
-      <Pattern a={a} />
+      {bare ? null : (
+        <>
+          <rect width="64" height="64" fill={AVATAR_COLORS[a.bgColor]} />
+          <Pattern a={a} />
+        </>
+      )}
       <Outfit a={a} />
       <Head a={a} />
       <Eyes a={a} />

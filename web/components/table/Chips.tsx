@@ -25,7 +25,7 @@ export function ChipDisc({ denom, className }: { denom: number; className?: stri
       {[0, 60, 120, 180, 240, 300].map((a) => (
         <rect key={a} x="10.4" y="1.2" width="3.2" height="3.6" rx="0.6" fill={light ? "var(--chip-5)" : "var(--chip-insert)"} transform={`rotate(${a} 12 12)`} />
       ))}
-      <circle cx="12" cy="12" r="6.6" fill="none" stroke={light ? "rgb(0 0 0 / 0.25)" : "rgb(251 246 234 / 0.55)"} strokeWidth="1" strokeDasharray="2 1.6" />
+      <circle cx="12" cy="12" r="6.6" fill="none" stroke={light ? "rgb(0 0 0 / 0.25)" : "rgb(255 246 228 / 0.55)"} strokeWidth="1" strokeDasharray="2 1.6" />
       <circle cx="12" cy="12" r="11" fill="none" stroke="rgb(0 0 0 / 0.3)" strokeWidth="0.8" />
     </svg>
   );

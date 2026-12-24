@@ -27,7 +27,7 @@ export function LuckCancelled() {
     ScrollTrigger.create({
       trigger: root.querySelector("[data-pin]"),
       start: "top top",
-      end: () => `+=${window.innerHeight * 2.6}`,
+      end: () => `+=${window.innerHeight * 1.3}`,
       pin: true,
       anticipatePin: 1,
       onUpdate(self) {
@@ -86,7 +86,7 @@ export function LuckCancelled() {
         </div>
       ))}
       {LANDING_LINEUP.map((bot, j) => (
-        <div key={bot.id} className={s.token} data-lead={j === 0 || undefined} style={{ ["--a" as string]: `${angle(j) + turn}deg` }}>
+        <div key={j} className={s.token} data-lead={j === 0 || undefined} style={{ ["--a" as string]: `${angle(j) + turn}deg` }}>
           <span className={s.tokenInner}>
             <Icon name={bot.icon} size={16} />
             {bot.name}

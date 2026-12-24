@@ -13,12 +13,13 @@ import s from "./nav.module.css";
 
 /** Main navigation. */
 export const NAV_ITEMS = [
+  { href: "/start", label: "Get started", icon: "bolt" },
   { href: "/arena", label: "Arena", icon: "table" },
   { href: "/learn", label: "Learn", icon: "book" },
-  { href: "/history", label: "History", icon: "history" },
   { href: "/leaderboard", label: "Leaderboard", icon: "ladder" },
-  { href: "/settings", label: "Settings", icon: "gear" },
+  { href: "/history", label: "History", icon: "history" },
 ];
+const SETTINGS = { href: "/settings", label: "Settings", icon: "sliders" };
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -85,6 +86,9 @@ export function SiteHeader() {
               Admin
             </Link>
           ) : null}
+          <Link href={SETTINGS.href} className={s.settings} aria-label={SETTINGS.label} title={SETTINGS.label} aria-current={isActive(SETTINGS.href) ? "page" : undefined}>
+            <Icon name={SETTINGS.icon} size={20} />
+          </Link>
           {me?.avatar ? (
             <Link href="/me" className={s.me} aria-label={`${me.botName}, your bot${me.unread ? `, ${me.unread} new ${me.unread === 1 ? "message" : "messages"}` : ""}`} aria-current={pathname === "/me" ? "page" : undefined}>
               <Avatar config={me.avatar} seed="me" size={40} />
@@ -111,7 +115,7 @@ export function SiteHeader() {
       <div id="site-menu" ref={menuRef} className={s.sheet} data-open={open || undefined} hidden={!open}>
         <nav aria-label="Main" className="wrap">
           <ul className={s.sheetList}>
-            {NAV_ITEMS.map((item) => (
+            {[...NAV_ITEMS, SETTINGS].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={s.sheetLink} aria-current={isActive(item.href) ? "page" : undefined}>
                   <Icon name={item.icon} size={22} />

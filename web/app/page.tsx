@@ -11,6 +11,8 @@ import { InsideBot } from "@/features/landing/InsideBot";
 import { LuckCancelled } from "@/features/landing/LuckCancelled";
 import { Roadmap } from "@/features/landing/Roadmap";
 import { RulesAtAGlance, LadderPreview, Closing } from "@/features/landing/InfoSections";
+import { Quickstart } from "@/features/landing/Quickstart";
+import { Opponents } from "@/features/landing/Opponents";
 import { Faq } from "@/features/landing/Faq";
 
 export default async function Home() {
@@ -28,6 +30,8 @@ export default async function Home() {
         <LuckCancelled />
       </Stage>
       <Roadmap />
+      <Quickstart />
+      <Opponents />
       <RulesAtAGlance />
       {matches.length ? <LadderPreview ratings={ratings} matches={matches} bots={bots} /> : null}
       <Faq />

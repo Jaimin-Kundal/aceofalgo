@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { event } from "@/config/event";
 import { bubbleText } from "@/lib/poker/replay";
 import { seatInfo } from "@/features/table/seatInfo";
+import { Avatar } from "@/components/avatar/Avatar";
 import { useReducedMotion } from "@/components/settings/SettingsProvider";
 import { LANDING_LINEUP } from "./LiveHand";
 import type { Feed, TableScene, View } from "./three/tableScene";
@@ -24,6 +25,8 @@ export function useFeed(view: View, feed: Feed) {
 
 const ORDER: View[] = ["hero", "pov", "walk", "luck"];
 const SEATS = LANDING_LINEUP.map(seatInfo);
+/** Pixels kept free between a label and the edge of the screen. */
+const LABEL_EDGE = 8;
 
 /**
  * One 3D table behind the first half of the landing page. It stays on screen
@@ -101,10 +104,14 @@ export function Stage({ children }: { children: React.ReactNode }) {
       sc.setScroll(t);
       sc.render(last ? (time - last) / 1000 : 0.016);
       last = time;
+      const wide = root.clientWidth;
+      const halves = labelRefs.current.map((el) => (el ? el.offsetWidth / 2 + LABEL_EDGE : 0));
       sc.labels().forEach((l, i) => {
         const el = labelRefs.current[i];
         if (!el) return;
-        el.style.transform = `translate3d(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        // Names at the rim stay whole on narrow screens.
+        const x = l.x > 0 && l.x < wide ? Math.min(wide - halves[i], Math.max(halves[i], l.x)) : l.x;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${l.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
         el.dataset.on = String(l.on);
       });
     };
@@ -158,7 +165,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={value}>
-      <div ref={zone} className={`night ${s.zone}`}>
+      <div ref={zone} className={`pop ${s.zone}`}>
         {mode === "2d" ? null : (
           <div className={s.track}>
             <div className={s.stage} data-ready={mode === "3d" || undefined}>
@@ -187,6 +194,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
                         data-win={(!luck && win) || undefined}
                         data-out={(!luck && st?.folded) || undefined}
                       >
+                        {seat.seed ? <Avatar config={seat.avatar} seed={seat.seed} size={26} className={s.face} /> : null}
                         <span className={s.name}>{seat.name}</span>
                         {action ? <span className={s.action}>{action}</span> : null}
                       </li>

@@ -42,7 +42,7 @@
 }
 .control[data-state="running"] .buttons button:not(:first-child) {
   color: var(--table-ink);
-  border-color: rgb(255 243 220 / 0.5);
+  border-color: rgb(255 246 228 / 0.5);
 }
 .result {
   grid-column: 1 / -1;
